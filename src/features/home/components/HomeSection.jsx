@@ -5,11 +5,11 @@ import { useBuses } from "../../buses/hooks/useBuses";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import { stationService } from "../../contributions/api/stationService";
 import SponsoredAdCard from "./SponsoredAdCard";
-import ViewStopsModal from "./ViewStopsModal";
 import "../styles/HomeSection.css";
 import TrackingBurgerPosterCard from "../../buses/components/TrackingBurgerPosterCard";
 
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
+const HOME_RETURN_KEY = "yathra_home_return";
 
 const HomeSection = ({ onBusClick }) => {
 	const desktopFromRef = useRef(null);
@@ -35,7 +35,6 @@ const HomeSection = ({ onBusClick }) => {
 		const today = new Date();
 		return today.toISOString().split("T")[0];
 	});
-	const [selectedBusForStops, setSelectedBusForStops] = useState(null);
 	const [notificationMessage, setNotificationMessage] = useState("");
 
 	const {
@@ -277,26 +276,26 @@ const HomeSection = ({ onBusClick }) => {
 		datePickerOpenRef.current = true;
 	};
 
-	// Station Names from choices
+	// Station names are kept with the selected route so card labels survive remounts.
 	const getStationNames = () => {
-		const fromChoice =
-			choicesInstances.current["from-mobile"]?.getValue() ||
-			choicesInstances.current["from-desktop"]?.getValue();
-		const toChoice =
-			choicesInstances.current["to-mobile"]?.getValue() ||
-			choicesInstances.current["to-desktop"]?.getValue();
-
 		const stripHtml = (html) => {
-			if (!html) return "";
+			if (typeof html !== "string" || !html) return "";
 			const tmp = document.createElement("DIV");
-			tmp.innerHTML = html;
-			return tmp.textContent || tmp.innerText || "";
+			tmp.innerHTML = html.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, "");
+			return (tmp.textContent || tmp.innerText || "").trim();
 		};
 
-		return {
-			from: stripHtml(fromChoice?.label) || "",
-			to: stripHtml(toChoice?.label) || "",
-		};
+		try {
+			const saved =
+				JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
+			return {
+				from: stripHtml(saved.from?.label),
+				to: stripHtml(saved.to?.label),
+			};
+		} catch (error) {
+			console.error("Could not read the selected route names:", error);
+			return { from: "", to: "" };
+		}
 	};
 
 	const handleBusSearch = async () => {
@@ -586,6 +585,52 @@ const HomeSection = ({ onBusClick }) => {
 
 		return copy;
 	}, [buses, sortBy]);
+
+	useEffect(() => {
+		if (busesLoading) return;
+
+		let savedReturn;
+		try {
+			const raw = sessionStorage.getItem(HOME_RETURN_KEY);
+			if (!raw) return;
+			savedReturn = JSON.parse(raw);
+		} catch (error) {
+			console.error("Could not restore the selected home bus:", error);
+			return;
+		}
+
+		const frameId = window.requestAnimationFrame(() => {
+			const targetBusCard = Array.from(
+				document.querySelectorAll("#section-home [data-home-bus-id]"),
+			).find((card) => card.dataset.homeBusId === String(savedReturn.busId));
+
+			if (targetBusCard) {
+				targetBusCard.scrollIntoView({ behavior: "smooth", block: "center" });
+			} else if (Number.isFinite(savedReturn.scrollY)) {
+				window.scrollTo({ top: savedReturn.scrollY, behavior: "smooth" });
+			}
+
+			sessionStorage.removeItem(HOME_RETURN_KEY);
+		});
+
+		return () => window.cancelAnimationFrame(frameId);
+	}, [busesLoading, sortedBuses]);
+
+	const handleHomeBusClick = (bus) => {
+		try {
+			sessionStorage.setItem(
+				HOME_RETURN_KEY,
+				JSON.stringify({
+					busId: String(bus.id ?? bus.trip_id ?? bus.bus_number ?? ""),
+					scrollY: window.scrollY,
+				}),
+			);
+		} catch (error) {
+			console.error("Could not save the selected home bus:", error);
+		}
+
+		onBusClick?.(bus);
+	};
 
 	// Color themes for card accents
 	const getCardColorTheme = (bus, index) => {
@@ -998,10 +1043,20 @@ const HomeSection = ({ onBusClick }) => {
 							};
 
 							const originName = cleanStationName(
-								stations.from || bus.from_station || "Origin",
+								stations.from ||
+									bus.from_station?.name ||
+									bus.origin_station?.name ||
+									bus.route?.origin?.name ||
+									bus.from_station ||
+									"Origin",
 							);
 							const destName = cleanStationName(
-								stations.to || bus.to_station || "Destination",
+								stations.to ||
+									bus.to_station?.name ||
+									bus.destination_station?.name ||
+									bus.route?.destination?.name ||
+									bus.to_station ||
+									"Destination",
 							);
 
 							const elements = [];
@@ -1012,7 +1067,10 @@ const HomeSection = ({ onBusClick }) => {
 									className={`card border-0 shadow-sm rounded-3 yathra-bus-card home-bus-card mb-1 bg-white position-relative overflow-hidden ${
 										isDeparted ? "yathra-card-departed" : ""
 									}`}
-									onClick={() => onBusClick && onBusClick(bus)}
+									data-home-bus-id={String(
+										bus.id ?? bus.trip_id ?? bus.bus_number ?? "",
+									)}
+									onClick={() => handleHomeBusClick(bus)}
 								>
 									{/* Bottom horizontal color stripe accent */}
 									{/* <div
@@ -1154,7 +1212,7 @@ const HomeSection = ({ onBusClick }) => {
 												className="btn text-primary text-decoration-none fw-bold d-flex align-items-center gap-1 view-stops-btn"
 												onClick={(e) => {
 													e.stopPropagation();
-													onBusClick && onBusClick(bus);
+													handleHomeBusClick(bus);
 												}}
 											>
 												Stops <i className="bi bi-chevron-right"></i>
@@ -1180,15 +1238,6 @@ const HomeSection = ({ onBusClick }) => {
 				</div>
 			</div>
 
-			{/* View Stops Modal */}
-			<ViewStopsModal
-				bus={selectedBusForStops}
-				isOpen={!!selectedBusForStops}
-				onClose={() => setSelectedBusForStops(null)}
-				onTrackBus={(bus) => onBusClick && onBusClick(bus)}
-				fromStationName={stations.from}
-				toStationName={stations.to}
-			/>
 		</div>
 	);
 };
