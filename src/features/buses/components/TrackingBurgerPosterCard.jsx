@@ -1,4 +1,5 @@
 import React from "react";
+import useAds from "../../../shared/context/useAds";
 import "../styles/BurgerPosterCard.css";
 
 const TrackingBurgerPosterCard = ({
@@ -11,9 +12,13 @@ const TrackingBurgerPosterCard = ({
 	website = "www.mrburgercountry.com",
 	orderUrl = "https://www.google.com/search?q=mr+burger+delivery",
 }) => {
+	const { adsEnabled } = useAds();
+
 	const handleOrderClick = () => {
 		window.open(orderUrl, "_blank", "noopener,noreferrer");
 	};
+
+	if (!adsEnabled) return null;
 
 	return (
 		<div className="burger-poster-card shadow-lg rounded-4 overflow-hidden position-relative mb-4">

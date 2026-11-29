@@ -1,4 +1,5 @@
 import React from "react";
+import useAds from "../../../shared/context/useAds";
 
 const AD_BRANDS = [
 	{
@@ -422,7 +423,10 @@ const AD_BRANDS = [
 ];
 
 const SponsoredAdCard = ({ index = 0 }) => {
+	const { adsEnabled } = useAds();
 	const brand = AD_BRANDS[index % AD_BRANDS.length] || AD_BRANDS[0];
+
+	if (!adsEnabled) return null;
 
 	return (
 		<div

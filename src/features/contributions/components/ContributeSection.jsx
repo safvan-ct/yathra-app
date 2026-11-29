@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import useAds from "../../../shared/context/useAds";
 import { useStations } from "../hooks/useStations";
 import { useBuses } from "../../buses/hooks/useBuses";
 
@@ -11,6 +12,7 @@ import SuccessPopup from "./forms/SuccessPopup";
 import "../styles/ContributeSection.css";
 
 const ContributeSection = () => {
+	const { adsEnabled } = useAds();
 	const [type, setType] = useState(null);
 	const [popup, setPopup] = useState(null);
 
@@ -121,43 +123,45 @@ const ContributeSection = () => {
 					</a>
 				</div>
 
-				<div className="col-12">
-					<div className="card rounded-4 border-0 shadow-sm overflow-hidden position-relative premium-ad-card">
-						<div className="premium-accent-bar" />
+				{adsEnabled && (
+					<div className="col-12">
+						<div className="card rounded-4 border-0 shadow-sm overflow-hidden position-relative premium-ad-card">
+							<div className="premium-accent-bar" />
 
-						<div className="premium-bg-circle" />
+							<div className="premium-bg-circle" />
 
-						<div className="card-body ps-4 pe-3 py-3 d-flex align-items-center gap-3 position-relative">
-							<div className="premium-icon-box">
-								<i className="bi bi-megaphone-fill" />
-							</div>
-
-							<div className="flex-grow-1">
-								<div className="d-flex align-items-center gap-2 mb-1">
-									<h6
-										className="fw-bold mb-0 text-dark"
-										style={{ fontSize: "0.9rem" }}
-									>
-										Yathra Premium
-									</h6>
-									<span className="badge text-uppercase fw-bold sponsored-pill">
-										Sponsored
-									</span>
+							<div className="card-body ps-4 pe-3 py-3 d-flex align-items-center gap-3 position-relative">
+								<div className="premium-icon-box">
+									<i className="bi bi-megaphone-fill" />
 								</div>
-								<p className="mb-0 text-muted" style={{ fontSize: "0.78rem" }}>
-									Go ad-free and unlock priority contributions. Upgrade now.
-								</p>
-							</div>
 
-							<button
-								className="btn btn-warning btn-sm fw-bold flex-shrink-0 rounded-pill shadow-sm px-3"
-								style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-							>
-								Get Now
-							</button>
+								<div className="flex-grow-1">
+									<div className="d-flex align-items-center gap-2 mb-1">
+										<h6
+											className="fw-bold mb-0 text-dark"
+											style={{ fontSize: "0.9rem" }}
+										>
+											Yathra Premium
+										</h6>
+										<span className="badge text-uppercase fw-bold sponsored-pill">
+											Sponsored
+										</span>
+									</div>
+									<p className="mb-0 text-muted" style={{ fontSize: "0.78rem" }}>
+										Go ad-free and unlock priority contributions. Upgrade now.
+									</p>
+								</div>
+
+								<button
+									className="btn btn-warning btn-sm fw-bold flex-shrink-0 rounded-pill shadow-sm px-3"
+									style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
+								>
+									Get Now
+								</button>
+							</div>
 						</div>
 					</div>
-				</div>
+				)}
 
 				<div className="col-12">
 					<div className="card rounded-4 border-0 shadow-sm overflow-hidden position-relative contribution-cta-banner">

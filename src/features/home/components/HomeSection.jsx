@@ -3,6 +3,7 @@ import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import { useBuses } from "../../buses/hooks/useBuses";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
+import useAds from "../../../shared/context/useAds";
 import HeaderIllustration from "./HeaderIllustration";
 import SponsoredAdCard from "./SponsoredAdCard";
 import ViewStopsModal from "./ViewStopsModal";
@@ -12,6 +13,7 @@ import TrackingBurgerPosterCard from "../../buses/components/TrackingBurgerPoste
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 
 const HomeSection = ({ onBusClick }) => {
+	const { adsEnabled, setAdsEnabled } = useAds();
 	const desktopFromRef = useRef(null);
 	const desktopToRef = useRef(null);
 	const mobileFromRef = useRef(null);
@@ -495,6 +497,18 @@ const HomeSection = ({ onBusClick }) => {
 							<span>Simple Routes</span>
 							<span>Brighter Journeys</span>
 						</div>
+
+						<label className="form-check form-switch yathra-ads-toggle d-md-none">
+							<span>Ad</span>
+							<input
+								className="form-check-input"
+								type="checkbox"
+								role="switch"
+								aria-label="Show ads across the app"
+								checked={adsEnabled}
+								onChange={(event) => setAdsEnabled(event.target.checked)}
+							/>
+						</label>
 					</div>
 				</div>
 			</div>

@@ -1,10 +1,12 @@
 import { useEffect } from "react";
 import { useAuth } from "../../../shared/context/AuthContext";
+import useAds from "../../../shared/context/useAds";
 import { useProfile } from "../hooks/useProfile";
 import "../styles/Profile.css";
 
 const ProfileSection = ({ navigateTo }) => {
 	const { logout } = useAuth();
+	const { adsEnabled, setAdsEnabled } = useAds();
 	const { profile, loading, error, fetchProfile } = useProfile();
 
 	useEffect(() => {
@@ -129,6 +131,34 @@ const ProfileSection = ({ navigateTo }) => {
 									</div>
 								</div>
 							)}
+						</div>
+					</div>
+					<div className="col-12">
+						<div className="card border-0 rounded-4 shadow-sm p-3 bg-white mb-2">
+							<div className="d-flex justify-content-between align-items-center gap-3">
+								<div>
+									<h6 className="fw-bold mb-1 text-dark">Advertising</h6>
+									<p className="text-muted small mb-0">
+										Show or hide ads throughout the app.
+									</p>
+								</div>
+								<div className="form-check form-switch mb-0">
+									<input
+										className="form-check-input"
+										type="checkbox"
+										role="switch"
+										id="ads-visibility-toggle"
+										checked={adsEnabled}
+										onChange={(event) => setAdsEnabled(event.target.checked)}
+									/>
+									<label
+										className="form-check-label fw-semibold"
+										htmlFor="ads-visibility-toggle"
+									>
+										{adsEnabled ? "On" : "Off"}
+									</label>
+								</div>
+							</div>
 						</div>
 					</div>
 				</div>

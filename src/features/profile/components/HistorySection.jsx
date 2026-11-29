@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useCallback } from "react";
+import useAds from "../../../shared/context/useAds";
 import { useContributions } from "../../contributions/hooks/useContributions";
 import "/src/features/profile/styles/HistorySection.css";
 
@@ -217,7 +218,10 @@ const AD_CARDS = [
 ];
 
 const AdCard = ({ index, onNavigate }) => {
+	const { adsEnabled } = useAds();
 	const ad = AD_CARDS[index % AD_CARDS.length];
+	if (!adsEnabled) return null;
+
 	return (
 		<div
 			className="ad-card-container"
