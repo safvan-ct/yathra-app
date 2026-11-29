@@ -3,6 +3,7 @@ import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import { useBuses } from "../../buses/hooks/useBuses";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
+import { stationService } from "../../contributions/api/stationService";
 import useAds from "../../../shared/context/useAds";
 import HeaderIllustration from "./HeaderIllustration";
 import SponsoredAdCard from "./SponsoredAdCard";
@@ -57,6 +58,71 @@ const HomeSection = ({ onBusClick }) => {
 	useEffect(() => {
 		searchStations("");
 	}, [searchStations]);
+
+	useEffect(() => {
+		if (sessionStorage.getItem(SESSION_STATIONS_KEY) !== null) return;
+
+		let isActive = true;
+		const loadDefaultStations = async () => {
+			try {
+				const [fromResponse, toResponse] = await Promise.all([
+					stationService.getStations({
+						params: { search: "Mannarkkad", per_page: 5 },
+					}),
+					stationService.getStations({
+						params: { search: "Thiruvizham", per_page: 5 },
+					}),
+				]);
+				if (!isActive || sessionStorage.getItem(SESSION_STATIONS_KEY) !== null)
+					return;
+
+				const getStations = (response) =>
+					Array.isArray(response) ? response : response?.data || [];
+				const findStation = (stations, name) =>
+					stations.find(
+						(station) =>
+							station.name?.trim().toLowerCase() === name.toLowerCase(),
+					);
+				const fromStation = findStation(
+					getStations(fromResponse),
+					"Mannarkkad",
+				);
+				const toStation = findStation(
+					getStations(toResponse),
+					"Thiruvizhamkunnu",
+				);
+
+				[
+					["from-desktop", fromStation],
+					["from-mobile", fromStation],
+					["to-desktop", toStation],
+					["to-mobile", toStation],
+				].forEach(([id, station]) => {
+					const instance = choicesInstances.current[id];
+					if (!instance || !station || instance.getValue()?.value) return;
+					instance.setChoices(
+						[
+							{
+								value: String(station.id),
+								label: `${station.name}${station.display_name ? ` <small class="choice-secondary-label">${station.display_name}</small>` : ""}`,
+								selected: true,
+							},
+						],
+						"value",
+						"label",
+						true,
+					);
+				});
+			} catch (error) {
+				console.error("Could not load default stations:", error);
+			}
+		};
+
+		loadDefaultStations();
+		return () => {
+			isActive = false;
+		};
+	}, []);
 
 	// Initialize choices.js instances (hydrate from current session if available)
 	useEffect(() => {

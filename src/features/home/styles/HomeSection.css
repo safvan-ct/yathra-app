@@ -56,6 +56,16 @@
     cursor: pointer;
 }
 
+.yathra-ads-toggle .form-check-input:focus {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.yathra-ads-toggle .form-check-input:focus-visible {
+    outline: 2px solid #1e3a8a !important;
+    outline-offset: 2px;
+}
+
 .yathra-notification-btn {
     width: 36px;
     height: 36px;
@@ -119,8 +129,20 @@
 
 .station-input-box:focus-within {
     background: #ffffff;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    border-color: #e2e8f0;
+    box-shadow: none;
+}
+
+.station-input-box .choices__inner:focus,
+.station-input-box .choices__input:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.station-input-box .choices__inner:focus-visible,
+.station-input-box .choices__input:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
 }
 
 .station-input-box .choices-wrapper {
