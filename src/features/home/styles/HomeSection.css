@@ -279,13 +279,6 @@
     border-color: #cbd5e1 !important;
 }
 
-.date-picker-dropdown {
-    width: 240px;
-    top: 100%;
-    left: 0;
-    border: 1px solid #e2e8f0;
-}
-
 /* Find Buses Button */
 .btn-find-buses {
     background: #0066ff !important;
@@ -526,5 +519,493 @@
     to {
         transform: translateY(0);
         opacity: 1;
+    }
+}
+
+/* Responsive spacing and touch targets for the home search experience */
+.home-page {
+    --home-page-gutter: 16px;
+    --home-card-padding: 12px;
+    --home-section-gap: 16px;
+    --home-control-height: 48px;
+    --home-card-radius: 14px;
+    min-height: 100vh;
+    background: #f4f7fb;
+}
+
+.home-page .yathra-top-header {
+    min-height: 68px;
+    padding: 7px 0;
+    background: linear-gradient(115deg, #f8fbff 0%, #eaf3ff 58%, #dceaff 100%);
+    border-bottom: 1px solid #e3ecf8;
+}
+
+.home-page .yathra-header-brand {
+    font-size: 1.15rem;
+    letter-spacing: -0.04em;
+}
+
+.home-page .yathra-header-sub {
+    font-size: 0.75rem;
+}
+
+.home-page .header-tagline-text {
+    font-size: 0.75rem;
+}
+
+.home-content {
+    width: 100%;
+    max-width: 1120px;
+    padding: 12px var(--home-page-gutter) calc(88px + env(safe-area-inset-bottom));
+}
+
+.home-search-wrapper {
+    margin-bottom: 8px;
+}
+
+.home-page .yathra-search-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: var(--home-card-padding) !important;
+    border: 1px solid #e8edf5 !important;
+    border-radius: var(--home-card-radius) !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
+}
+
+.home-search-alert {
+    margin-bottom: 12px !important;
+    padding: 10px 12px;
+    font-size: 0.875rem;
+}
+
+.home-page .home-search-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 48px 12px 48px;
+    grid-template-areas:
+        "origin"
+        "direction"
+        "destination";
+    margin-bottom: 0 !important;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.home-page .home-search-inputs::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    border-top: 1px dashed #dbe5ef;
+    content: "";
+}
+
+.home-route-field {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+}
+
+.home-origin-field {
+    grid-area: origin;
+}
+
+.home-destination-field {
+    grid-area: destination;
+}
+
+.home-route-direction {
+    position: relative;
+    grid-area: direction;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    color: #16876f;
+}
+
+.home-route-direction::before {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    left: 7px;
+    width: 1px;
+    background: #dbe5ef;
+    content: "";
+}
+
+.home-route-direction i {
+    position: relative;
+    z-index: 1;
+    padding: 1px 0;
+    background: #fff;
+    font-size: 0.8125rem;
+}
+
+.home-page .station-input-box {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    min-height: 46px;
+    margin-bottom: 0 !important;
+    padding: 0 4px 0 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.home-page .station-input-box .choices__inner,
+.home-page .station-input-box .choices__input,
+.home-page .station-input-box .choices__list--single .choices__item {
+    font-size: 0.9375rem !important;
+}
+
+.home-page .yathra-swap-btn {
+    position: absolute;
+    top: 50%;
+    left: auto;
+    right: 0;
+    width: 32px;
+    height: 32px;
+    background: #fff;
+    border-color: #e2e8f0;
+    box-shadow: none;
+    transform: translateY(-50%);
+}
+
+.home-page .yathra-swap-btn:hover,
+.home-page .yathra-swap-btn:active {
+    transform: translateY(-50%) scale(1.05);
+}
+
+.home-search-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
+    gap: 8px;
+    width: 100%;
+}
+
+.home-date-field,
+.home-submit-field {
+    min-width: 0;
+}
+
+.home-date-picker-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.home-page .date-selector-btn,
+.home-page .btn-find-buses {
+    min-height: var(--home-control-height);
+    border-radius: 10px !important;
+}
+
+.home-page .date-selector-btn {
+    padding: 0 10px !important;
+}
+
+.home-date-label {
+    min-width: 0;
+    gap: 7px !important;
+    font-size: 0.8125rem;
+}
+
+.home-date-label .text-truncate {
+    min-width: 0;
+}
+
+.home-page .btn-find-buses {
+    font-size: 0.875rem;
+    box-shadow: none !important;
+}
+
+.home-results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.home-results-header {
+    gap: 12px;
+    margin-bottom: 4px;
+    padding: 0 2px;
+}
+
+.home-page .results-count-title {
+    font-size: 1rem;
+}
+
+.home-sort-label {
+    font-size: 0.8125rem;
+}
+
+.home-page .sort-dropdown {
+    min-width: 140px;
+    height: 38px;
+    font-size: 0.8125rem;
+}
+
+.home-loading-state {
+    padding: 40px 16px;
+}
+
+.home-empty-state {
+    display: flex;
+    width: 100%;
+    min-height: 156px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 16px;
+    padding: 24px 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--home-card-radius);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.home-empty-prompt {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 auto;
+    padding: 4px 0;
+    color: #64748b;
+    font-size: 0.875rem;
+}
+
+.home-empty-prompt i {
+    color: #2563eb;
+}
+
+.home-empty-no-results {
+    border-color: #e2e8f0;
+}
+
+.home-empty-icon {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 1.5rem;
+}
+
+.home-empty-no-results .home-empty-icon {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.home-empty-state h6 {
+    font-size: 1.125rem;
+}
+
+.home-empty-state p {
+    max-width: 36ch;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+.home-page .home-bus-card {
+    margin-bottom: 12px !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: var(--home-card-radius) !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045) !important;
+    min-width: 0;
+}
+
+.home-bus-card .card-body {
+    padding: 16px !important;
+}
+
+.home-bus-card .bus-card-header {
+    margin-bottom: 14px !important;
+}
+
+.home-bus-card .bus-brand-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px !important;
+}
+
+.home-bus-card .bus-title-text {
+    font-size: 1rem;
+}
+
+.home-bus-card .bus-reg-text,
+.home-bus-card .station-sub-text {
+    font-size: 0.8125rem;
+}
+
+.home-bus-card .status-badge {
+    font-size: 0.75rem;
+    padding: 6px 10px !important;
+}
+
+.home-bus-card .journey-timings-row {
+    margin: 16px 0 !important;
+}
+
+.home-bus-card .timing-col {
+    min-width: 84px;
+}
+
+.home-bus-card .departure-time-text,
+.home-bus-card .arrival-time-text {
+    font-size: 1.125rem;
+}
+
+.home-bus-card .station-sub-text {
+    max-width: 130px;
+}
+
+.home-bus-card .card-footer-meta {
+    min-height: 44px;
+    padding-top: 12px !important;
+    font-size: 0.8125rem;
+}
+
+.home-bus-card .view-stops-btn {
+    min-height: 36px;
+    padding: 0 12px !important;
+    border: 0;
+    border-radius: 999px;
+    background: #eff6ff;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+    .home-page .yathra-top-header {
+        display: none;
+    }
+
+    .home-page {
+        --home-page-gutter: 24px;
+        --home-card-padding: 16px;
+        --home-section-gap: 24px;
+        --home-control-height: 52px;
+        --home-card-radius: 16px;
+    }
+
+    .home-content {
+        padding-top: 28px;
+        padding-bottom: 56px;
+    }
+
+    .home-search-wrapper {
+        margin-bottom: 16px;
+    }
+
+    .home-page .yathra-search-card {
+        gap: 12px;
+    }
+
+    .home-search-wrapper {
+        max-width: 960px;
+    }
+
+    .home-page .home-search-inputs {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 52px 14px 52px;
+        grid-template-areas:
+            "origin"
+            "direction"
+            "destination";
+        padding: 4px 10px;
+    }
+
+    .home-page .station-input-box {
+        min-height: 50px;
+    }
+
+    .home-search-actions {
+        grid-template-columns: minmax(160px, 0.8fr) minmax(200px, 1fr);
+        gap: 12px;
+        justify-content: end;
+        margin-left: auto;
+        max-width: 560px;
+    }
+
+    .home-empty-state {
+        min-height: 184px;
+        max-width: 760px;
+        justify-self: center;
+        padding: 32px;
+    }
+
+    .home-page .home-bus-card {
+        transition:
+            transform 0.18s ease,
+            box-shadow 0.18s ease;
+    }
+
+    .home-page .home-bus-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+    }
+}
+
+@media (min-width: 992px) {
+    .home-results {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 16px;
+    }
+
+    .home-results-header,
+    .home-loading-state,
+    .home-empty-state,
+    .home-results .sponsored-ad-banner {
+        grid-column: 1 / -1;
+    }
+
+    .home-page .home-bus-card {
+        height: 100%;
+        margin-bottom: 0 !important;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .home-page {
+        --home-page-gutter: 12px;
+        --home-card-padding: 12px;
+    }
+
+    .home-search-actions {
+        gap: 8px;
+    }
+
+    .home-page .date-selector-btn {
+        padding: 0 8px !important;
+    }
+
+    .home-date-label {
+        gap: 5px !important;
+        font-size: 0.75rem;
+    }
+
+    .home-bus-card .card-body {
+        padding: 12px !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-page .home-bus-card,
+    .home-page .btn-find-buses,
+    .home-page .yathra-swap-btn {
+        transition: none;
     }
 }

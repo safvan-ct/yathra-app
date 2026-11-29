@@ -18,15 +18,24 @@ const HomeSection = ({ onBusClick }) => {
 	const desktopToRef = useRef(null);
 	const mobileFromRef = useRef(null);
 	const mobileToRef = useRef(null);
+	const datePickerRef = useRef(null);
 
 	const choicesInstances = useRef({});
 	const [validationError, setValidationError] = useState("");
 	const [sortBy, setSortBy] = useState("departure_time");
+	const [hasSelectedRoute, setHasSelectedRoute] = useState(() => {
+		try {
+			const saved =
+				JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
+			return Boolean(saved.from?.value && saved.to?.value);
+		} catch {
+			return false;
+		}
+	});
 	const [selectedDate, setSelectedDate] = useState(() => {
 		const today = new Date();
 		return today.toISOString().split("T")[0];
 	});
-	const [showDatePicker, setShowDatePicker] = useState(false);
 	const [selectedBusForStops, setSelectedBusForStops] = useState(null);
 	const [notificationMessage, setNotificationMessage] = useState("");
 
@@ -66,7 +75,7 @@ const HomeSection = ({ onBusClick }) => {
 				searchEnabled: true,
 				shouldSort: false,
 				removeItemButton: false,
-				placeholderValue: "Select station...",
+				placeholderValue: "Select a stop",
 				allowHTML: true,
 				itemSelectText: "",
 			});
@@ -99,6 +108,10 @@ const HomeSection = ({ onBusClick }) => {
 		attachInstance(mobileFromRef, "from-mobile");
 		attachInstance(mobileToRef, "to-mobile");
 
+		if (!saved.from?.value || !saved.to?.value) {
+			clearBuses();
+		}
+
 		return () => {
 			Object.values(choicesInstances.current).forEach((inst) => {
 				try {
@@ -107,7 +120,7 @@ const HomeSection = ({ onBusClick }) => {
 			});
 			choicesInstances.current = {};
 		};
-	}, [searchStations]);
+	}, [searchStations, clearBuses]);
 
 	// Populate station choices when stationResults update from API
 	useEffect(() => {
@@ -146,7 +159,7 @@ const HomeSection = ({ onBusClick }) => {
 		});
 	}, [stationResults]);
 
-	// Format current display date (e.g. "Today, 19 Sep 2026")
+	// Keep the journey date compact in the search control.
 	const formattedDateDisplay = useMemo(() => {
 		if (!selectedDate) return "Today";
 		const dateObj = new Date(selectedDate);
@@ -158,12 +171,21 @@ const HomeSection = ({ onBusClick }) => {
 
 		const day = dateObj.getDate();
 		const month = dateObj.toLocaleString("default", { month: "short" });
-		const year = dateObj.getFullYear();
 
-		return isToday
-			? `Today, ${day} ${month} ${year}`
-			: `${day} ${month} ${year}`;
+		return isToday ? "Today" : `${day} ${month}`;
 	}, [selectedDate]);
+
+	const openDatePicker = () => {
+		const input = datePickerRef.current;
+		if (!input) return;
+
+		if (typeof input.showPicker === "function") {
+			input.showPicker();
+			return;
+		}
+
+		input.click();
+	};
 
 	// Station Names from choices
 	const getStationNames = () => {
@@ -213,23 +235,32 @@ const HomeSection = ({ onBusClick }) => {
 		}
 
 		if (!from && !to) {
+			setHasSelectedRoute(false);
+			clearBuses();
 			setValidationError("Please select both From and To stations.");
 			return;
 		}
 		if (!from) {
+			setHasSelectedRoute(false);
+			clearBuses();
 			setValidationError("Please select a From station.");
 			return;
 		}
 		if (!to) {
+			setHasSelectedRoute(false);
+			clearBuses();
 			setValidationError("Please select a To station.");
 			return;
 		}
 		if (from === to) {
+			setHasSelectedRoute(false);
+			clearBuses();
 			setValidationError("From and To stations cannot be the same.");
 			return;
 		}
 
 		setValidationError("");
+		setHasSelectedRoute(true);
 
 		try {
 			sessionStorage.setItem(
@@ -280,8 +311,10 @@ const HomeSection = ({ onBusClick }) => {
 			try {
 				sessionStorage.removeItem(SESSION_STATIONS_KEY);
 			} catch (_) {}
-			clearBuses();
 		}
+
+		setHasSelectedRoute(false);
+		clearBuses();
 	};
 
 	const handleSwap = () => {
@@ -293,7 +326,11 @@ const HomeSection = ({ onBusClick }) => {
 		const fChoice = fInstMobile?.getValue() || fInstDesktop?.getValue();
 		const tChoice = tInstMobile?.getValue() || tInstDesktop?.getValue();
 
-		if (!fChoice && !tChoice) return;
+		if (!fChoice && !tChoice) {
+			setHasSelectedRoute(false);
+			clearBuses();
+			return;
+		}
 
 		// Clear active items
 		[fInstDesktop, tInstDesktop, fInstMobile, tInstMobile].forEach((inst) => {
@@ -360,7 +397,11 @@ const HomeSection = ({ onBusClick }) => {
 		} catch (_) {}
 
 		if (newFrom && newTo) {
+			setHasSelectedRoute(true);
 			searchBuses(newFrom, newTo);
+		} else {
+			setHasSelectedRoute(false);
+			clearBuses();
 		}
 	};
 
@@ -479,7 +520,7 @@ const HomeSection = ({ onBusClick }) => {
 	const stations = getStationNames();
 
 	return (
-		<div id="section-home" className="app-section active mb-6">
+		<div id="section-home" className="app-section active home-page">
 			{/* Top Header Section with Illustration */}
 			<div className="yathra-top-header position-relative overflow-hidden">
 				<HeaderIllustration />
@@ -514,17 +555,16 @@ const HomeSection = ({ onBusClick }) => {
 			</div>
 
 			{/* Main Content Area */}
-			<div className="dashboard-container px-2 px-sm-3 mt-1">
+			<div className="dashboard-container home-content">
 				{/* Search & Filter Card */}
-				<div className="search-card-wrapper mb-1">
-					<div className="card border-0 rounded-3 shadow-sm yathra-search-card bg-white p-1">
+				<div className="search-card-wrapper home-search-wrapper">
+					<div className="card border-0 rounded-3 shadow-sm yathra-search-card bg-white">
 						{/* Validation error if any */}
 						{(busesError || stationsError || validationError) && (
 							<div
-								className={`alert py-1 px-2 small mb-1 rounded-2 d-flex align-items-center gap-1 ${
+								className={`alert home-search-alert small mb-0 rounded-3 d-flex align-items-center gap-2 ${
 									validationError ? "alert-warning" : "alert-danger"
 								}`}
-								style={{ fontSize: "11px" }}
 							>
 								<i
 									className={`bi ${
@@ -538,81 +578,94 @@ const HomeSection = ({ onBusClick }) => {
 						)}
 
 						{/* Origin & Destination Inputs Full Width with Overlaid Floating Swap Button */}
-						<div className="search-inputs-container position-relative mb-1 w-100">
+						<div className="search-inputs-container home-search-inputs position-relative w-100">
 							{/* Origin Input (Full Width) */}
-							<div className="station-input-box from-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100 mb-1">
-								<div className="station-icon-dot blue-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
-									<i
-										className="bi bi-geo-alt-fill text-primary"
-										style={{ fontSize: "15px" }}
-									></i>
-								</div>
-								<div className="flex-grow-1 choices-wrapper">
-									<div className="d-none d-md-block">
-										<select
-											id="from-desktop"
-											className="choice-select"
-											ref={desktopFromRef}
-										></select>
+							<div className="home-route-field home-origin-field">
+								<div className="station-input-box from-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100 mb-1">
+									<div className="station-icon-dot blue-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
+										<i
+											className="bi bi-geo-alt-fill text-primary"
+											style={{ fontSize: "15px" }}
+										></i>
 									</div>
-									<div className="d-block d-md-none">
-										<select
-											id="from-mobile"
-											className="choice-select"
-											ref={mobileFromRef}
-										></select>
+									<div className="flex-grow-1 choices-wrapper">
+										<div className="d-none d-md-block">
+											<select
+												id="from-desktop"
+												className="choice-select"
+												ref={desktopFromRef}
+												aria-label="Starting stop"
+											></select>
+										</div>
+										<div className="d-block d-md-none">
+											<select
+												id="from-mobile"
+												className="choice-select"
+												ref={mobileFromRef}
+												aria-label="Starting stop"
+											></select>
+										</div>
 									</div>
+									<button
+										type="button"
+										className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
+										onClick={() => handleClear("from")}
+										title="Clear origin"
+									>
+										<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
+									</button>
 								</div>
-								<button
-									type="button"
-									className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
-									onClick={() => handleClear("from")}
-									title="Clear origin"
-								>
-									<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
-								</button>
+							</div>
+
+							<div className="home-route-direction" aria-hidden="true">
+								<i className="bi bi-arrow-down"></i>
 							</div>
 
 							{/* Destination Input (Full Width) */}
-							<div className="station-input-box to-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100">
-								<div className="station-icon-dot green-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
-									<i
-										className="bi bi-geo-alt-fill text-success"
-										style={{ fontSize: "15px" }}
-									></i>
-								</div>
-								<div className="flex-grow-1 choices-wrapper">
-									<div className="d-none d-md-block">
-										<select
-											id="to-desktop"
-											className="choice-select"
-											ref={desktopToRef}
-										></select>
+							<div className="home-route-field home-destination-field">
+								<div className="station-input-box to-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100">
+									<div className="station-icon-dot green-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
+										<i
+											className="bi bi-geo-alt-fill text-success"
+											style={{ fontSize: "15px" }}
+										></i>
 									</div>
-									<div className="d-block d-md-none">
-										<select
-											id="to-mobile"
-											className="choice-select"
-											ref={mobileToRef}
-										></select>
+									<div className="flex-grow-1 choices-wrapper">
+										<div className="d-none d-md-block">
+											<select
+												id="to-desktop"
+												className="choice-select"
+												ref={desktopToRef}
+												aria-label="Destination stop"
+											></select>
+										</div>
+										<div className="d-block d-md-none">
+											<select
+												id="to-mobile"
+												className="choice-select"
+												ref={mobileToRef}
+												aria-label="Destination stop"
+											></select>
+										</div>
 									</div>
+									<button
+										type="button"
+										className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
+										onClick={() => handleClear("to")}
+										title="Clear destination"
+									>
+										<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
+									</button>
 								</div>
-								<button
-									type="button"
-									className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
-									onClick={() => handleClear("to")}
-									title="Clear destination"
-								>
-									<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
-								</button>
 							</div>
 
 							{/* Vertical Swap Button Overlaid over the search boxes on the right */}
 							<button
 								type="button"
-								className="btn yathra-swap-btn shadow-sm"
+								className="btn yathra-swap-btn home-swap-button shadow-sm"
 								onClick={handleSwap}
 								title="Swap Origin and Destination"
+								aria-label="Swap origin and destination"
 							>
 								<i
 									className="bi bi-arrow-down-up text-primary"
@@ -622,24 +675,19 @@ const HomeSection = ({ onBusClick }) => {
 						</div>
 
 						{/* Single Row: Date Picker Pill + Find Buses Button */}
-						<div className="d-flex align-items-center gap-2">
+						<div className="d-flex align-items-center home-search-actions">
 							{/* Date Selector Pill */}
-							<div
-								className="position-relative flex-grow-1"
-								style={{ flex: "1.2" }}
-							>
+							<div className="position-relative flex-grow-1 home-date-field">
 								<button
 									type="button"
 									className="btn btn-light rounded-3 px-2 py-2 border date-selector-btn d-flex align-items-center justify-content-between w-100"
-									onClick={() => setShowDatePicker(!showDatePicker)}
+									onClick={openDatePicker}
 								>
 									<span
-										className="d-flex align-items-center gap-2 text-dark fw-semibold"
-										style={{ fontSize: "12.5px" }}
+										className="d-flex align-items-center gap-2 text-dark fw-semibold home-date-label"
 									>
 										<i
 											className="bi bi-calendar-event text-dark opacity-75"
-											style={{ fontSize: "13px" }}
 										></i>
 										<span className="text-truncate">
 											{formattedDateDisplay}
@@ -647,69 +695,21 @@ const HomeSection = ({ onBusClick }) => {
 									</span>
 									<i
 										className="bi bi-chevron-down text-muted"
-										style={{ fontSize: "11px" }}
 									></i>
 								</button>
-
-								{/* Popover Date Picker */}
-								{showDatePicker && (
-									<div className="date-picker-dropdown position-absolute bg-white shadow-lg rounded-3 p-3 mt-1 z-3 border">
-										<div className="d-flex justify-content-between align-items-center mb-2">
-											<span
-												className="fw-bold small text-dark"
-												style={{ fontSize: "12px" }}
-											>
-												Select Journey Date
-											</span>
-											<button
-												type="button"
-												className="btn-close btn-close-sm"
-												onClick={() => setShowDatePicker(false)}
-											></button>
-										</div>
-										<input
-											type="date"
-											className="form-control form-control-sm mb-2"
-											value={selectedDate}
-											onChange={(e) => {
-												setSelectedDate(e.target.value);
-												setShowDatePicker(false);
-											}}
-										/>
-										<div className="d-flex gap-2">
-											<button
-												type="button"
-												className="btn btn-sm btn-outline-primary flex-grow-1 py-1"
-												style={{ fontSize: "11px" }}
-												onClick={() => {
-													setSelectedDate(
-														new Date().toISOString().split("T")[0],
-													);
-													setShowDatePicker(false);
-												}}
-											>
-												Today
-											</button>
-											<button
-												type="button"
-												className="btn btn-sm btn-outline-secondary flex-grow-1 py-1"
-												style={{ fontSize: "11px" }}
-												onClick={() => {
-													const tmrw = new Date();
-													tmrw.setDate(tmrw.getDate() + 1);
-													setSelectedDate(tmrw.toISOString().split("T")[0]);
-													setShowDatePicker(false);
-												}}
-											>
-												Tomorrow
-											</button>
-										</div>
-									</div>
-								)}
+								<input
+									ref={datePickerRef}
+									type="date"
+									className="home-date-picker-input"
+									aria-label="Choose journey date"
+									tabIndex={-1}
+									value={selectedDate}
+									onChange={(event) => setSelectedDate(event.target.value)}
+								/>
 							</div>
 
 							{/* Find Buses Button */}
-							<div className="flex-grow-1" style={{ flex: "1" }}>
+							<div className="flex-grow-1 home-submit-field">
 								<button
 									type="button"
 									className="btn btn-primary rounded-3 px-3 py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 w-100 btn-find-buses"
@@ -719,7 +719,7 @@ const HomeSection = ({ onBusClick }) => {
 									{busesLoading ? (
 										<>
 											<span className="spinner-border spinner-border-sm" />
-											<span style={{ fontSize: "13px" }}>Finding...</span>
+											<span>Finding buses...</span>
 										</>
 									) : (
 										<>
@@ -727,7 +727,7 @@ const HomeSection = ({ onBusClick }) => {
 												className="bi bi-search"
 												style={{ fontSize: "13px" }}
 											></i>
-											<span style={{ fontSize: "13px" }}>Find Buses</span>
+											<span>Find buses</span>
 										</>
 									)}
 								</button>
@@ -737,10 +737,13 @@ const HomeSection = ({ onBusClick }) => {
 				</div>
 
 				{/* Results Section */}
-				<div className="results-list-container pb-0 mb-0">
+				<div className="results-list-container home-results pb-0 mb-0">
 					{/* Results Header (Count + Sort) when API returns buses */}
-					{sortedBuses && sortedBuses.length > 0 && !busesLoading && (
-						<div className="d-flex align-items-center justify-content-between mb-1 px-1">
+					{hasSelectedRoute &&
+						sortedBuses &&
+						sortedBuses.length > 0 &&
+						!busesLoading && (
+						<div className="d-flex align-items-center justify-content-between home-results-header">
 							<h6 className="fw-bold mb-0 text-dark results-count-title">
 								{sortedBuses.length}{" "}
 								{sortedBuses.length === 1 ? "Bus" : "Buses"} Found
@@ -748,10 +751,7 @@ const HomeSection = ({ onBusClick }) => {
 
 							{/* Sort By Dropdown */}
 							<div className="d-flex align-items-center gap-1">
-								<span
-									className="text-secondary fw-medium"
-									style={{ fontSize: "12px" }}
-								>
+								<span className="text-secondary fw-medium home-sort-label">
 									Sort by
 								</span>
 								<div className="position-relative">
@@ -772,8 +772,8 @@ const HomeSection = ({ onBusClick }) => {
 					)}
 
 					{/* Loading State */}
-					{busesLoading && (
-						<div className="text-center py-5">
+					{hasSelectedRoute && busesLoading && (
+						<div className="text-center home-loading-state">
 							<div className="spinner-border text-primary" role="status">
 								<span className="visually-hidden">Loading...</span>
 							</div>
@@ -784,67 +784,42 @@ const HomeSection = ({ onBusClick }) => {
 					)}
 
 					{/* Empty State (API returned 0 buses) */}
-					{!busesLoading && buses !== null && buses.length === 0 && (
+					{hasSelectedRoute &&
+						!busesLoading &&
+						buses !== null &&
+						buses.length === 0 && (
 						<>
-							<div className="card border-1 border-danger rounded-3 shadow-sm p-2 text-center bg-white my-2">
+							<div className="card home-empty-state home-empty-no-results text-center bg-white">
 								<div
-									className="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-2"
-									style={{
-										width: "54px",
-										height: "54px",
-										background: "#f9f2f1ff",
-									}}
+									className="home-empty-icon rounded-circle d-inline-flex align-items-center justify-content-center mx-auto"
 								>
-									<i className="bi bi-bus-front text-danger fs-3"></i>
+									<i className="bi bi-bus-front"></i>
 								</div>
-								<h6 className="fw-bold text-dark mb-1">No Buses Found</h6>
-								<p
-									className="text-muted small mb-0"
-									style={{ fontSize: "12px" }}
-								>
-									We couldn't find any direct buses between the selected stops.
+								<h6 className="fw-bold text-dark mb-0">No buses found</h6>
+								<p className="text-muted mb-0">
+									Try another stop or choose a different travel date.
 								</p>
 							</div>
 
-							<>
-								<TrackingBurgerPosterCard />
-							</>
+							<TrackingBurgerPosterCard />
 						</>
 					)}
 
 					{/* Initial Prompt (Before Searching) */}
-					{!busesLoading && buses === null && (
+					{!busesLoading && !hasSelectedRoute && (
 						<>
-							<div className="card border-1 border-success rounded-3 shadow-sm p-2 text-center bg-white my-2">
-								<div
-									className="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto mb-2"
-									style={{
-										width: "54px",
-										height: "54px",
-										background: "#eff6ff",
-										color: "#0d6efd",
-									}}
-								>
-									<i className="bi bi-geo-alt fs-3"></i>
-								</div>
-								<h6 className="fw-bold text-dark mb-1">Search Bus Routes</h6>
-								<p
-									className="text-muted small mb-0"
-									style={{ fontSize: "12px" }}
-								>
-									Select origin and destination and tap{" "}
-									<strong>Find Buses</strong>.
-								</p>
+							<div className="home-empty-prompt">
+								<i className="bi bi-bus-front" aria-hidden="true"></i>
+								<span>Choose stops to find buses</span>
 							</div>
 
-							<>
-								<TrackingBurgerPosterCard />
-							</>
+							<TrackingBurgerPosterCard />
 						</>
 					)}
 
 					{/* Real Bus Listing Cards from API */}
-					{!busesLoading &&
+					{hasSelectedRoute &&
+						!busesLoading &&
 						sortedBuses?.map((bus, idx) => {
 							const colorTheme = getCardColorTheme(bus, idx);
 							const isRunningToday =
@@ -974,7 +949,7 @@ const HomeSection = ({ onBusClick }) => {
 							elements.push(
 								<div
 									key={bus.id || idx}
-									className={`card border-0 shadow-sm rounded-3 yathra-bus-card mb-1 bg-white position-relative overflow-hidden ${
+									className={`card border-0 shadow-sm rounded-3 yathra-bus-card home-bus-card mb-1 bg-white position-relative overflow-hidden ${
 										isDeparted ? "yathra-card-departed" : ""
 									}`}
 									onClick={() => onBusClick && onBusClick(bus)}
@@ -987,7 +962,7 @@ const HomeSection = ({ onBusClick }) => {
 
 									<div className="card-body p-2">
 										{/* Top Header Row of Card */}
-										<div className="d-flex align-items-center justify-content-between mb-1">
+										<div className="bus-card-header d-flex align-items-center justify-content-between mb-1">
 											<div className="d-flex align-items-center gap-2">
 												{/* Bus icon badge */}
 												<div
@@ -1117,14 +1092,6 @@ const HomeSection = ({ onBusClick }) => {
 											<button
 												type="button"
 												className="btn text-primary text-decoration-none fw-bold d-flex align-items-center gap-1 view-stops-btn"
-												style={{
-													fontSize: "11px",
-													backgroundColor: "#eff6ff",
-													padding: "3px 9px",
-													borderRadius: "20px",
-													border: "none",
-													lineHeight: 1.2,
-												}}
 												onClick={(e) => {
 													e.stopPropagation();
 													onBusClick && onBusClick(bus);
