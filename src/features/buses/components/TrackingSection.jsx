@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import api from "../../../shared/api/api";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
-import TrackingBurgerPosterCard from "./TrackingBurgerPosterCard";
 import "../styles/Tracking.css";
 
 // Helper to provide mock trip data and nodes if API fails or for mock trip IDs
@@ -744,9 +743,8 @@ const TrackingSection = ({ bus, onBack }) => {
 					</div>
 				</div>
 
-				{/* Creative Burger Ad Poster Card */}
-				<div className="">
-					<TrackingBurgerPosterCard />
+				<div className="tracking-ad-slot">
+					<SponsoredAdCard index={0} />
 				</div>
 			</div>
 

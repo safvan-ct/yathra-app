@@ -408,6 +408,14 @@
     padding: 16px 16px 20px;
 }
 
+.tracking-ad-slot {
+    margin-top: 8px;
+}
+
+.tracking-ad-slot:empty {
+    display: none;
+}
+
 .tracking-header .dashboard-container {
     max-width: 1000px;
 }
@@ -423,7 +431,12 @@
     }
 
     .tracking-content {
-        padding: 8px 12px 16px;
+        padding: 6px 12px 8px;
+    }
+
+    .tracking-content .segment-progress-banner,
+    .tracking-content .tracking-timeline-card {
+        padding: 0.5rem !important;
     }
 
     .timeline-time-col {

@@ -532,8 +532,14 @@
     --home-section-gap: 16px;
     --home-control-height: 48px;
     --home-card-radius: 14px;
-    min-height: 100vh;
+    min-height: calc(100vh - 68px);
     background: #f4f7fb;
+}
+
+@supports (height: 100dvh) {
+    .home-page {
+        min-height: calc(100dvh - 68px);
+    }
 }
 
 .home-content {

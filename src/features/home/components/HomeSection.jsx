@@ -6,7 +6,6 @@ import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import { stationService } from "../../contributions/api/stationService";
 import SponsoredAdCard from "./SponsoredAdCard";
 import "../styles/HomeSection.css";
-import TrackingBurgerPosterCard from "../../buses/components/TrackingBurgerPosterCard";
 
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 const HOME_RETURN_KEY = "yathra_home_return";
@@ -906,7 +905,7 @@ const HomeSection = ({ onBusClick }) => {
 								</p>
 							</div>
 
-							<TrackingBurgerPosterCard />
+							<SponsoredAdCard index={0} />
 						</>
 					)}
 
@@ -918,7 +917,7 @@ const HomeSection = ({ onBusClick }) => {
 								<span>Choose stops to find buses</span>
 							</div>
 
-							<TrackingBurgerPosterCard />
+							<SponsoredAdCard index={0} />
 						</>
 					)}
 
