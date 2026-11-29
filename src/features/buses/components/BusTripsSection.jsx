@@ -248,11 +248,11 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 	return (
 		<div className="trips-container section-fade">
 			{/* 1. Header component displaying selected Bus Card Info */}
-			<div className="trip-bus-header py-2 px-3 text-white">
+			<div className="trip-bus-header py-2 px-3">
 				<div className="d-flex align-items-center justify-content-between">
 					<div className="d-flex align-items-center gap-2">
 						<button
-							className="btn btn-back-light"
+							className="btn trip-back-button"
 							onClick={onBack}
 							aria-label="Go Back"
 						>
@@ -260,13 +260,13 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 						</button>
 						<div>
 							<h6
-								className="fw-bold mb-0 text-white"
+								className="fw-bold mb-0 text-dark"
 								style={{ fontSize: "0.95rem" }}
 							>
 								{activeBus.bus_name}
 							</h6>
 							<span
-								className="opacity-75 small fw-semibold"
+								className="trip-bus-meta small fw-semibold"
 								style={{ fontSize: "0.68rem", letterSpacing: "0.3px" }}
 							>
 								{activeBus.bus_number} • {activeBus.operator?.name || "KSRTC"}
@@ -275,8 +275,7 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 					</div>
 					{activeBus.category && (
 						<span
-							className="badge rounded-pill bg-white bg-opacity-20 text-success border border-white border-opacity-25 px-2 py-1 fw-semibold"
-							style={{ fontSize: "0.68rem" }}
+							className="badge rounded-pill trip-category-badge px-2 py-1 fw-semibold"
 						>
 							{activeBus.category}
 						</span>
@@ -286,8 +285,8 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 
 			<div className="dashboard-container px-2 px-sm-3 mt-1">
 				{/* 3. List of filtered trips */}
-				<div className="d-flex flex-column gap-0 mb-1">
-					<h6 className="fw-bold text-dark pt-2 px-1 mb-1">
+				<div className="trip-list mb-1">
+					<h6 className="trip-list-heading fw-bold text-dark pt-2 px-1 mb-1">
 						Scheduled Trips ({filteredTrips.length})
 					</h6>
 
@@ -302,11 +301,11 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 						elements.push(
 							<div
 								key={trip.id}
-								className="card border-0 rounded-3 shadow-sm yathra-bus-card bg-white position-relative mb-1"
+								className="card trip-card rounded-3 shadow-sm yathra-bus-card bg-white position-relative"
 							>
-								<div className="card-body p-2 px-3">
+								<div className="card-body">
 									{/* Top Header: Brand/Bus icon + Route Name + Status Badge */}
-									<div className="card-top-row d-flex align-items-center justify-content-between mb-1">
+									<div className="card-top-row d-flex align-items-center justify-content-between">
 										<div className="d-flex align-items-center gap-2">
 											<div
 												className="bus-brand-icon-box rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
@@ -384,7 +383,7 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 									</div>
 
 									{/* Bottom Metadata & Action Buttons */}
-									<div className="card-footer-meta d-flex align-items-center justify-content-between pt-1 border-top border-light-subtle">
+									<div className="trip-card-footer card-footer-meta d-flex align-items-center justify-content-between border-top">
 										<div
 											className="d-flex align-items-center gap-2 text-secondary flex-wrap"
 											style={{ fontSize: "11px" }}
@@ -423,19 +422,11 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 										</div>
 
 										{/* Action Buttons */}
-										<div className="d-flex align-items-center gap-1">
+										<div className="trip-card-actions d-flex align-items-center gap-1">
 											{trip.stops?.length > 0 && (
 												<button
 													type="button"
-													className="btn text-primary text-decoration-none fw-bold d-flex align-items-center gap-1 view-stops-btn"
-													style={{
-														fontSize: "11px",
-														backgroundColor: "#eff6ff",
-														padding: "3px 9px",
-														borderRadius: "20px",
-														border: "none",
-														lineHeight: 1.2,
-													}}
+													className="btn trip-stops-action text-decoration-none fw-bold d-flex align-items-center gap-1"
 													onClick={(e) => {
 														e.stopPropagation();
 														onTrackBus && onTrackBus(activeBus, trip);
@@ -447,12 +438,11 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 											)}
 											<button
 												type="button"
-												className={`btn btn-sm rounded-pill px-2.5 py-0.5 fw-bold ${
+												className={`btn trip-book-action btn-sm rounded-pill px-2.5 py-0.5 fw-bold ${
 													isSoldOut
 														? "btn-light text-muted"
 														: "btn-primary shadow-sm"
 												}`}
-												style={{ fontSize: "11px", lineHeight: 1.2 }}
 												disabled={isSoldOut}
 												onClick={(e) => {
 													e.stopPropagation();
