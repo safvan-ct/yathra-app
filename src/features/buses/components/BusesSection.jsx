@@ -136,7 +136,7 @@ const BusesSection = ({ onBusClick }) => {
 	};
 
 	return (
-		<div id="section-buses" className="app-section active mb-6">
+		<div id="section-buses" className="app-section active mb-6 buses-page">
 			{/* Sticky Search Bar */}
 			<div className="dashboard-container px-2 px-sm-3 mt-1">
 				<div className="card border-0 rounded-3 shadow-sm bg-white p-2 mb-1">
@@ -194,7 +194,7 @@ const BusesSection = ({ onBusClick }) => {
 					</div>
 				)}
 
-				<div className="row g-1">
+				<div className="row g-2 buses-list">
 					{/* Bus List */}
 					{buses.map((bus, idx) => {
 						const rawColor =
@@ -205,13 +205,13 @@ const BusesSection = ({ onBusClick }) => {
 						elements.push(
 							<div key={bus.id || idx} className="col-12 col-md-6 col-lg-4">
 								<div
-									className="card border-0 shadow-sm rounded-3 h-100 hover-lift bg-white mb-1 overflow-hidden position-relative"
+									className="card buses-card border-0 shadow-sm rounded-3 h-100 hover-lift bg-white mb-0 overflow-hidden position-relative"
 									onClick={() => onBusClick && onBusClick(bus)}
 									style={{ cursor: "pointer" }}
 								>
 									<div className="card-body p-2 d-flex flex-column justify-content-between gap-0">
 										{/* Top Header Row: Bus Icon + Name/Reg + Category Badge */}
-										<div className="d-flex align-items-center justify-content-between gap-2">
+										<div className="buses-card-header d-flex align-items-center justify-content-between gap-2">
 											<div
 												className="d-flex align-items-center gap-2 overflow-hidden"
 												style={{ minWidth: 0 }}
@@ -265,7 +265,7 @@ const BusesSection = ({ onBusClick }) => {
 										</div>
 
 										{/* Bottom Info Bar: Operator + Details + View Route Action */}
-										<div className="d-flex align-items-center justify-content-between pt-1 border-top border-light-subtle gap-2">
+										<div className="buses-card-footer d-flex align-items-center justify-content-between pt-1 border-top border-light-subtle gap-2">
 											{/* Left metadata tags */}
 											<div
 												className="d-flex align-items-center gap-1 overflow-hidden flex-wrap"
