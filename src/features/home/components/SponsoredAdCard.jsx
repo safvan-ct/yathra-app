@@ -430,100 +430,34 @@ const SponsoredAdCard = ({ index = 0 }) => {
 
 	return (
 		<div
-			className="sponsored-ad-banner card border-0 shadow-sm rounded-3 mb-1 overflow-hidden position-relative"
-			style={{
-				height: "100px",
-				minHeight: "100px",
-				maxHeight: "100px",
-				background: brand.cardBg,
-				borderColor: brand.borderColor,
-				borderWidth: "1px",
-				borderStyle: "solid",
-				boxSizing: "border-box",
-			}}
+			className="sponsored-ad-banner"
+			style={{ "--sponsored-ad-accent": brand.ctaColor }}
+			aria-label={`Sponsored offer from ${brand.brandName}`}
 		>
-			<div className="card-body p-2 px-3 h-100 d-flex align-items-center justify-content-between gap-2 position-relative">
-				{/* Left Section: Logo + Taglines + Description */}
-				<div
-					className="d-flex align-items-center gap-2 overflow-hidden me-auto"
-					style={{ minWidth: 0 }}
-				>
-					{brand.logo}
-
-					<div
-						className="d-flex flex-column justify-content-center overflow-hidden"
-						style={{ minWidth: 0 }}
-					>
-						<div className="d-flex align-items-center gap-1 flex-wrap">
-							<span
-								className="fw-bold text-dark text-truncate"
-								style={{ fontSize: "0.86rem", lineHeight: "1.2" }}
-							>
-								{brand.tagline1}
-							</span>
-							<span
-								className="fw-bold text-truncate"
-								style={{
-									color: brand.ctaColor,
-									fontSize: "0.86rem",
-									lineHeight: "1.2",
-								}}
-							>
-								• {brand.tagline2}
-							</span>
-						</div>
-						<div
-							className="text-secondary text-truncate mt-1"
-							style={{
-								fontSize: "0.72rem",
-								lineHeight: "1.2",
-								maxWidth: "260px",
-							}}
-						>
-							{brand.description}
-						</div>
-					</div>
+			<div className="sponsored-ad-logo">{brand.logo}</div>
+			<div className="sponsored-ad-copy">
+				<span className="sponsored-ad-label">Sponsored</span>
+				<div className="sponsored-ad-title">
+					{brand.tagline1}
+					<span> · {brand.tagline2}</span>
 				</div>
-
-				{/* Middle Illustration (Food / Drink Vector) */}
-				<div className="d-none d-sm-flex align-items-center justify-content-center flex-shrink-0 px-2">
-					{brand.visual}
-				</div>
-
-				{/* Right CTA and Sponsored Label */}
-				<div className="d-flex flex-column align-items-end justify-content-center flex-shrink-0 gap-1">
-					<span
-						className="text-muted fw-bold"
-						style={{
-							fontSize: "0.58rem",
-							letterSpacing: "0.6px",
-							textTransform: "uppercase",
-						}}
-					>
-						Sponsored
-					</span>
-					<button
-						type="button"
-						className="btn btn-sm rounded-pill px-3 py-1 fw-bold shadow-sm d-flex align-items-center gap-1 text-white border-0"
-						style={{
-							background: brand.ctaColor,
-							fontSize: "0.74rem",
-							whiteSpace: "nowrap",
-							transition: "transform 0.15s ease",
-						}}
-						onClick={() =>
-							window.open(
-								`https://www.google.com/search?q=${encodeURIComponent(brand.searchQuery)}`,
-								"_blank",
-								"noopener,noreferrer",
-							)
-						}
-					>
-						<span>{brand.ctaText}</span>
-						<i className="bi bi-arrow-right" style={{ fontSize: "0.7rem" }}></i>
-					</button>
-				</div>
+				<div className="sponsored-ad-description">{brand.description}</div>
 			</div>
+			<button
+				type="button"
+				className="sponsored-ad-cta"
+				style={{ color: brand.ctaColor }}
+				onClick={() =>
+					window.open(
+						`https://www.google.com/search?q=${encodeURIComponent(brand.searchQuery)}`,
+						"_blank",
+						"noopener,noreferrer",
+					)
+				}
+			>
+				<span>{brand.ctaText}</span>
+				<i className="bi bi-arrow-right" aria-hidden="true"></i>
+			</button>
 		</div>
 	);
 };

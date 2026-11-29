@@ -397,12 +397,93 @@
    SPONSORED AD BANNER (COMPACT EXACT DESIGN)
    ========================================================================== */
 .sponsored-ad-banner {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    min-width: 0;
+    min-height: 68px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 10px;
+    overflow: hidden;
+    border: 1px solid #e8edf5;
+    border-left: 3px solid var(--sponsored-ad-accent, #2563eb);
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 5px rgba(15, 23, 42, 0.035);
 }
 
-.sponsored-ad-banner:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08) !important;
+.sponsored-ad-logo {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    place-items: center;
+    overflow: hidden;
+}
+
+.sponsored-ad-logo > * {
+    transform: scale(0.75);
+}
+
+.sponsored-ad-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.sponsored-ad-label {
+    color: #64748b;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.sponsored-ad-title {
+    overflow: hidden;
+    color: #1e293b;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sponsored-ad-title span {
+    color: var(--sponsored-ad-accent, #2563eb);
+}
+
+.sponsored-ad-description {
+    overflow: hidden;
+    color: #64748b;
+    font-size: 0.66rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sponsored-ad-cta {
+    display: inline-flex;
+    min-height: 30px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.sponsored-ad-cta:hover {
+    background: #f8fafc;
 }
 
 /* ==========================================================================
@@ -458,7 +539,7 @@
 .home-content {
     width: 100%;
     max-width: 1120px;
-    padding: 12px var(--home-page-gutter) calc(88px + env(safe-area-inset-bottom));
+    padding: 12px var(--home-page-gutter) calc(76px + env(safe-area-inset-bottom));
 }
 
 .home-search-wrapper {
@@ -634,7 +715,7 @@
 .home-results {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
 }
 
 .home-results-header {
@@ -728,11 +809,11 @@
 }
 
 .home-bus-card .card-body {
-    padding: 16px !important;
+    padding: 12px !important;
 }
 
 .home-bus-card .bus-card-header {
-    margin-bottom: 14px !important;
+    margin-bottom: 8px !important;
 }
 
 .home-bus-card .bus-brand-icon-box {
@@ -756,7 +837,7 @@
 }
 
 .home-bus-card .journey-timings-row {
-    margin: 16px 0 !important;
+    margin: 8px 0 !important;
 }
 
 .home-bus-card .timing-col {
@@ -774,7 +855,7 @@
 
 .home-bus-card .card-footer-meta {
     min-height: 10px;
-    padding-top: 12px !important;
+    padding-top: 8px !important;
     font-size: 0.8125rem;
 }
 
@@ -875,6 +956,10 @@
         height: 100%;
         margin-bottom: 0 !important;
     }
+
+    .home-results {
+        gap: 12px;
+    }
 }
 
 @media (max-width: 359.98px) {
@@ -898,6 +983,16 @@
 
     .home-bus-card .card-body {
         padding: 12px !important;
+    }
+
+    .sponsored-ad-banner {
+        gap: 7px;
+        padding: 7px 8px;
+    }
+
+    .sponsored-ad-cta {
+        min-height: 28px;
+        padding: 4px 7px;
     }
 }
 

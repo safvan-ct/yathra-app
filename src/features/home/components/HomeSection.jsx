@@ -1222,9 +1222,9 @@ const HomeSection = ({ onBusClick }) => {
 								</div>,
 							);
 
-							// Insert Sponsored Ad Banner after every 2 bus cards
-							if ((idx + 1) % 2 === 0) {
-								const adIndex = Math.floor(idx / 2);
+							// Insert Sponsored Ad Banner after every 4 bus cards
+							if ((idx + 1) % 4 === 0) {
+								const adIndex = Math.floor(idx / 4);
 								elements.push(
 									<SponsoredAdCard
 										key={`sponsored-ad-${idx}`}
