@@ -818,7 +818,7 @@
 }
 
 .home-page .home-bus-card {
-    margin-bottom: 12px !important;
+    margin-bottom: 0px !important;
     border: 1px solid #e2e8f0 !important;
     border-radius: var(--home-card-radius) !important;
     box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045) !important;
@@ -871,19 +871,20 @@
 }
 
 .home-bus-card .card-footer-meta {
-    min-height: 44px;
+    min-height: 10px;
     padding-top: 12px !important;
     font-size: 0.8125rem;
 }
 
 .home-bus-card .view-stops-btn {
-    min-height: 36px;
-    padding: 0 12px !important;
+    min-height: 0;
+    padding: 0 !important;
     border: 0;
-    border-radius: 999px;
-    background: #eff6ff;
+    border-radius: 0;
+    background: transparent !important;
     font-size: 0.8125rem;
     line-height: 1.2;
+    text-decoration: none !important;
 }
 
 @media (min-width: 768px) {
