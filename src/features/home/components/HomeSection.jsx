@@ -20,6 +20,7 @@ const HomeSection = ({ onBusClick }) => {
 	const mobileFromRef = useRef(null);
 	const mobileToRef = useRef(null);
 	const datePickerRef = useRef(null);
+	const datePickerOpenRef = useRef(false);
 
 	const choicesInstances = useRef({});
 	const [validationError, setValidationError] = useState("");
@@ -58,6 +59,24 @@ const HomeSection = ({ onBusClick }) => {
 	useEffect(() => {
 		searchStations("");
 	}, [searchStations]);
+
+	useEffect(() => {
+		const resetDatePickerState = (event) => {
+			if (!event.target?.closest?.(".home-date-field")) {
+				datePickerOpenRef.current = false;
+			}
+		};
+		const handleDatePickerEscape = (event) => {
+			if (event.key === "Escape") datePickerOpenRef.current = false;
+		};
+
+		document.addEventListener("pointerdown", resetDatePickerState);
+		document.addEventListener("keydown", handleDatePickerEscape);
+		return () => {
+			document.removeEventListener("pointerdown", resetDatePickerState);
+			document.removeEventListener("keydown", handleDatePickerEscape);
+		};
+	}, []);
 
 	useEffect(() => {
 		if (sessionStorage.getItem(SESSION_STATIONS_KEY) !== null) return;
@@ -245,12 +264,20 @@ const HomeSection = ({ onBusClick }) => {
 		const input = datePickerRef.current;
 		if (!input) return;
 
+		if (datePickerOpenRef.current) {
+			datePickerOpenRef.current = false;
+			input.blur();
+			return;
+		}
+
 		if (typeof input.showPicker === "function") {
 			input.showPicker();
+			datePickerOpenRef.current = true;
 			return;
 		}
 
 		input.click();
+		datePickerOpenRef.current = true;
 	};
 
 	// Station Names from choices
@@ -770,7 +797,10 @@ const HomeSection = ({ onBusClick }) => {
 									aria-label="Choose journey date"
 									tabIndex={-1}
 									value={selectedDate}
-									onChange={(event) => setSelectedDate(event.target.value)}
+									onChange={(event) => {
+										datePickerOpenRef.current = false;
+										setSelectedDate(event.target.value);
+									}}
 								/>
 							</div>
 
