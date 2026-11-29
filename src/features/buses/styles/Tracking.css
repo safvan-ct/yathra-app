@@ -1,39 +1,81 @@
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Permanent+Marker&family=Outfit:wght@500;700;800;900&display=swap');
-
-/* Tracking Section - Premium Minimalist Light Transit Dashboard */
-
 .tracking-container {
-    background-color: #f0f2f5;
-    color: #212529;
-    /* min-height: 100vh; */
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    /* padding-bottom: 90px; */
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 68px);
+    background: #f5f7fb;
+    color: #172033;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@supports (height: 100dvh) {
+    .tracking-container {
+        min-height: calc(100dvh - 68px);
+    }
 }
 
 .tracking-header {
-    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
-    color: white;
-    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.1);
+    background: #ffffff;
+    color: #172033;
+    border-bottom: 1px solid #e7ebf2;
     position: sticky;
     top: 0;
     z-index: 1000;
 }
 
+.tracking-header-inner {
+    min-height: 64px;
+    padding: 8px 16px;
+}
+
 .tracking-header .btn-back-tracking {
-    color: white;
-    opacity: 0.9;
-    transition: opacity 0.2s, transform 0.2s;
+    display: inline-flex;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 1rem;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
 .tracking-header .btn-back-tracking:hover {
-    opacity: 1;
+    background: #e8eef6;
     transform: translateX(-2px);
 }
 
+.tracking-header-copy {
+    min-width: 0;
+}
+
+.tracking-bus-title {
+    color: #172033;
+    font-size: 0.96rem;
+    font-weight: 750;
+    line-height: 1.2;
+}
+
+.tracking-bus-number {
+    flex-shrink: 0;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
 .tracking-title-meta {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.85);
+    display: block;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 0.73rem;
     font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Overall metrics card */
@@ -77,24 +119,53 @@
 
 /* Segment banner */
 .segment-progress-banner {
-    background-color: #eef2f7;
-    border: 1px solid rgba(13, 110, 253, 0.05);
-    border-radius: 1.25rem !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    background: #ffffff;
+    border: 1px solid #e7ebf2 !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
 }
 
 .segment-title {
-    font-size: 0.75rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    color: #495057;
+    color: #64748b;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.06em;
+}
+
+.tracking-moving-badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+    margin-left: auto;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    white-space: nowrap;
 }
 
 .segment-stations {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     font-weight: 700;
-    color: #212529;
+    color: #172033;
+    line-height: 1.4;
+}
+
+.tracking-complete-badge {
+    padding: 3px 8px;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    background: #f0fdf4;
+    color: #15803d;
+    font-size: 0.65rem;
+    font-weight: 700;
 }
 
 .segment-progress-bar-container {
@@ -116,21 +187,23 @@
 /* Timeline Card */
 .tracking-timeline-card {
     background: #ffffff;
-    border: 1px solid #eef2f6 !important;
-    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04) !important;
+    border: 1px solid #e7ebf2 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.035) !important;
 }
 
 .timeline-row {
-    min-height: 52px;
+    min-height: 58px;
 }
 
 .timeline-time-col {
-    width: 68px;
-    padding-top: 4px;
+    width: 72px;
+    padding-top: 5px;
 }
 
 .timeline-time-col .time-text {
-    font-size: 0.78rem;
+    color: #334155 !important;
+    font-size: 0.76rem;
     line-height: 1.1;
 }
 
@@ -167,7 +240,7 @@
 }
 
 .track-pending {
-    background: #e2e8f0;
+    background: #dce3ed;
 }
 
 .node-icon-bubble {
@@ -243,11 +316,23 @@
 }
 
 .station-detail-card {
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.tracking-container .station-detail-card {
+    border: 1px solid #e7ebf2 !important;
+    background: #ffffff !important;
+    box-shadow: none;
+}
+
+.tracking-container .station-detail-card.active-card {
+    border-color: #93c5fd !important;
+    background: #eff6ff !important;
 }
 
 .station-title-text {
-    font-size: 0.85rem;
+    color: #172033;
+    font-size: 0.84rem;
     line-height: 1.2;
 }
 
@@ -275,34 +360,36 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background-color: white;
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    flex-shrink: 0;
+    margin-top: auto;
+    background-color: rgba(255, 255, 255, 0.97);
+    border-top: 1px solid #e7ebf2;
     padding: 12px 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 1000;
-    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.025);
 }
 
 .footer-status-text {
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     font-weight: 700;
-    color: #212529;
+    color: #172033;
 }
 
 .footer-update-text {
-    font-size: 0.7rem;
-    color: #6c757d;
+    font-size: 0.72rem;
+    color: #64748b;
 }
 
 .btn-refresh-circle {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background-color: #f8f9fa;
-    border: 1px solid #dee2e6;
-    color: #495057;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #475569;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -310,7 +397,45 @@
 }
 
 .btn-refresh-circle:hover {
-    background-color: #e9ecef;
-    color: #212529;
+    background-color: #f8fafc;
+    color: #1e293b;
     transform: rotate(30deg);
+}
+
+.tracking-content {
+    flex: 1;
+    width: 100%;
+    padding: 16px 16px 20px;
+}
+
+.tracking-header .dashboard-container {
+    max-width: 1000px;
+}
+
+@media (max-width: 575.98px) {
+    .tracking-header-inner {
+        min-height: 60px;
+        padding: 8px 14px;
+    }
+
+    .tracking-bus-title {
+        font-size: 0.9rem;
+    }
+
+    .tracking-content {
+        padding: 8px 12px 16px;
+    }
+
+    .timeline-time-col {
+        width: 64px;
+    }
+
+    .timeline-node-track {
+        width: 22px;
+    }
+
+    .timeline-details-col {
+        padding-left: 6px !important;
+        padding-bottom: 7px !important;
+    }
 }

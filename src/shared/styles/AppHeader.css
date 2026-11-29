@@ -1,0 +1,83 @@
+.yathra-top-header {
+	min-height: 68px;
+	padding: 7px 0;
+	background: linear-gradient(115deg, #f8fbff 0%, #eaf3ff 58%, #dceaff 100%);
+	border-bottom: 1px solid #e3ecf8;
+}
+
+.yathra-header-brand {
+	font-size: 1.15rem;
+	font-weight: 800;
+	color: #1d4ed8;
+	letter-spacing: -0.04em;
+	line-height: 1;
+}
+
+.yathra-header-sub {
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: #475569;
+	letter-spacing: 0.1px;
+}
+
+.header-tagline-text {
+	display: flex;
+	flex-direction: column;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: #475569;
+	line-height: 1.25;
+}
+
+.yathra-ads-toggle {
+	position: relative;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 0 auto;
+	padding: 4px 7px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.9);
+	color: #1e3a8a;
+	font-size: 0.68rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.yathra-ads-toggle .form-check-input {
+	float: none;
+	margin: 0;
+	cursor: pointer;
+}
+
+.yathra-ads-toggle .form-check-input:focus {
+	outline: none !important;
+	box-shadow: none !important;
+}
+
+.yathra-ads-toggle .form-check-input:focus-visible {
+	outline: 2px solid #1e3a8a !important;
+	outline-offset: 2px;
+}
+
+.header-illustration-container {
+	width: 220px;
+	height: 100%;
+	opacity: 0.95;
+}
+
+.header-svg-art {
+	width: 100%;
+	height: 100%;
+}
+
+@media (min-width: 768px) {
+	.yathra-top-header {
+		display: none;
+	}
+
+	.header-illustration-container {
+		width: 340px;
+	}
+}

@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../shared/context/AuthContext";
 import "./Dashboard.css";
 
+import AppHeader from "../shared/components/AppHeader";
 import DesktopNav from "../shared/components/DesktopNav";
 import BottomNav from "../shared/components/BottomNav";
 
@@ -140,6 +141,8 @@ const Dashboard = ({ navigateTo }) => {
 					token={token}
 				/>
 			)}
+
+			<AppHeader />
 
 			{activeSection === "home" && (
 				<HomeSection onBusClick={(bus) => handleTrackBus(bus, "home")} />

@@ -4,8 +4,6 @@ import "choices.js/public/assets/styles/choices.min.css";
 import { useBuses } from "../../buses/hooks/useBuses";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import { stationService } from "../../contributions/api/stationService";
-import useAds from "../../../shared/context/useAds";
-import HeaderIllustration from "./HeaderIllustration";
 import SponsoredAdCard from "./SponsoredAdCard";
 import ViewStopsModal from "./ViewStopsModal";
 import "../styles/HomeSection.css";
@@ -14,7 +12,6 @@ import TrackingBurgerPosterCard from "../../buses/components/TrackingBurgerPoste
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 
 const HomeSection = ({ onBusClick }) => {
-	const { adsEnabled, setAdsEnabled } = useAds();
 	const desktopFromRef = useRef(null);
 	const desktopToRef = useRef(null);
 	const mobileFromRef = useRef(null);
@@ -614,39 +611,6 @@ const HomeSection = ({ onBusClick }) => {
 
 	return (
 		<div id="section-home" className="app-section active home-page">
-			{/* Top Header Section with Illustration */}
-			<div className="yathra-top-header position-relative overflow-hidden">
-				<HeaderIllustration />
-
-				<div className="dashboard-container position-relative z-2">
-					<div className="d-flex align-items-center pt-2 pb-1 px-1">
-						{/* Brand Logo & Subtitle */}
-						<div className="d-flex flex-column me-5 text-center">
-							<h1 className="yathra-header-brand mb-0">YATHRA</h1>
-							<span className="yathra-header-sub">Bus Finder</span>
-						</div>
-
-						{/* Tagline */}
-						<div className="text-center header-tagline-text">
-							<span>Simple Routes</span>
-							<span>Brighter Journeys</span>
-						</div>
-
-						<label className="form-check form-switch yathra-ads-toggle d-md-none">
-							<span>Ad</span>
-							<input
-								className="form-check-input"
-								type="checkbox"
-								role="switch"
-								aria-label="Show ads across the app"
-								checked={adsEnabled}
-								onChange={(event) => setAdsEnabled(event.target.checked)}
-							/>
-						</label>
-					</div>
-				</div>
-			</div>
-
 			{/* Main Content Area */}
 			<div className="dashboard-container home-content">
 				{/* Search & Filter Card */}

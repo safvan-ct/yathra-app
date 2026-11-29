@@ -235,6 +235,12 @@ const TrackingSection = ({ bus, onBack }) => {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState(null);
 	const [refreshTrigger, setRefreshTrigger] = useState(0);
+	const [currentTime, setCurrentTime] = useState(() => new Date());
+
+	useEffect(() => {
+		const intervalId = window.setInterval(() => setCurrentTime(new Date()), 1000);
+		return () => window.clearInterval(intervalId);
+	}, []);
 
 	// Parse HH:MM:SS to minutes from midnight
 	const parseTimeToMinutes = (timeStr) => {
@@ -340,7 +346,7 @@ const TrackingSection = ({ bus, onBack }) => {
 	let processedNodes = [];
 	let busPositionPercent = 0;
 	let activeNodeIndex = 0;
-	let lastUpdatedTime = new Date().toLocaleTimeString([], {
+	let lastUpdatedTime = currentTime.toLocaleTimeString([], {
 		hour: "2-digit",
 		minute: "2-digit",
 	});
@@ -365,8 +371,10 @@ const TrackingSection = ({ bus, onBack }) => {
 		// Read speed directly from trip / bus object (mock default if 0)
 		currentSpeed = parseInt(activeTrip.speed_kmh || bus.speed_kmh || "45", 10);
 
-		const now = new Date();
-		const currentMinutes = now.getHours() * 60 + now.getMinutes();
+		const currentMinutes =
+			currentTime.getHours() * 60 +
+			currentTime.getMinutes() +
+			currentTime.getSeconds() / 60;
 
 		// Delay calculation
 		const mockDelayMin = 12; // Standard delay mock
@@ -441,7 +449,7 @@ const TrackingSection = ({ bus, onBack }) => {
 
 			const ratio = (currentMinutes - tripStart) / (tripEnd - tripStart);
 			busPositionPercent = Math.min(Math.max(ratio * 100, 0), 100);
-			distanceCovered = Math.round(totalDistance * (busPositionPercent / 100));
+			distanceCovered = totalDistance * (busPositionPercent / 100);
 
 			const nextStop =
 				processedNodes[activeNodeIndex + 1] || processedNodes[activeNodeIndex];
@@ -457,10 +465,13 @@ const TrackingSection = ({ bus, onBack }) => {
 					nextStop.distance_from_origin - currentStop.distance_from_origin;
 				const currentSegmentCovered =
 					distanceCovered - currentStop.distance_from_origin;
-				currentSegmentProgress = Math.min(
-					Math.max(Math.round((currentSegmentCovered / segmentDist) * 100), 0),
-					100,
-				);
+				currentSegmentProgress =
+					segmentDist > 0
+						? Math.min(
+								Math.max((currentSegmentCovered / segmentDist) * 100, 0),
+								100,
+							)
+						: 0;
 			}
 		}
 	}
@@ -471,7 +482,7 @@ const TrackingSection = ({ bus, onBack }) => {
 
 	if (loading) {
 		return (
-			<div className="tracking-container d-flex justify-content-center align-items-center vh-100">
+			<div className="tracking-container d-flex justify-content-center align-items-center">
 				<div className="text-center">
 					<div className="spinner-border text-primary mb-3" role="status" />
 					<div className="small text-muted fw-semibold">
@@ -484,7 +495,7 @@ const TrackingSection = ({ bus, onBack }) => {
 
 	if (error) {
 		return (
-			<div className="tracking-container d-flex justify-content-center align-items-center vh-100 p-4">
+			<div className="tracking-container d-flex justify-content-center align-items-center p-4">
 				<div className="text-center card border-0 p-4 rounded-4 shadow-sm w-100 max-width-400 bg-white premium-shadow">
 					<i className="bi bi-exclamation-triangle-fill text-warning fs-1 mb-2"></i>
 					<h5 className="fw-bold text-dark mb-2">Tracking Offline</h5>
@@ -500,6 +511,10 @@ const TrackingSection = ({ bus, onBack }) => {
 		);
 	}
 
+	const isTripCompleted =
+		processedNodes.length > 0 &&
+		activeNodeIndex === processedNodes.length - 1 &&
+		busPositionPercent >= 100;
 	const busName = activeTrip?.bus?.bus_name || bus.bus_name || "Yathra Bus";
 	const busNumber =
 		activeTrip?.bus?.bus_number || bus.bus_number || "KL-XX-0000";
@@ -512,49 +527,47 @@ const TrackingSection = ({ bus, onBack }) => {
 
 	return (
 		<div className="tracking-container section-fade">
-			{/* Top sticky header bar */}
-			<div className="tracking-header py-2 px-3">
-				<div className="d-flex align-items-center gap-2">
+			<div className="tracking-header">
+				<div className="dashboard-container tracking-header-inner d-flex align-items-center gap-3">
 					<button
-						className="btn btn-back-tracking text-white p-0 border-0"
-						style={{ fontSize: "1.1rem" }}
+						className="btn btn-back-tracking p-0 border-0"
 						onClick={onBack}
 						aria-label="Go Back"
 					>
 						<i className="bi bi-arrow-left"></i>
 					</button>
-					<div>
-						<h6
-							className="fw-bold text-white mb-0"
-							style={{ fontSize: "0.95rem" }}
-						>
-							{busNumber} • {busName}
-						</h6>
-						<span
-							className="tracking-title-meta"
-							style={{ fontSize: "0.72rem" }}
-						>
-							{originName} &rarr; {destName}
+					<div className="tracking-header-copy">
+						<div className="d-flex align-items-center gap-2">
+							<h1 className="tracking-bus-title mb-0 text-truncate">
+								{busName}
+							</h1>
+							<span className="tracking-bus-number">{busNumber}</span>
+						</div>
+						<span className="tracking-title-meta text-truncate">
+							{originName} <i className="bi bi-arrow-right mx-1"></i> {destName}
 						</span>
 					</div>
 				</div>
 			</div>
 
-			<div className="dashboard-container px-1 px-sm-3 mt-1">
+			<div className="dashboard-container tracking-content px-1 px-sm-1">
 				{/* 1. Active Segment Info Banner */}
-				<div className="card segment-progress-banner border-0 p-2 mb-1">
+				<div className="card segment-progress-banner border-0 p-3 mb-1">
 					<div className="d-flex justify-content-between align-items-center mb-1">
 						<span className="segment-title">Current Location</span>
-						{currentSpeed > 0 && (
-							<span
-								className="badge bg-primary text-white rounded-pill px-2 py-0"
-								style={{ fontSize: "0.65rem" }}
-							>
+						{currentSpeed > 0 ? (
+							<span className="tracking-moving-badge">
 								MOVING
 							</span>
-						)}
+						) : isTripCompleted ? (
+							<span className="tracking-complete-badge">Completed</span>
+						) : null}
 					</div>
-					<div className="segment-stations mb-1">{currentSegmentMessage}</div>
+					<div className="segment-stations mb-1">
+						{isTripCompleted
+							? processedNodes[activeNodeIndex].station.name
+							: currentSegmentMessage}
+					</div>
 					{currentSpeed > 0 && (
 						<div className="segment-progress-bar-container">
 							<div
@@ -573,7 +586,7 @@ const TrackingSection = ({ bus, onBack }) => {
 								className="fw-bold text-dark"
 								style={{ fontSize: "0.88rem" }}
 							>
-								Live Route Timeline
+								{isTripCompleted ? "Trip Timeline" : "Live Route Timeline"}
 							</span>
 							<span
 								className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-0.5"
@@ -586,7 +599,9 @@ const TrackingSection = ({ bus, onBack }) => {
 							className="text-muted fw-semibold"
 							style={{ fontSize: "0.68rem" }}
 						>
-							Est. {totalDistance} km
+							{isTripCompleted
+								? `${totalDistance} km`
+								: `Est. ${totalDistance} km`}
 						</span>
 					</div>
 
@@ -673,9 +688,7 @@ const TrackingSection = ({ bus, onBack }) => {
 									<div className="timeline-details-col flex-grow-1 ps-2 pb-2">
 										<div
 											className={`station-detail-card p-2 rounded-3 ${
-												isActiveStop
-													? "active-card bg-primary-subtle border border-primary border-opacity-25"
-													: "bg-light bg-opacity-50 border border-light-subtle"
+												isActiveStop ? "active-card" : ""
 											}`}
 										>
 											<div className="d-flex align-items-center justify-content-between mb-1">
@@ -740,7 +753,9 @@ const TrackingSection = ({ bus, onBack }) => {
 			{/* Footer bar */}
 			<div className="tracking-footer-bar">
 				<div>
-					<div className="footer-status-text">{bottomStatusMessage}</div>
+					<div className="footer-status-text">
+						{isTripCompleted ? "Trip completed" : bottomStatusMessage}
+					</div>
 					<div className="footer-update-text">Updated {lastUpdatedTime}</div>
 				</div>
 				<button
