@@ -5,6 +5,7 @@
 .tickets-container {
     padding-bottom: 4rem;
     animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    --tickets-page-gutter: 16px;
 }
 
 @keyframes fadeIn {
@@ -19,25 +20,30 @@
     }
 }
 
-/* --- Sticky Top Header --- */
-.tickets-header {
-    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.12);
+.tickets-search-card {
+    width: calc(100% + var(--tickets-page-gutter) + var(--tickets-page-gutter));
+    margin-left: calc(0px - var(--tickets-page-gutter));
 }
 
-/* Quick stats badge */
-.ticket-header-pill {
-    background: rgba(255, 255, 255, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    backdrop-filter: blur(8px);
-    color: white;
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 20px;
+.tickets-search-input {
+    min-height: 36px;
+    padding-left: 2.4rem;
+    padding-right: 2.2rem;
+    font-size: 0.85rem;
+}
+
+.tickets-search-clear-btn {
+    margin-right: 0.25rem;
+}
+
+.ticket-cards-list {
+    gap: 8px;
+}
+
+@media (min-width: 992px) {
+    .ticket-cards-list {
+        gap: 12px;
+    }
 }
 
 /* --- Quick Route Booking / Search Banner --- */
@@ -421,6 +427,18 @@
     border-radius: 30px;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
     animation: toastPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+    .tickets-container {
+        --tickets-page-gutter: 24px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .tickets-container {
+        --tickets-page-gutter: 12px;
+    }
 }
 
 @keyframes toastPop {

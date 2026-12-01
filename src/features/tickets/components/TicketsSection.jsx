@@ -146,12 +146,6 @@ const TicketsSection = ({ setActiveSection }) => {
 		(t) => t.status === "completed",
 	).length;
 
-	const handleBookNew = () => {
-		if (setActiveSection) {
-			setActiveSection("home");
-		}
-	};
-
 	const handleTrackTicketBus = (ticket) => {
 		if (setActiveSection) {
 			const mockBus = {
@@ -192,79 +186,33 @@ const TicketsSection = ({ setActiveSection }) => {
 				</div>
 			)}
 
-			{/* Sticky Top Header */}
-			<div className="tickets-header py-2 px-3 text-white">
-				<div className="d-flex align-items-center justify-content-between">
-					<div className="d-flex align-items-center gap-2">
-						<div
-							className="rounded-circle d-flex align-items-center justify-content-center bg-white bg-opacity-20"
-							style={{ width: "32px", height: "32px" }}
-						>
-							<i className="bi bi-ticket-perforated-fill text-white fs-6"></i>
-						</div>
-						<div>
-							<h6
-								className="fw-bold mb-0 text-white"
-								style={{ fontSize: "0.95rem" }}
-							>
-								My Tickets & Passes
-							</h6>
-							<span
-								className="opacity-75 small fw-semibold"
-								style={{ fontSize: "0.68rem", letterSpacing: "0.3px" }}
-							>
-								Digital Boarding Passes • Live Tracking
-							</span>
-						</div>
-					</div>
-
-					<div className="d-flex align-items-center gap-2">
-						<button
-							className="btn btn-light btn-sm rounded-pill px-2.5 py-1 fw-bold text-primary shadow-sm"
-							style={{ fontSize: "11px" }}
-							onClick={handleBookNew}
-						>
-							<i className="bi bi-plus-circle-fill me-1"></i> Book Bus
-						</button>
-					</div>
-				</div>
-			</div>
-
-			<div className="dashboard-container px-1 px-sm-3 mt-2">
+			<div className="dashboard-container px-3 px-md-4 mt-0">
 				{/* Search & Navigation Tabs */}
 				<div className="d-flex flex-column gap-2 mb-2">
 					{/* Search input if multiple tickets */}
-					<div className="position-relative">
-						<i
-							className="bi bi-search position-absolute text-muted"
-							style={{
-								left: "12px",
-								top: "50%",
-								transform: "translateY(-50%)",
-								fontSize: "0.8rem",
-							}}
-						></i>
-						<input
-							type="text"
-							className="form-control form-control-sm rounded-3 ps-4 bg-white border"
-							placeholder="Search by PNR, City, Bus Name or Number..."
-							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
-							style={{ fontSize: "0.78rem" }}
-						/>
-						{searchQuery && (
-							<button
-								className="btn btn-link btn-sm position-absolute text-muted p-0"
-								style={{
-									right: "12px",
-									top: "50%",
-									transform: "translateY(-50%)",
-								}}
-								onClick={() => setSearchQuery("")}
-							>
-								<i className="bi bi-x-circle-fill"></i>
-							</button>
-						)}
+					<div className="card tickets-search-card border-0 rounded-3 shadow-sm bg-white p-2">
+						<div className="position-relative tickets-search-field">
+							<i
+								className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-primary opacity-75"
+								style={{ fontSize: "13px" }}
+							></i>
+							<input
+								type="text"
+								className="form-control bg-light border-0 rounded-3 shadow-none tickets-search-input"
+								placeholder="Search by PNR, City, Bus Name or Number..."
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+							/>
+							{searchQuery && (
+								<button
+									className="btn position-absolute top-50 end-0 translate-middle-y border-0 text-muted p-1 tickets-search-clear-btn"
+									aria-label="Clear search"
+									onClick={() => setSearchQuery("")}
+								>
+									<i className="bi bi-x-circle-fill opacity-50"></i>
+								</button>
+							)}
+						</div>
 					</div>
 
 					{/* Navigation Tabs */}
@@ -297,7 +245,7 @@ const TicketsSection = ({ setActiveSection }) => {
 				</div>
 
 				{/* Ticket Cards List */}
-				<div className="d-flex flex-column gap-1 mb-1">
+				<div className="ticket-cards-list d-flex flex-column mb-1">
 					{filteredTickets.length > 0 ? (
 						filteredTickets.map((t, idx) => {
 							const elements = [];
