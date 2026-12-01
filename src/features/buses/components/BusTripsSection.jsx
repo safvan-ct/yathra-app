@@ -283,7 +283,7 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 				</div>
 			</div>
 
-			<div className="dashboard-container px-2 px-sm-3 mt-1">
+			<div className="dashboard-container px-3 px-md-4 mt-1">
 				{/* 3. List of filtered trips */}
 				<div className="trip-list mb-1">
 					<h6 className="trip-list-heading fw-bold text-dark pt-2 px-1 mb-1">

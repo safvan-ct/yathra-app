@@ -96,6 +96,32 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
 }
 
+.buses-page {
+    --buses-page-gutter: 16px;
+}
+
+.buses-page .buses-search-card {
+    width: calc(100% + var(--buses-page-gutter) + var(--buses-page-gutter));
+    margin-top: 0 !important;
+    margin-left: calc(0px - var(--buses-page-gutter));
+}
+
+.buses-page .buses-list {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .buses-page .buses-list {
+        --bs-gutter-x: 0.75rem;
+        --bs-gutter-y: 0.75rem;
+    }
+}
+
+.buses-page .buses-search-card {
+    margin-bottom: 0.75rem !important;
+}
+
 .buses-page .buses-card .card-body {
     gap: 8px !important;
     padding: 12px !important;
@@ -121,6 +147,18 @@
     margin-top: 2px;
     padding-top: 8px !important;
     border-color: #f1f5f9 !important;
+}
+
+@media (min-width: 768px) {
+    .buses-page {
+        --buses-page-gutter: 24px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .buses-page {
+        --buses-page-gutter: 12px;
+    }
 }
 
 .next-icon-box {

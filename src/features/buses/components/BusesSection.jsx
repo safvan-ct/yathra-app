@@ -1,9 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { busService } from "../api/busService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import useAds from "../../../shared/context/useAds";
 import "../styles/BusesSection.css";
 
 const BusesSection = ({ onBusClick }) => {
+	const { adsEnabled } = useAds();
 	const [buses, setBuses] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [loadingMore, setLoadingMore] = useState(false);
@@ -138,8 +140,8 @@ const BusesSection = ({ onBusClick }) => {
 	return (
 		<div id="section-buses" className="app-section active mb-6 buses-page">
 			{/* Sticky Search Bar */}
-			<div className="dashboard-container px-2 px-sm-3 mt-1">
-				<div className="card border-0 rounded-3 shadow-sm bg-white p-2 mb-1">
+			<div className="dashboard-container px-3 px-md-4 mt-0">
+				<div className="card buses-search-card border-0 rounded-3 shadow-sm bg-white p-2">
 					<div className="position-relative search-input-wrapper">
 						<i
 							className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-primary opacity-75"
@@ -164,26 +166,6 @@ const BusesSection = ({ onBusClick }) => {
 							</button>
 						)}
 					</div>
-				</div>
-
-				<div className="d-flex justify-content-between align-items-center mb-1 px-1">
-					<div>
-						<h6
-							className="fw-bold mb-0 text-dark"
-							style={{ fontSize: "0.95rem" }}
-						>
-							Bus Schedules
-						</h6>
-						<p className="text-muted mb-0" style={{ fontSize: "0.72rem" }}>
-							Explore real-time bus timings & routes
-						</p>
-					</div>
-					<span
-						className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded-pill"
-						style={{ fontSize: "0.68rem" }}
-					>
-						{buses.length} Buses
-					</span>
 				</div>
 
 				{/* Error state */}
@@ -317,7 +299,7 @@ const BusesSection = ({ onBusClick }) => {
 						);
 
 						// Insert Sponsored Ad Banner after every 2 bus cards like home ad card
-						if ((idx + 1) % 2 === 0) {
+						if (adsEnabled && (idx + 1) % 2 === 0) {
 							const adIndex = Math.floor(idx / 2);
 							elements.push(
 								<div key={`sponsored-ad-${idx}`} className="col-12 mb-0">
