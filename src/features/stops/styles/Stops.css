@@ -26,8 +26,15 @@
     box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
 }
 
-.stops-search-input:focus {
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+.stops-search-input {
+    min-height: 36px;
+    padding-left: 2.4rem;
+    padding-right: 2.2rem;
+    font-size: 0.85rem;
+}
+
+.stops-search-clear-btn {
+    margin-right: 0.25rem;
 }
 
 .stops-page .stops-recent-list {

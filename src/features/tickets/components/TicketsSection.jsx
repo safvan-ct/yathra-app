@@ -110,7 +110,7 @@ const initialTickets = [
 	},
 ];
 
-const TicketsSection = ({ setActiveSection }) => {
+const TicketsSection = ({ onTrackBus }) => {
 	const { token } = useAuth();
 	const [activeTab, setActiveTab] = useState("active");
 	const [selectedTicketForModal, setSelectedTicketForModal] = useState(null);
@@ -147,22 +147,19 @@ const TicketsSection = ({ setActiveSection }) => {
 	).length;
 
 	const handleTrackTicketBus = (ticket) => {
-		if (setActiveSection) {
-			const mockBus = {
-				id: ticket.id,
-				bus_name: ticket.busName,
-				bus_number: ticket.busNumber,
-				bus_color: ticket.busColor,
-				category: ticket.category,
-				origin_station: ticket.from,
-				destination_station: ticket.to,
-				departure_time: ticket.departureTime,
-				arrival_time: ticket.arrivalTime,
-				is_running_today: 1,
-			};
-			localStorage.setItem("yathra_tracked_bus", JSON.stringify(mockBus));
-			setActiveSection("tracking");
-		}
+		const mockBus = {
+			id: ticket.id,
+			bus_name: ticket.busName,
+			bus_number: ticket.busNumber,
+			bus_color: ticket.busColor,
+			category: ticket.category,
+			origin_station: ticket.from,
+			destination_station: ticket.to,
+			departure_time: ticket.departureTime,
+			arrival_time: ticket.arrivalTime,
+			is_running_today: 1,
+		};
+		onTrackBus?.(mockBus);
 	};
 
 	const handleCopyPNR = (pnr, e) => {

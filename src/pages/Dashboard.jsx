@@ -173,7 +173,9 @@ const Dashboard = ({ navigateTo }) => {
 				/>
 			)}
 			{activeSection === "tickets" && (
-				<TicketsSection setActiveSection={handleSectionChange} />
+				<TicketsSection
+					onTrackBus={(busObj) => handleTrackBus(busObj, "tickets")}
+				/>
 			)}
 			{activeSection === "tracking" && (
 				<TrackingSection

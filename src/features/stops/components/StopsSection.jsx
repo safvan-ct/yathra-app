@@ -57,24 +57,22 @@ const StopsSection = ({ onStopClick }) => {
 			<div className="dashboard-container px-3 px-md-4 mt-0">
 				{/* Search Bar */}
 				<div className="card stops-search-card border-0 rounded-3 shadow-sm p-2 mb-2 bg-white">
-					<div className="input-group">
-						<span className="input-group-text bg-light border-0 rounded-start-3 py-1 px-2">
-							<i
-								className="bi bi-search text-primary opacity-75"
-								style={{ fontSize: "13px" }}
-							></i>
-						</span>
+					<div className="position-relative search-input-wrapper">
+						<i
+							className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-primary opacity-75"
+							style={{ fontSize: "13px" }}
+						></i>
 						<input
 							type="text"
-							className="form-control stops-search-input bg-light border-0 rounded-end-3 py-1 px-2"
-							style={{ fontSize: "0.85rem", minHeight: "36px" }}
+							className="form-control stops-search-input bg-light border-0 rounded-3 shadow-none"
 							placeholder="Type stop or station name..."
 							value={searchQuery}
 							onChange={handleSearchChange}
 						/>
 						{searchQuery && (
 							<button
-								className="btn bg-light border-0 text-muted p-1"
+								className="btn position-absolute top-50 end-0 translate-middle-y border-0 text-muted p-1 stops-search-clear-btn"
+								aria-label="Clear search"
 								onClick={() => {
 									setSearchQuery("");
 									searchStations("");
