@@ -2,6 +2,7 @@
     min-height: calc(100vh - 68px);
     padding-bottom: 4rem;
     background: #f8fafc;
+    --stops-page-gutter: 16px;
 }
 
 @supports (height: 100dvh) {
@@ -11,7 +12,13 @@
 }
 
 .stops-page .dashboard-container {
-    padding-top: 8px;
+    padding-top: 0;
+}
+
+.stops-page .stops-search-card {
+    width: calc(100% + var(--stops-page-gutter) + var(--stops-page-gutter));
+    margin-top: 0 !important;
+    margin-left: calc(0px - var(--stops-page-gutter));
 }
 
 .stops-search-card {
@@ -24,6 +31,12 @@
 }
 
 .stops-page .stops-recent-list {
+    gap: 8px;
+}
+
+.stops-page .stops-content-list {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
 }
 
@@ -47,6 +60,10 @@
 
 .stops-page .stops-list {
     gap: 8px;
+}
+
+.stops-page .stops-list:empty {
+    display: none !important;
 }
 
 .stops-page .stop-item-card {
@@ -76,12 +93,20 @@
     display: none;
 }
 
-.stops-page .stops-ad-slot:not(:empty) {
-    margin-top: 10px;
+@media (min-width: 768px) {
+    .stops-page {
+        --stops-page-gutter: 24px;
+    }
 }
 
 @media (max-width: 420px) {
     .stops-page .recent-stop-card {
         width: 100%;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .stops-page {
+        --stops-page-gutter: 12px;
     }
 }

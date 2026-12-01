@@ -344,7 +344,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 				</div>
 			</div>
 
-			<div className="dashboard-container px-1 px-sm-3 mt-1">
+			<div className="dashboard-container px-3 px-md-4 mt-1">
 				{/* Bus Timings List */}
 				<div className="stop-timings-list mb-2">
 					<div className="d-flex justify-content-between align-items-center px-1 mb-1">

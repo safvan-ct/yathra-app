@@ -54,7 +54,7 @@ const StopsSection = ({ onStopClick }) => {
 
 	return (
 		<div id="section-stops" className="app-section active section-fade stops-page">
-			<div className="dashboard-container px-1 px-sm-3 mt-1">
+			<div className="dashboard-container px-3 px-md-4 mt-0">
 				{/* Search Bar */}
 				<div className="card stops-search-card border-0 rounded-3 shadow-sm p-2 mb-2 bg-white">
 					<div className="input-group">
@@ -97,30 +97,10 @@ const StopsSection = ({ onStopClick }) => {
 					)}
 				</div>
 
-				{/* Header */}
-				<div className="d-flex justify-content-between align-items-center mb-2 px-1">
-					<div>
-						<h6
-							className="fw-bold text-dark mb-0"
-							style={{ fontSize: "0.95rem" }}
-						>
-							Bus Stops
-						</h6>
-						<p className="text-muted mb-0" style={{ fontSize: "0.72rem" }}>
-							Search and explore transit network stops
-						</p>
-					</div>
-					<span
-						className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-2 py-1 rounded-pill"
-						style={{ fontSize: "0.68rem" }}
-					>
-						{stationResults ? `${stationResults.length} Stops` : "Stops"}
-					</span>
-				</div>
-
-				{/* Recent Stops Section */}
-				{recentStops.length > 0 && !searchQuery && (
-					<div className="mb-2">
+				<div className="stops-content-list">
+					{/* Recent Stops Section */}
+					{recentStops.length > 0 && !searchQuery && (
+					<div className="stops-recent-section">
 						<div className="d-flex justify-content-between align-items-center mb-1 px-1">
 							<span
 								className="fw-bold text-dark d-flex align-items-center gap-1"
@@ -147,7 +127,7 @@ const StopsSection = ({ onStopClick }) => {
 						</div>
 
 						{/* Horizontal scrolling recent stops */}
-						<div className="stops-recent-list d-flex flex-wrap pb-1 px-1">
+						<div className="stops-recent-list d-flex flex-wrap px-1">
 							{recentStops.map((stop) => (
 								<div
 									key={`recent-${stop.id}`}
@@ -189,8 +169,8 @@ const StopsSection = ({ onStopClick }) => {
 					</div>
 				)}
 
-				{/* Stops List */}
-				<div className="stops-list d-flex flex-column">
+					{/* Stops List */}
+					<div className="stops-list d-flex flex-column">
 					{isSearching ? (
 						<div className="text-center py-4">
 							<div
@@ -251,11 +231,12 @@ const StopsSection = ({ onStopClick }) => {
 							</div>
 						)
 					)}
-				</div>
+					</div>
 
-				{/* Ad Card after stops-list */}
-				<div className="stops-ad-slot">
-					<SponsoredAdCard index={0} />
+					{/* Ad Card after stops-list */}
+					<div className="stops-ad-slot">
+						<SponsoredAdCard index={0} />
+					</div>
 				</div>
 			</div>
 		</div>
