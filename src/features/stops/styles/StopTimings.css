@@ -1,44 +1,63 @@
 .stop-timings-container {
+    min-height: calc(100vh - 68px);
     padding-bottom: 4rem;
+    background: #f8fafc;
     animation: fadeIn 0.4s ease-out;
+}
+
+@supports (height: 100dvh) {
+    .stop-timings-container {
+        min-height: calc(100dvh - 68px);
+    }
 }
 
 /* Header style styling */
 .stop-timings-header {
-    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
+    background: #ffffff;
+    color: #172033;
+    border-bottom: 1px solid #e7ebf2;
     position: sticky;
     top: 0;
     z-index: 1000;
-    box-shadow: 0 4px 15px rgba(13, 110, 253, 0.1);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
 }
 
-.btn-back-light {
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(8px);
+.stop-timings-header .stop-timings-back-button {
+    background: #f1f5f9;
+    border: 0;
     width: 30px;
     height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    color: white;
+    color: #334155;
     transition: all 0.2s ease;
 }
 
-.btn-back-light:hover {
-    background: rgba(255, 255, 255, 0.22);
+.stop-timings-header .stop-timings-back-button:hover {
+    background: #e8eef6;
     transform: translateX(-2px);
-    color: white;
+    color: #1e293b;
+}
+
+.stop-timings-meta {
+    color: #64748b;
+}
+
+.stop-timings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 /* Glassmorphism Filters Box */
-.glass-filter-card {
+.stop-timings-container .glass-filter-card {
     background: #ffffff;
     border: 1px solid #eef2f6 !important;
 }
 
-.filter-chip-button {
+.stop-timings-container .filter-chip-button {
     font-size: 0.7rem;
     font-weight: 600;
     padding: 3px 8px;
@@ -49,86 +68,109 @@
     color: #64748b;
 }
 
-.filter-chip-button.active {
+.stop-timings-container .filter-chip-button.active {
     background: #0d6efd;
     color: white;
     border-color: #0d6efd;
     box-shadow: 0 2px 8px rgba(13, 110, 253, 0.2);
 }
 
-.filter-chip-button:hover:not(.active) {
+.stop-timings-container .filter-chip-button:hover:not(.active) {
     background: #f1f5f9;
     color: #334155;
     border-color: #cbd5e1;
 }
 
-/* Bus Card (matches .yathra-bus-card) */
-.yathra-bus-card {
-    border: 1px solid #0052cc !important;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
-    cursor: pointer;
+/* Stop timing cards share the clean card treatment without leaking into other pages. */
+.stop-timings-container .yathra-bus-card {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 14px !important;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
     overflow: hidden;
 }
 
-.yathra-bus-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06) !important;
-    border-color: rgba(13, 110, 253, 0.18) !important;
+.stop-timings-container .yathra-bus-card:hover {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07) !important;
 }
 
-.bus-brand-icon-box {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+.stop-timings-container .stop-timing-card .card-body {
+    padding: 8px 12px !important;
+}
+
+.stop-timings-container .bus-brand-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
     font-size: 1.1rem;
     transition: transform 0.2s ease;
 }
 
-.yathra-bus-card:hover .bus-brand-icon-box {
+.stop-timings-container .yathra-bus-card:hover .bus-brand-icon-box {
     transform: scale(1.04);
 }
 
-.bus-title-text {
-    font-size: 0.88rem;
+.stop-timings-container .bus-title-text {
+    font-size: 1rem;
     font-weight: 700;
-    letter-spacing: 0.2px;
-    line-height: 1.1;
+    letter-spacing: -0.1px;
+    line-height: 1.2;
 }
 
-.bus-reg-text {
-    font-size: 0.72rem;
-    letter-spacing: 0.2px;
-    line-height: 1.1;
+.stop-timings-container .bus-reg-text {
+    color: #64748b;
+    font-size: 0.75rem;
+    letter-spacing: 0.1px;
+    line-height: 1.2;
     margin-top: 1px;
 }
 
-.status-badge {
-    font-size: 0.68rem;
+.stop-timings-container .status-badge {
+    font-size: 0.66rem;
     font-weight: 600;
     letter-spacing: 0.1px;
+    padding: 5px 9px !important;
+}
+
+.stop-timings-container .card-top-row {
+    margin-bottom: 4px;
+}
+
+.stop-timings-container .card-top-row > .d-flex:first-child {
+    flex: 1;
+    min-width: 0;
+}
+
+.stop-timings-container .status-badge {
+    white-space: normal;
+    text-align: center;
+}
+
+.stop-timings-container .journey-timings-row {
+    margin: 4px 0 !important;
 }
 
 /* Journey Route Timings */
-.timing-col {
+.stop-timings-container .timing-col {
     min-width: 75px;
 }
 
-.departure-time-text {
+.stop-timings-container .departure-time-text {
     font-size: 1.05rem;
     font-weight: 800;
     color: #1d4ed8;
     line-height: 1.1;
 }
 
-.arrival-time-text {
+.stop-timings-container .arrival-time-text {
     font-size: 1.05rem;
     font-weight: 800;
     color: #15803d;
     line-height: 1.1;
 }
 
-.station-sub-text {
+.stop-timings-container .station-sub-text {
     font-size: 0.72rem;
     font-weight: 500;
     color: #64748b;
@@ -137,62 +179,84 @@
 }
 
 /* Journey Route Track Line */
-.journey-track-col {
+.stop-timings-container .journey-track-col {
     position: relative;
 }
 
-.journey-track-line {
+.stop-timings-container .journey-track-line {
     flex-grow: 1;
     height: 1.5px;
     background: #93c5fd;
 }
 
-.journey-track-arrow {
+.stop-timings-container .journey-track-arrow {
     font-size: 0.6rem;
     color: #16a34a;
     margin-left: -3px;
     margin-right: 1px;
 }
 
-.journey-dot {
+.stop-timings-container .journey-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     flex-shrink: 0;
 }
 
-.journey-dot.origin-dot {
+.stop-timings-container .journey-dot.origin-dot {
     background-color: #1d4ed8;
 }
 
-.journey-dot.dest-dot {
+.stop-timings-container .journey-dot.dest-dot {
     background-color: #16a34a;
 }
 
-.journey-bus-marker {
+.stop-timings-container .journey-bus-marker {
     font-size: 0.88rem;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.bus-card-departed {
+.stop-timings-container .stop-timing-footer {
+    gap: 8px;
+    margin-top: 4px;
+    padding-top: 6px !important;
+    border-color: #f1f5f9 !important;
+}
+
+.stop-timings-container .stop-track-action {
+    min-height: 28px;
+    padding: 4px 10px !important;
+    border: 0;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.stop-timings-container .stop-track-action:hover {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.stop-timings-container .bus-card-departed {
     border: 1px solid rgba(255, 193, 7, 0.3) !important;
 }
 
-.bus-card-speed-unit {
+.stop-timings-container .bus-card-speed-unit {
     font-size: 0.7rem;
 }
 
 /* Timeline visual design */
-.journey-dot-start {
+.stop-timings-container .journey-dot-start {
     width: 8px;
     height: 8px;
     background: #0d6efd;
     flex-shrink: 0;
 }
 
-.journey-dot-mid {
+.stop-timings-container .journey-dot-mid {
     width: 12px;
     height: 12px;
     background: #0d6efd;
@@ -204,44 +268,44 @@
     transition: transform 0.2s ease;
 }
 
-.journey-dot-mid:hover {
+.stop-timings-container .journey-dot-mid:hover {
     transform: scale(1.3);
 }
 
-.journey-dot-end {
+.stop-timings-container .journey-dot-end {
     width: 8px;
     height: 8px;
     flex-shrink: 0;
 }
 
-.journey-line {
+.stop-timings-container .journey-line {
     height: 2px;
     opacity: 0.75;
 }
 
-.journey-meta {
+.stop-timings-container .journey-meta {
     font-size: 0.72rem;
 }
 
 /* Responsive side borders */
 @media (min-width: 768px) {
-    .border-start-md {
+    .stop-timings-container .border-start-md {
         border-left: 1px solid #f1f5f9 !important;
     }
 }
 
 /* Badge styles */
-.custom-badge {
+.stop-timings-container .custom-badge {
     font-size: 0.72rem;
     font-weight: 600;
 }
 
 /* Animations */
-.animate-bus-icon {
+.stop-timings-container .animate-bus-icon {
     transition: transform 0.3s ease;
 }
 
-.bus-card:hover .animate-bus-icon {
+.stop-timings-container .bus-card:hover .animate-bus-icon {
     transform: scale(1.15) rotate(-5deg);
 }
 

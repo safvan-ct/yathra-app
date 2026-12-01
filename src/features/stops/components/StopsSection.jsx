@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
-import TrackingBurgerPosterCard from "../../buses/components/TrackingBurgerPosterCard";
+import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import "../styles/Stops.css";
 
 const StopsSection = ({ onStopClick }) => {
 	const { searchStations, stationResults, isSearching, error } =
@@ -52,10 +53,10 @@ const StopsSection = ({ onStopClick }) => {
 	};
 
 	return (
-		<div id="section-stops" className="app-section active section-fade mb-5">
+		<div id="section-stops" className="app-section active section-fade stops-page">
 			<div className="dashboard-container px-1 px-sm-3 mt-1">
 				{/* Search Bar */}
-				<div className="card border-0 rounded-3 shadow-sm p-2 mb-2 bg-white">
+				<div className="card stops-search-card border-0 rounded-3 shadow-sm p-2 mb-2 bg-white">
 					<div className="input-group">
 						<span className="input-group-text bg-light border-0 rounded-start-3 py-1 px-2">
 							<i
@@ -65,7 +66,7 @@ const StopsSection = ({ onStopClick }) => {
 						</span>
 						<input
 							type="text"
-							className="form-control bg-light border-0 rounded-end-3 py-1 px-2"
+							className="form-control stops-search-input bg-light border-0 rounded-end-3 py-1 px-2"
 							style={{ fontSize: "0.85rem", minHeight: "36px" }}
 							placeholder="Type stop or station name..."
 							value={searchQuery}
@@ -146,22 +147,11 @@ const StopsSection = ({ onStopClick }) => {
 						</div>
 
 						{/* Horizontal scrolling recent stops */}
-						<div
-							className="d-flex gap-2 overflow-x-auto pb-1 px-1"
-							style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-						>
+						<div className="stops-recent-list d-flex flex-wrap pb-1 px-1">
 							{recentStops.map((stop) => (
 								<div
 									key={`recent-${stop.id}`}
-									className="card border-0 rounded-3 shadow-sm p-2 recent-stop-card d-flex align-items-center gap-2 flex-shrink-0"
-									style={{
-										minWidth: "140px",
-										maxWidth: "180px",
-										cursor: "pointer",
-										background: "white",
-										border: "1px solid #eef2f6",
-										transition: "transform 0.2s, box-shadow 0.2s",
-									}}
+									className="card recent-stop-card d-flex align-items-center gap-2 flex-shrink-0"
 									onClick={() => handleStopSelection(stop)}
 								>
 									<div className="d-flex align-items-center gap-2 w-100">
@@ -200,7 +190,7 @@ const StopsSection = ({ onStopClick }) => {
 				)}
 
 				{/* Stops List */}
-				<div className="stops-list d-flex flex-column gap-1">
+				<div className="stops-list d-flex flex-column">
 					{isSearching ? (
 						<div className="text-center py-4">
 							<div
@@ -214,24 +204,12 @@ const StopsSection = ({ onStopClick }) => {
 						stationResults.map((stop) => (
 							<div
 								key={stop.id}
-								className="card border-0 rounded-3 shadow-sm p-2 stop-card position-relative overflow-hidden mb-1"
-								style={{
-									transition: "transform 0.15s, box-shadow 0.15s",
-									cursor: "pointer",
-									background: "white",
-									border: "1px solid #eef2f6",
-								}}
+								className="card stop-item-card position-relative overflow-hidden"
 								onClick={() => handleStopSelection(stop)}
 							>
 								<div className="d-flex align-items-center gap-2">
 									<div
-										className="stop-icon-wrapper rounded-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary"
-										style={{
-											width: "36px",
-											height: "36px",
-											flexShrink: 0,
-											fontSize: "1.05rem",
-										}}
+										className="stop-item-icon rounded-3 d-flex align-items-center justify-content-center bg-primary-subtle text-primary"
 									>
 										<i className="bi bi-geo-alt-fill"></i>
 									</div>
@@ -263,7 +241,7 @@ const StopsSection = ({ onStopClick }) => {
 							</div>
 						))
 					) : (
-						recentStops.length < 0 && (
+						searchQuery && stationResults && stationResults.length === 0 && (
 							<div className="text-center py-4 card border-0 rounded-4 shadow-sm bg-white p-3">
 								<i className="bi bi-geo-alt text-muted fs-1 mb-2"></i>
 								<h6 className="fw-bold text-secondary">No Stops Found</h6>
@@ -276,8 +254,8 @@ const StopsSection = ({ onStopClick }) => {
 				</div>
 
 				{/* Ad Card after stops-list */}
-				<div className="mt-2 mb-4 pb-1">
-					<TrackingBurgerPosterCard />
+				<div className="stops-ad-slot">
+					<SponsoredAdCard index={0} />
 				</div>
 			</div>
 		</div>

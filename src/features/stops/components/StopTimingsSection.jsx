@@ -318,10 +318,10 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 	return (
 		<div className="stop-timings-container section-fade">
 			{/* Header component styled similarly to other inner sub-pages */}
-			<div className="stop-timings-header py-2 px-3 text-white">
+			<div className="stop-timings-header py-2 px-3">
 				<div className="d-flex align-items-center gap-2">
 					<button
-						className="btn btn-back-light"
+						className="btn stop-timings-back-button"
 						onClick={onBack}
 						aria-label="Go Back"
 					>
@@ -329,13 +329,13 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 					</button>
 					<div>
 						<h6
-							className="fw-bold mb-0 text-white"
+							className="fw-bold mb-0 text-dark"
 							style={{ fontSize: "0.95rem" }}
 						>
 							{stopName || "Loading Stop..."}
 						</h6>
 						<span
-							className="opacity-75 small fw-semibold"
+							className="stop-timings-meta small fw-semibold"
 							style={{ fontSize: "0.68rem", letterSpacing: "0.3px" }}
 						>
 							{stopDisplayName ? stopDisplayName : `Stop ID: ${stop?.id || ""}`}
@@ -346,7 +346,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 
 			<div className="dashboard-container px-1 px-sm-3 mt-1">
 				{/* Bus Timings List */}
-				<div className="d-flex flex-column gap-0 mb-2">
+				<div className="stop-timings-list mb-2">
 					<div className="d-flex justify-content-between align-items-center px-1 mb-1">
 						<h6
 							className="fw-bold text-dark mb-0 pt-2"
@@ -375,13 +375,13 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 							const elements = [
 								<div
 									key={bus.id}
-									className={`card border-0 rounded-3 shadow-sm yathra-bus-card bg-white position-relative mb-1 ${
+									className={`card stop-timing-card rounded-3 shadow-sm yathra-bus-card bg-white position-relative ${
 										!isRunningToday ? "opacity-75 grayscale" : ""
 									} ${isDeparted ? "" : ""}`}
 								>
-									<div className="card-body p-2 px-3">
+									<div className="card-body">
 										{/* Top Header: Brand/Bus icon + Name & Number + Status Badge */}
-										<div className="card-top-row d-flex align-items-center justify-content-between mb-1">
+										<div className="card-top-row d-flex align-items-center justify-content-between">
 											<div className="d-flex align-items-center gap-2">
 												<div
 													className="bus-brand-icon-box rounded-3 d-flex align-items-center justify-content-center flex-shrink-0"
@@ -392,8 +392,8 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 												>
 													<i className="bi bi-bus-front"></i>
 												</div>
-												<div>
-													<h6 className="fw-bold mb-0 text-dark bus-title-text">
+												<div className="min-w-0">
+													<h6 className="fw-bold mb-0 text-dark bus-title-text text-truncate">
 														{bus.bus_name}
 													</h6>
 													<div className="bus-reg-text text-muted">
@@ -421,7 +421,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 										</div>
 
 										{/* Middle Timings & Journey Route Line */}
-										<div className="journey-timings-row d-flex align-items-center justify-content-between my-2">
+										<div className="journey-timings-row d-flex align-items-center justify-content-between">
 											{/* Departure */}
 											<div className="timing-col start-col text-start">
 												<span className="d-block fw-bold departure-time-text">
@@ -459,7 +459,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 										</div>
 
 										{/* Bottom Metadata & Action Buttons */}
-										<div className="card-footer-meta d-flex align-items-center justify-content-between pt-2 border-top border-light-subtle">
+										<div className="stop-timing-footer card-footer-meta d-flex align-items-center justify-content-between border-top">
 											<div
 												className="d-flex align-items-center gap-2 text-secondary flex-wrap"
 												style={{ fontSize: "11px" }}
@@ -498,8 +498,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 												{isRunningToday && (
 													<button
 														type="button"
-														className="btn btn-outline-primary btn-sm rounded-pill px-2.5 py-0.5 fw-bold"
-														style={{ fontSize: "11px", lineHeight: 1.2 }}
+														className="btn stop-track-action btn-sm rounded-pill fw-bold"
 														onClick={(e) => {
 															e.stopPropagation();
 															onBusClick && onBusClick(bus);
