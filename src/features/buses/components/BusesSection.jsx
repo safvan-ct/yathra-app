@@ -1,8 +1,11 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
 import { busService } from "../api/busService";
+import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import useAds from "../../../shared/context/useAds";
 import "../styles/BusesSection.css";
 
-const BusesSection = () => {
+const BusesSection = ({ onBusClick }) => {
+	const { adsEnabled } = useAds();
 	const [buses, setBuses] = useState([]);
 	const [loading, setLoading] = useState(false);
 	const [loadingMore, setLoadingMore] = useState(false);
@@ -38,7 +41,8 @@ const BusesSection = () => {
 				setBuses((prev) => (isReset ? newData : [...prev, ...newData]));
 				setHasMore(
 					pagination.current_page < pagination.total_pages ||
-						(newData.length > 0 && newData.length >= (pagination.per_page || 15)),
+						(newData.length > 0 &&
+							newData.length >= (pagination.per_page || 15)),
 				);
 			} catch (err) {
 				console.error("Failed to fetch buses:", err);
@@ -115,55 +119,64 @@ const BusesSection = () => {
 		);
 	};
 
+	const getCategoryBadgeClass = (category) => {
+		const cat = (category || "").toLowerCase();
+		if (cat.includes("super fast") || cat.includes("super express")) {
+			return "bg-danger bg-opacity-10 text-danger border-danger border-opacity-25";
+		}
+		if (cat.includes("fast") || cat.includes("express")) {
+			return "bg-primary bg-opacity-10 text-primary border-primary border-opacity-25";
+		}
+		if (
+			cat.includes("ac") ||
+			cat.includes("low floor") ||
+			cat.includes("deluxe")
+		) {
+			return "bg-success bg-opacity-10 text-success border-success border-opacity-25";
+		}
+		return "bg-secondary bg-opacity-10 text-secondary border-secondary border-opacity-25";
+	};
+
 	return (
-		<div id="section-buses" className="app-section active">
+		<div id="section-buses" className="app-section active mb-6 buses-page">
 			{/* Sticky Search Bar */}
-			<div className="sticky-top bg-white py-3 px-3 mb-4 rounded-bottom-4 shadow-sm buses-sticky-search">
-				<div className="position-relative search-input-wrapper rounded-pill">
-					<i className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-4 text-primary opacity-75"></i>
-					<input
-						type="text"
-						className="form-control form-control-lg bg-light border-0 rounded-pill shadow-none buses-search-input"
-						placeholder="Search by bus name, number ..."
-						value={searchTerm}
-						onChange={(e) => setSearchTerm(e.target.value)}
-					/>
-					{searchTerm && (
-						<button
-							className="btn position-absolute top-50 end-0 translate-middle-y text-muted border-0 shadow-none p-2 buses-clear-btn"
-							onClick={() => setSearchTerm("")}
-							aria-label="Clear search"
-						>
-							<i className="bi bi-x-circle-fill fs-5 opacity-50 hover-opacity-100"></i>
-						</button>
-					)}
-				</div>
-			</div>
-
-			<div className="dashboard-container px-3 pb-5">
-				<div className="d-flex justify-content-between align-items-end mb-4 px-1">
-					<div>
-						<h4 className="fw-bolder mb-1 text-dark">Explore Buses</h4>
-						<p className="text-muted small mb-0">
-							Find and book your next journey
-						</p>
+			<div className="dashboard-container px-3 px-md-4 mt-0">
+				<div className="card buses-search-card border-0 rounded-3 shadow-sm bg-white p-2">
+					<div className="position-relative search-input-wrapper">
+						<i
+							className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-primary opacity-75"
+							style={{ fontSize: "13px" }}
+						></i>
+						<input
+							type="text"
+							className="form-control bg-light border-0 rounded-3 shadow-none buses-search-input"
+							placeholder="Search by bus name, number ..."
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+						/>
+						{searchTerm && (
+							<button
+								className="btn position-absolute top-50 end-0 translate-middle-y border-0 text-muted p-1 buses-clear-btn"
+								onClick={() => setSearchTerm("")}
+							>
+								<i
+									className="bi bi-x-circle-fill opacity-50"
+									style={{ fontSize: "13px" }}
+								></i>
+							</button>
+						)}
 					</div>
-					<span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 px-3 py-2 rounded-pill shadow-sm custom-badge">
-						{buses.length > 0 ? `${buses.length} Buses loaded` : `Search Buses`}
-					</span>
 				</div>
 
+				{/* Error state */}
 				{error && (
-					<div
-						className="alert alert-danger d-flex align-items-center rounded-4 border-0 shadow-sm py-3 mb-4"
-						role="alert"
-					>
-						<i className="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+					<div className="alert alert-danger rounded-4 py-2 px-3 small d-flex align-items-center mb-3">
+						<i className="bi bi-exclamation-triangle-fill fs-5 me-2"></i>
 						<div>{error}</div>
 					</div>
 				)}
 
-				<div className="row g-3">
+				<div className="row g-2 buses-list">
 					{/* Bus List */}
 					{buses.map((bus, idx) => {
 						const rawColor =
@@ -173,61 +186,111 @@ const BusesSection = () => {
 						// Push the actual Bus Card
 						elements.push(
 							<div key={bus.id || idx} className="col-12 col-md-6 col-lg-4">
-								<div className="card border-0 shadow-sm rounded-4 h-100 hover-lift bg-white">
-									<div className="card-body p-3 d-flex align-items-center gap-3">
-										{/* Left side: Colored bus icon */}
-										<div
-											className="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0 bus-icon-bg"
-											style={{
-												"--bus-color": rawColor || "#0d6efd",
-												"--bus-color-light": rawColor
-													? `${rawColor}20`
-													: "rgba(13, 110, 253, 0.15)",
-											}}
-										>
-											<i className="bi bi-bus-front fs-2"></i>
+								<div
+									className="card buses-card border-0 shadow-sm rounded-3 h-100 hover-lift bg-white mb-0 overflow-hidden position-relative"
+									onClick={() => onBusClick && onBusClick(bus)}
+									style={{ cursor: "pointer" }}
+								>
+									<div className="card-body p-2 d-flex flex-column justify-content-between gap-0">
+										{/* Top Header Row: Bus Icon + Name/Reg + Category Badge */}
+										<div className="buses-card-header d-flex align-items-center justify-content-between gap-2">
+											<div
+												className="d-flex align-items-center gap-2 overflow-hidden"
+												style={{ minWidth: 0 }}
+											>
+												{/* Glowing Bus Icon */}
+												<div
+													className="bus-brand-icon-box rounded-5 d-flex align-items-center justify-content-center flex-shrink-0"
+													style={{
+														backgroundColor: "#cbdbec96",
+														color: rawColor || "#0d6efd",
+														border: `1px solid ${
+															rawColor
+																? `${rawColor}35`
+																: "rgba(13, 110, 253, 0.25)"
+														}`,
+													}}
+												>
+													<i className="bi bi-bus-front fs-6"></i>
+												</div>
+
+												{/* Bus Title & Registration */}
+												<div
+													className="overflow-hidden"
+													style={{ minWidth: 0 }}
+												>
+													<h6 className="fw-bold mb-0 text-dark text-truncate bus-card-title">
+														{highlightText(
+															bus.bus_name || "Bus Service",
+															searchTerm,
+														)}
+													</h6>
+													<span className="bus-reg-badge text-muted fw-semibold">
+														{highlightText(
+															bus.bus_number || "XX-00",
+															searchTerm,
+														)}
+													</span>
+												</div>
+											</div>
+
+											{/* Category Badge */}
+											{bus.category && (
+												<span
+													className={`badge rounded-pill px-2 py-1 border custom-badge flex-shrink-0 ${getCategoryBadgeClass(
+														bus.category,
+													)}`}
+												>
+													{bus.category}
+												</span>
+											)}
 										</div>
 
-										{/* Main content */}
-										<div className="flex-grow-1 bus-card-content">
-											<div className="d-flex justify-content-between align-items-end gap-2 mb-1">
-												<h5 className="fw-bold mb-0 text-dark bus-card-number">
-													{highlightText(bus.bus_number || "XX-00", searchTerm)}
-												</h5>
-												{bus.category && (
-													<span className="badge bg-light text-dark border rounded-pill custom-badge fw-medium flex-shrink-0 mt-1">
-														{bus.category}
+										{/* Bottom Info Bar: Operator + Details + View Route Action */}
+										<div className="buses-card-footer d-flex align-items-center justify-content-between pt-1 border-top border-light-subtle gap-2">
+											{/* Left metadata tags */}
+											<div
+												className="d-flex align-items-center gap-1 overflow-hidden flex-wrap"
+												style={{ minWidth: 0 }}
+											>
+												{bus.operator?.name && (
+													<span className="badge bg-light text-secondary border rounded-pill px-2 py-0.5 custom-badge text-truncate d-flex align-items-center gap-1">
+														<i
+															className="bi bi-building opacity-75"
+															style={{ fontSize: "10px" }}
+														></i>
+														<span className="text-truncate">
+															{highlightText(bus.operator.name, searchTerm)}
+														</span>
 													</span>
 												)}
-											</div>
-											<h6 className="text-secondary fw-semibold mb-1 text-truncate bus-card-name">
-												{highlightText(
-													bus.bus_name || "Unknown Bus",
-													searchTerm,
-												)}
-											</h6>
-
-											{/* Operator details with subtle badge */}
-											<div className="d-flex align-items-center mt-2 gap-1 overflow-hidden">
-												<span className="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill custom-badge text-truncate pb-1">
-													<i className="bi bi-building me-1 opacity-75"></i>
-													{highlightText(
-														bus.operator?.name || "Unknown",
-														searchTerm,
-													)}
-												</span>
 												{bus.operator?.type && (
-													<span className="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill custom-badge pb-1">
+													<span className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-20 rounded-pill px-2 py-0.5 custom-badge">
 														{bus.operator.type}
 													</span>
 												)}
+												{bus.bus_color && bus.bus_color !== "White" && (
+													<span className="badge bg-light text-muted border rounded-pill px-2 py-0.5 custom-badge d-flex align-items-center gap-1">
+														<span
+															className="rounded-circle d-inline-block"
+															style={{
+																width: "6px",
+																height: "6px",
+																backgroundColor: rawColor,
+															}}
+														></span>
+														<span>{bus.bus_color}</span>
+													</span>
+												)}
 											</div>
-										</div>
 
-										{/* Right side: Next icon indicator */}
-										<div className="d-flex flex-column align-items-end justify-content-center ps-2 flex-shrink-0 opacity-75">
-											<div className="bg-light rounded-circle d-flex align-items-center justify-content-center transition-all next-icon-box">
-												<i className="bi bi-arrow-right text-primary"></i>
+											{/* Right Action Cue */}
+											<div
+												className="d-flex align-items-center gap-1 text-primary fw-bold flex-shrink-0 view-stops-cta"
+												style={{ fontSize: "0.74rem" }}
+											>
+												<span>Stops</span>
+												<i className="bi bi-chevron-right transition-transform"></i>
 											</div>
 										</div>
 									</div>
@@ -235,33 +298,12 @@ const BusesSection = () => {
 							</div>,
 						);
 
-						// Insert a Creative Ad block after every 2nd bus
-						if ((idx + 1) % 2 === 0) {
+						// Insert Sponsored Ad Banner after every 2 bus cards like home ad card
+						if (adsEnabled && (idx + 1) % 2 === 0) {
+							const adIndex = Math.floor(idx / 2);
 							elements.push(
-								<div key={`ad-${idx}`} className="col-12 col-md-6 col-lg-4">
-									<div className="card border-0 shadow-sm rounded-4 h-100 overflow-hidden position-relative hover-lift text-white sponsored-ad-card">
-										{/* Decorative background shapes */}
-										<div className="ad-shape-circle"></div>
-
-										<div className="card-body p-3 d-flex flex-column justify-content-center position-relative z-1 h-100">
-											<div className="d-flex justify-content-between align-items-start mb-2">
-												<span className="badge bg-white text-danger border-0 rounded-pill custom-badge shadow-sm px-2 py-1">
-													<i className="bi bi-stars me-1"></i> SPONSORED
-												</span>
-												<i className="bi bi-tag-fill opacity-50 fs-4"></i>
-											</div>
-											<h5 className="fw-bolder mb-1 text-white">
-												Save 20% Today!
-											</h5>
-											<p className="mb-0 text-white-50 ad-card-description">
-												Use code{" "}
-												<strong className="text-white px-1 bg-dark bg-opacity-25 rounded-1">
-													YATHRA20
-												</strong>{" "}
-												on your next trip.
-											</p>
-										</div>
-									</div>
+								<div key={`sponsored-ad-${idx}`} className="col-12 mb-0">
+									<SponsoredAdCard index={adIndex} />
 								</div>,
 							);
 						}
@@ -312,7 +354,7 @@ const BusesSection = () => {
 
 					{/* End of List indicator */}
 					{!hasMore && buses.length > 0 && !loading && !loadingMore && (
-						<div className="col-12 text-center pt-2 pb-4 mb-3">
+						<div className="col-12 text-center pt-2">
 							<span className="text-muted small bg-light px-3 py-1 rounded-pill">
 								You've reached the end of the list
 							</span>

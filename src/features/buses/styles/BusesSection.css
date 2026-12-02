@@ -1,30 +1,55 @@
-/* ─────────────────────────────────────────────────────────────
-   BUSES SECTION STYLES
-───────────────────────────────────────────────────────────── */
-
 .hover-lift {
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
     cursor: pointer;
-    border: 1px solid rgba(0,0,0,0.04) !important;
+    border: 1px solid #e2e8f0 !important;
 }
 
 .hover-lift:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.15) !important;
-    border-color: rgba(0,0,0,0.08) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08) !important;
+    border-color: #cbd5e1 !important;
 }
 
-.bus-icon-bg {
-    background: linear-gradient(135deg, var(--bus-color-light), rgba(255,255,255,0.8));
-    color: var(--bus-color, #0d6efd);
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05);
-    width: 65px;
-    height: 65px;
+.hover-lift:hover .view-stops-cta i {
+    transform: translateX(3px);
+}
+
+.bus-brand-icon-box {
+    width: 38px;
+    height: 38px;
+    font-size: 1.15rem;
+    transition: transform 0.2s ease;
+}
+
+.hover-lift:hover .bus-brand-icon-box {
+    transform: scale(1.06);
+}
+
+.bus-card-title {
+    font-size: 0.88rem;
+    letter-spacing: -0.1px;
+}
+
+.bus-reg-badge {
+    font-size: 0.72rem;
+    font-family: monospace, sans-serif;
+    letter-spacing: 0.3px;
 }
 
 .custom-badge {
+    font-size: 0.65rem;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+}
+
+.view-stops-cta {
+    color: #0d6efd;
+    transition: opacity 0.2s ease;
+}
+
+.view-stops-cta i {
+    transition: transform 0.2s ease;
     font-size: 0.7rem;
-    letter-spacing: 0.3px;
 }
 
 .search-input-wrapper {
@@ -32,7 +57,7 @@
 }
 
 .search-input-wrapper:focus-within {
-    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
 }
 
 .buses-sticky-search {
@@ -40,13 +65,14 @@
 }
 
 .buses-search-input {
-    padding-left: 3rem;
-    padding-right: 3rem;
-    font-size: 1rem;
+    padding-left: 2.4rem;
+    padding-right: 2.2rem;
+    font-size: 0.85rem;
+    min-height: 36px;
 }
 
 .buses-clear-btn {
-    margin-right: 0.5rem;
+    margin-right: 0.25rem;
 }
 
 .bus-card-content {
@@ -54,17 +80,91 @@
 }
 
 .bus-card-number {
-    font-size: 0.95rem;
+    font-size: 0.88rem;
+    font-weight: 700;
     word-break: break-word;
+    line-height: 1.1;
 }
 
 .bus-card-name {
-    font-size: 0.9rem;
+    font-size: 0.78rem;
+    line-height: 1.1;
+}
+
+.buses-page .buses-card {
+    border-radius: 14px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
+}
+
+.buses-page {
+    --buses-page-gutter: 16px;
+}
+
+.buses-page .buses-search-card {
+    width: calc(100% + var(--buses-page-gutter) + var(--buses-page-gutter));
+    margin-top: 0 !important;
+    margin-left: calc(0px - var(--buses-page-gutter));
+}
+
+.buses-page .buses-list {
+    --bs-gutter-x: 0.5rem;
+    --bs-gutter-y: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .buses-page .buses-list {
+        --bs-gutter-x: 0.75rem;
+        --bs-gutter-y: 0.75rem;
+    }
+}
+
+.buses-page .buses-search-card {
+    margin-bottom: 0.75rem !important;
+}
+
+.buses-page .buses-card .card-body {
+    gap: 8px !important;
+    padding: 12px !important;
+}
+
+.buses-page .buses-card .bus-brand-icon-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px !important;
+}
+
+.buses-page .buses-card .bus-card-title {
+    font-size: 1rem;
+    line-height: 1.2;
+}
+
+.buses-page .buses-card .bus-reg-badge {
+    font-size: 0.75rem;
+    line-height: 1.2;
+}
+
+.buses-page .buses-card-footer {
+    margin-top: 2px;
+    padding-top: 8px !important;
+    border-color: #f1f5f9 !important;
+}
+
+@media (min-width: 768px) {
+    .buses-page {
+        --buses-page-gutter: 24px;
+    }
+}
+
+@media (max-width: 359.98px) {
+    .buses-page {
+        --buses-page-gutter: 12px;
+    }
 }
 
 .next-icon-box {
-    width: 36px;
-    height: 36px;
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
 }
 
 /* Sponsored Ad Card */

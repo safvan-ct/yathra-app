@@ -160,3 +160,25 @@ body {
 .hidden {
     display: none;
 }
+
+input:focus:not(:focus-visible),
+textarea:focus:not(:focus-visible),
+select:focus:not(:focus-visible),
+[contenteditable="true"]:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+    border-color: var(--bs-border-color, #dee2e6) !important;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[contenteditable="true"]:focus-visible {
+    outline: 2px solid #2563eb !important;
+    outline-offset: 2px;
+    box-shadow: none !important;
+}
+
+.search-input-wrapper:focus-within {
+    box-shadow: none !important;
+}

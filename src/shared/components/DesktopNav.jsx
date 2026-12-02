@@ -21,10 +21,32 @@ const DesktopNav = ({ activeSection, setActiveSection, token }) => {
 					</a>
 					<a
 						href="#"
-						className={`nav-link ${activeSection === "buses" ? "active" : ""}`}
+						className={`nav-link ${
+							activeSection === "buses" || activeSection === "bus-trips"
+								? "active"
+								: ""
+						}`}
 						onClick={(e) => handleNavClick(e, "buses")}
 					>
 						Buses
+					</a>
+					<a
+						href="#"
+						className={`nav-link ${
+							activeSection === "stops" || activeSection === "stop-timings"
+								? "active"
+								: ""
+						}`}
+						onClick={(e) => handleNavClick(e, "stops")}
+					>
+						Stops
+					</a>
+					<a
+						href="#"
+						className={`nav-link ${activeSection === "tickets" ? "active" : ""}`}
+						onClick={(e) => handleNavClick(e, "tickets")}
+					>
+						Tickets
 					</a>
 					<a
 						href="#"

@@ -1,12 +1,12 @@
 import { useState, useCallback } from "react";
 import { busService } from "../api/busService";
 
-const BUS_CACHE_KEY = "yathra_bus_results";
+const SESSION_BUS_CACHE_KEY = "yathra_bus_results_session";
 
-/* helpers */
-const loadCache = () => {
+/* Session cache helpers: persists only during active website session, cleared on tab/browser close */
+const loadSessionCache = () => {
 	try {
-		const raw = localStorage.getItem(BUS_CACHE_KEY);
+		const raw = sessionStorage.getItem(SESSION_BUS_CACHE_KEY);
 		if (!raw) return null;
 		const parsed = JSON.parse(raw);
 		return Array.isArray(parsed) ? parsed : null;
@@ -15,21 +15,20 @@ const loadCache = () => {
 	}
 };
 
-const saveCache = (data) => {
+const saveSessionCache = (data) => {
 	try {
-		localStorage.setItem(BUS_CACHE_KEY, JSON.stringify(data));
+		sessionStorage.setItem(SESSION_BUS_CACHE_KEY, JSON.stringify(data));
 	} catch (_) {}
 };
 
-const clearCache = () => {
+const clearSessionCache = () => {
 	try {
-		localStorage.removeItem(BUS_CACHE_KEY);
+		sessionStorage.removeItem(SESSION_BUS_CACHE_KEY);
 	} catch (_) {}
 };
 
 export const useBuses = () => {
-	// hydrate from cache on first render so results survive page reload
-	const [buses, setBuses] = useState(() => loadCache());
+	const [buses, setBuses] = useState(() => loadSessionCache());
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState("");
 
@@ -40,7 +39,7 @@ export const useBuses = () => {
 			const res = await busService.searchBuses(from, to);
 			const result = Array.isArray(res) ? res : res.data || [];
 			setBuses(result);
-			saveCache(result); // ← persist results
+			saveSessionCache(result);
 		} catch (err) {
 			console.error("Failed to search buses:", err);
 			setError(err.message || "Failed to search buses.");
@@ -57,7 +56,7 @@ export const useBuses = () => {
 			const res = await busService.getAllBuses();
 			const result = Array.isArray(res) ? res : res.data || [];
 			setBuses(result);
-			saveCache(result);
+			saveSessionCache(result);
 		} catch (err) {
 			console.error("Failed to load buses:", err);
 			setError(err.message || "Failed to load buses.");
@@ -67,10 +66,10 @@ export const useBuses = () => {
 		}
 	}, []);
 
-	/* wipe both results and cache (called by Clear button) */
+	/* wipe results and session cache (called by Clear button) */
 	const clearBuses = useCallback(() => {
 		setBuses(null);
-		clearCache();
+		clearSessionCache();
 	}, []);
 
 	return { buses, loading, error, searchBuses, getAllBuses, clearBuses };
