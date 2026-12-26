@@ -68,7 +68,7 @@ export const xService = { list: async (params = {}) => await api.get("/x", { par
 See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation.
 
 ### Auth
-`AuthContext` (`useAuth()`): `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset through OTP. The profile comes from `GET /user/me`.
+`AuthContext` (`useAuth()`): `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset by support: `ForgotPin.jsx` links to WhatsApp. The OTP reset (`ResetPin.jsx`, `sendOtp`, `verifyOtp`, `resetPin`) is kept but unused until the backend can send SMS (its API returns 503). The profile comes from `GET /user/me`.
 
 ### Storage keys
 - localStorage: `token`, `yathra_active_section`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
