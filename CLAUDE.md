@@ -1,0 +1,107 @@
+# Yathra App (frontend)
+
+Yathra is a mobile-first PWA for Kerala bus timings: users search buses between stations, view stop timings, track a trip along its route, and contribute data (stations, stops, routes, buses, trips). Contributions are approved by admins.
+
+- Backend: `../yathra-backend` (Laravel), REST API under `/api/v1`. Check `../yathra-backend/routes/api.php`, `app/Http/Controllers/Api/V1/*` and `app/Http/Requests/*` for endpoint shapes and validation rules.
+- This app has no TypeScript and no test framework.
+
+## Commands
+
+```
+npm run dev       # Vite dev server
+npm run build     # production build -> dist/
+npm run lint      # ESLint (flat config, eslint.config.js)
+npm run preview   # serve dist/
+```
+
+Verify changes with `npm run lint` and `npm run build`. There are no tests.
+
+## Stack
+
+React 19, Vite 8, react-router-dom 7, axios, Bootstrap 5 + bootstrap-icons, choices.js (searchable selects).
+
+Env (`.env`, see `.env.example`):
+- `VITE_API_BASE_URL`: falls back to `http://127.0.0.1:8000/api/v1`
+- `VITE_WHATSAPP_NUMBER`: contact link in ContributeSection
+
+## Architecture
+
+### Routing: one Dashboard, many sections
+- `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
+- `src/pages/Dashboard.jsx`: `getActiveSection()` maps the pathname to a section key and renders exactly one section component. It also:
+  - gates sections behind login with a **public-section allowlist** that appears in **two places**: the redirect `useEffect` and `handleSectionChange`.
+  - keeps the tracked bus (`trackedBus`) and the section to return to (`previousSection`) for `TrackingSection`.
+  - restores the last section on the first load of `/`.
+- Navigation is passed down as callbacks (`navigateTo(screen)`, `setActiveSection`, `onBusClick`, `onBack`). Detail pages get their object through `navigate(path, { state: { bus } })` and fall back to `{ id }` from the URL params.
+
+### Folder layout
+```
+src/
+  pages/Dashboard.jsx         section switcher
+  features/<feature>/
+    api/                      services (object literals calling shared api)
+    hooks/                    useX hooks: loading/error state, caching
+    components/               section + UI components (.jsx)
+    pages/                    full pages (auth only)
+    styles/                   per-feature CSS
+  shared/
+    api/api.js                axios instance (the only one)
+    api/authService.js, userService.js
+    components/               AppHeader, DesktopNav, BottomNav
+    context/                  AuthContext, AdsContext/AdsProvider/useAds
+    styles/                   theme.css, Navigation.css, AppHeader.css
+```
+The features are auth, buses (search, trips, tracking), contributions, home, profile (history), stops and tickets.
+
+### API contract (`src/shared/api/api.js`)
+- The request interceptor adds `Authorization: Bearer <localStorage.token>`.
+- The response interceptor **returns `response.data`**, so callers get `{ status, message, data }` directly, not an axios response.
+- `status === false` is rejected as `{ message }`. HTTP errors are rejected as `new Error(message)`, so always read `err.message`.
+- Hooks normalise list results with `Array.isArray(res) ? res : res.data || []`.
+
+### Pattern: service, then hook, then component
+```js
+// features/x/api/xService.js
+export const xService = { list: async (params = {}) => await api.get("/x", { params }) };
+// features/x/hooks/useX.js: useState for data/loading/error, useCallback fetchers, try/catch/finally
+```
+See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation.
+
+### Auth
+`AuthContext` (`useAuth()`): `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset through OTP. The profile comes from `GET /user/me`.
+
+### Storage keys
+- localStorage: `token`, `yathra_active_section`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
+- sessionStorage: `yathra_bus_results_session`, plus HomeSection keys (`SESSION_STATIONS_KEY`, `HOME_RETURN_KEY`)
+- New keys use the `yathra_` prefix. Wrap JSON.parse and storage access in try/catch.
+
+### Contributions
+`POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`.
+
+## Conventions
+- Tabs for indentation, double quotes, semicolons.
+- Components are `.jsx` arrow functions with a default export. Services and hooks are `.js` with named exports.
+- Prefer Bootstrap utility classes and `bi bi-*` icons. Put custom CSS in the feature's `styles/` file. Shared animations and theme live in `shared/styles/theme.css`.
+- Design mobile-first: `BottomNav` is the primary nav (Home, Buses, Stops, Tickets) and `DesktopNav` is used on wide screens. Both are hidden on `tracking`.
+- Show user-facing errors from `err.message`.
+
+## Checklist: adding a new section
+1. Add the `<Route path="/x" element={<Dashboard navigateTo={navigateTo} />} />` in `App.jsx`.
+2. Add a branch to `getActiveSection()` in `Dashboard.jsx`. Put specific paths (`/x/:id/...`) before the generic `startsWith("/x")`.
+3. Render it: `{activeSection === "x" && <XSection ... />}`.
+4. If it is public, add it to **both** allowlists in Dashboard (the redirect effect and `handleSectionChange`).
+5. Add a nav entry in `BottomNav.jsx` and/or `DesktopNav.jsx` if needed.
+6. Create `features/x/{api,hooks,components,styles}`.
+
+## Deploy and PWA
+- Run `npm run build` locally, then upload `dist/` to the host (shared hosting, `public_html` or a subfolder). `public/.htaccess` does the SPA rewrite to `index.html`. `vercel.json`, `_redirects` and `_headers` cover other hosts.
+- `public/sw.js` is registered in production as `/sw.js?v=<package.json version>`. **Bump `version` in package.json** on release so clients pick up the new app shell.
+- Never commit `.env`. `.env.production` holds the production API URL.
+
+## Known gotchas (recorded, not yet fixed)
+- Some components call `api` directly instead of through a service: `TrackingSection.jsx`, `StationContribution.jsx`, `StopContribution.jsx`, `TripContribution.jsx`. New code should use a service.
+- `Dashboard.jsx` still has debug `console.log` calls.
+- The two public-section allowlists in Dashboard differ: `handleSectionChange` lacks `stop-timings`.
+
+## Project memory
+This file is the project's shared memory for Claude. When a convention, endpoint, storage key or architectural decision changes, or a gotcha is fixed, update the matching section here in the same change.
