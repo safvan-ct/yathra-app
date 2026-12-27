@@ -10,6 +10,7 @@ import BottomNav from "../shared/components/BottomNav";
 
 import HomeSection from "../features/home/components/HomeSection";
 import SearchResultsSection from "../features/home/components/SearchResultsSection";
+import FindSection from "../features/home/components/FindSection";
 import BusesSection from "../features/buses/components/BusesSection";
 import ContributeSection from "../features/contributions/components/ContributeSection";
 import HistorySection from "../features/profile/components/HistorySection";
@@ -25,6 +26,8 @@ import StopTimingsSection from "../features/stops/components/StopTimingsSection"
 const PUBLIC_SECTIONS = new Set([
 	"home",
 	"search-results",
+	"find-bus",
+	"find-stop",
 	"stops",
 	"buses",
 	"tracking",
@@ -44,6 +47,8 @@ const Dashboard = ({ navigateTo }) => {
 		const path = location.pathname;
 		if (path === "/" || path === "/home") return "home";
 		if (path.startsWith("/search")) return "search-results";
+		if (path === "/find/bus") return "find-bus";
+		if (path === "/find/stop") return "find-stop";
 		if (path.startsWith("/buses/") && path.endsWith("/trips")) return "bus-trips";
 		if (path.startsWith("/buses")) return "buses";
 		if (path.startsWith("/stops/") && path.endsWith("/timings")) return "stop-timings";
@@ -105,7 +110,8 @@ const Dashboard = ({ navigateTo }) => {
 	};
 
 	// Full-screen pages with their own top bar: no bottom/desktop nav.
-	const hideNav = activeSection === "tracking" || activeSection === "search-results";
+	const fullScreen = ["search-results", "find-bus", "find-stop"].includes(activeSection);
+	const hideNav = activeSection === "tracking" || fullScreen;
 
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
@@ -121,7 +127,7 @@ const Dashboard = ({ navigateTo }) => {
 				/>
 			)}
 
-			{activeSection !== "search-results" && <AppHeader />}
+			{!fullScreen && <AppHeader />}
 
 			{activeSection === "home" && (
 				<HomeSection />
@@ -130,6 +136,24 @@ const Dashboard = ({ navigateTo }) => {
 				<SearchResultsSection
 					onBack={() => navigate("/")}
 					onBusClick={(bus) => handleTrackBus(bus, `search${location.search}`)}
+				/>
+			)}
+			{activeSection === "find-bus" && (
+				<FindSection
+					type="bus"
+					onBack={() => navigate("/")}
+					onBusClick={(bus) =>
+						DEMO_MODE
+							? handleTrackBus(bus, "find/bus")
+							: navigate(`/buses/${bus.id}/trips`, { state: { bus } })
+					}
+				/>
+			)}
+			{activeSection === "find-stop" && (
+				<FindSection
+					type="stop"
+					onBack={() => navigate("/")}
+					onStopClick={(stop) => navigate(`/stops/${stop.id}/timings`, { state: { stop } })}
 				/>
 			)}
 			{activeSection === "buses" && (

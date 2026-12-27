@@ -32,7 +32,7 @@ Env (`.env`, see `.env.example`):
 ## Architecture
 
 ### Routing: one Dashboard, many sections
-- `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/search`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
+- `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/search`, `/find/bus`, `/find/stop`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
 - `src/pages/Dashboard.jsx`: `getActiveSection()` maps the pathname to a section key and renders exactly one section component. It also:
   - gates sections behind login with one allowlist, `PUBLIC_SECTIONS` (top of the file), used by both the redirect `useEffect` and `handleSectionChange`.
   - keeps the tracked bus (`trackedBus`) and the section to return to (`previousSection`) for `TrackingSection`.
@@ -79,14 +79,16 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 
 ### Storage keys
 - localStorage: `token`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
-- localStorage also: `yathra_recent_searches`
+- localStorage also: `yathra_recent_searches` (routes), `yathra_recent_buses` (find page; stops share `yathra_recent_stops` with the Stops page, via `features/home/utils/recentItems.js`)
 - sessionStorage: `yathra_bus_results_session`, `yathra_results_return`, plus `yathra_selected_stations_session` (HomeSection `SESSION_STATIONS_KEY`)
 - New keys use the `yathra_` prefix. Wrap JSON.parse and storage access in try/catch.
 
 ### Bus search (Home → results page → tracking)
-- Home (`HomeSection.jsx`), top to bottom: route card (From/To Choices.js selects with dots + dotted connector, × per row, swap on the divider, full-width **Find buses**; no date picker), "Bus name or number" box (opens `/buses?q=`), "Stop name" box (opens `/stops?q=`; hidden in demo), `SponsoredAdCard`, then Search history (`features/home/utils/recentSearches.js`, localStorage `yathra_recent_searches`, last 8; tap reopens results; empty shows the "Choose stops" prompt). **Find buses** validates, saves the route to history, saves the stations to `yathra_selected_stations_session`, and navigates to `/search?from=<id>&to=<id>`. Swap only swaps; it does not search.
+- Home (`HomeSection.jsx`), top to bottom: route card (From/To Choices.js selects with dots + dotted connector, × per row, swap on the divider, full-width **Find buses**; no date picker), "Bus name or number" and "Stop name" tap boxes (open `/find/bus` / `/find/stop`; the stop box is hidden in demo), `SponsoredAdCard`, then Search history (`features/home/utils/recentSearches.js`, localStorage `yathra_recent_searches`, last 8; tap reopens results; empty shows the "Choose stops" prompt). **Find buses** validates, saves the route to history, saves the stations to `yathra_selected_stations_session`, and navigates to `/search?from=<id>&to=<id>`. Swap only swaps; it does not search.
 - `/search` renders `SearchResultsSection.jsx` (section `search-results`, public): a sticky top bar (back, From → To, "N buses · Today"; no title or sort, always departure order), then compact rows (`BusResultRow.jsx`) in one continuous list; only when ads are on is it split for a `SponsoredAdCard` after every 4 buses. Rows: dep ── duration ── arr, name + bus colour chip (`bus_color`; DB default is "Blue", so a wrong colour usually means missing data) + registration, status + days · km · fare. Order: upcoming buses first (the first gets a "Next bus" tag), then a "Departed earlier today" section (collapsed by default; open when returning from tracking), then "Not running today"; each in departure order. Buses within 2 h show "In 25 min"; with no upcoming buses a "No more buses today" note shows. It fetches from the URL params, so refresh and shared links work. AppHeader, DesktopNav and BottomNav are hidden there.
 - Back goes to `/` (stations stay filled from session). A row opens tracking with `previousSection = search?from=..&to=..`, so tracking Back returns to the results; `yathra_results_return` scrolls to the tapped row.
+- `/find/bus` and `/find/stop` render `FindSection.jsx` (sections `find-bus` / `find-stop`, public, full-screen like `/search`): sticky bar with back + autofocused input; empty input shows Recent + the first 12 items (`PAGE_SIZE`; `useStationSearch({ perPage })`, default 5 for dropdowns), typing shows live Results (buses: `busService.getAllBuses({search, per_page: 12}, signal)`, 300 ms debounce; stops: `useStationSearch`, 2+ letters). A bus row opens its trips (tracking in demo), a stop row opens its timings. `find-stop` is in the demo hidden list.
+- Lists in the Search-history style (white card, grey uppercase title, divided rows, chevron) use the shared `features/home/styles/ListCard.css` (`.list-card*`); the bus colour chip is `components/BusColor.jsx`, the name formatter `utils/format.js`.
 - Time and sort helpers: `features/home/utils/busTime.js` (`parseTimeToMinutes`, `isPastTime`, `sortBuses`; Fastest sorts by `time_taken_raw`).
 - `GET /trips/buses` returns `days_of_week` as a JSON string, Sun..Sat (`[1,1,1,1,1,1,1]`); rows hide the days if it is missing.
 
@@ -116,7 +118,7 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 
 ## Demo mode
 - For showing the app to outside parties. `npm run build:demo` uses `.env.demo` (`VITE_DEMO_MODE=true`, production API) and writes `dist-demo/`. The normal build is unchanged.
-- `src/shared/config/demoMode.js` exports `DEMO_MODE` and `isSectionHidden(section)`. Hidden sections (tickets, stops, stop-timings, bus-trips) leave the nav and redirect to `/`.
+- `src/shared/config/demoMode.js` exports `DEMO_MODE` and `isSectionHidden(section)`. Hidden sections (tickets, stops, stop-timings, bus-trips, find-stop) leave the nav and redirect to `/`.
 - It also turns off ads, the default ₹25 fare, the mock delay and the tracking mock fallbacks, and says "Scheduled" / "Estimated" instead of "On Time" / "Live". A bus in the Buses list opens its current or next real trip.
 - Sample data is hidden, never deleted. New screens with sample data must be added to the hidden list.
 

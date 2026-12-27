@@ -1,4 +1,6 @@
 import { DEMO_MODE } from "../../../shared/config/demoMode";
+import BusColor from "./BusColor";
+import { formatBusName } from "../utils/format";
 
 const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"]; // Sun..Sat
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -88,35 +90,6 @@ const getFareString = (val) => {
 	return `₹ ${displayFare}`;
 };
 
-// Dot colours for bus_color. Contributions allow White/Blue/Red/Green; admins can
-// type anything, so unknown names still show their text with a neutral dot.
-const BUS_COLORS = {
-	white: "#ffffff",
-	blue: "#1d72fe",
-	red: "#dc2626",
-	green: "#16a34a",
-};
-
-const BusColor = ({ value }) => {
-	const name = String(value || "").trim();
-	if (!name) return null;
-	const label = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
-	const dot = BUS_COLORS[name.toLowerCase()] || "#94a3b8";
-	return (
-		<span className="bus-row-color" aria-label={`Bus colour: ${label}`}>
-			<span className="bus-row-color-dot" style={{ "--bus-color": dot }} aria-hidden="true"></span>
-			<span aria-hidden="true">{label}</span>
-		</span>
-	);
-};
-
-// "FATHIMA" -> "Fathima"; mixed-case names (e.g. "KSRTC Fast") are left alone.
-const displayName = (name) => {
-	if (!name) return "Bus";
-	if (name !== name.toUpperCase() || name.length <= 5) return name;
-	return name.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
-};
-
 // "06:30 AM" -> { clock: "06:30", period: "AM" } so AM/PM can be set smaller.
 const splitTime = (timeStr) => {
 	const m = String(timeStr || "").trim().match(/^(\d{1,2}:\d{2})\s*([AaPp][Mm])?$/);
@@ -196,7 +169,7 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 				</div>
 
 				<div className="bus-row-title">
-					<span className="bus-row-name">{displayName(bus.bus_name)}</span>
+					<span className="bus-row-name">{formatBusName(bus.bus_name)}</span>
 					<BusColor value={bus.bus_color} />
 					{bus.bus_number && <span className="bus-row-reg">{bus.bus_number}</span>}
 				</div>

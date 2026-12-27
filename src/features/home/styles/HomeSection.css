@@ -683,6 +683,27 @@
     transition: border-color 0.15s ease;
 }
 
+button.home-quick-search {
+    width: 100%;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+button.home-quick-search:active {
+    background: #f8fafc;
+}
+
+.home-quick-placeholder {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .home-quick-search:focus-within {
     border-color: #93b8ff;
 }
@@ -693,19 +714,7 @@
     font-size: 1.25rem;
 }
 
-.home-quick-search input {
-    flex: 1;
-    min-width: 0;
-    border: 0;
-    outline: none;
-    background: transparent;
-    color: #0f172a;
-    font-size: 1rem;
-}
 
-.home-quick-search input::placeholder {
-    color: #94a3b8;
-}
 
 .home-quick-btn {
     display: inline-flex;
@@ -723,66 +732,6 @@
 
 .home-quick-btn:active {
     background: #1559c9;
-}
-
-/* ── Search history ─────────────────────────────────────────────────── */
-
-.home-history {
-    overflow: hidden;
-}
-
-.home-history-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 8px 4px 16px;
-}
-
-.home-history-head h2 {
-    margin: 0;
-    color: #64748b;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
-
-.home-history-head button {
-    min-height: 36px;
-    padding: 0 8px;
-    border: 0;
-    background: transparent;
-    color: #1d72fe;
-    font-size: 0.8125rem;
-    font-weight: 600;
-}
-
-.home-history ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.home-history li + li {
-    border-top: 1px solid #eef1f6;
-}
-
-.home-history li button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 54px;
-    padding: 0 16px;
-    border: 0;
-    background: transparent;
-    color: #0f172a;
-    text-align: left;
-}
-
-.home-history li button:hover,
-.home-history li button:focus-visible {
-    background: #f8fafc;
 }
 
 .home-history-route {
@@ -806,9 +755,4 @@
     flex-shrink: 0;
     color: #94a3b8;
     font-size: 0.8rem;
-}
-
-.home-history-chevron {
-    flex-shrink: 0;
-    color: #1d72fe;
 }

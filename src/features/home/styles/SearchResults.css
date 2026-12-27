@@ -358,30 +358,6 @@
     white-space: nowrap;
 }
 
-.bus-row-color {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    align-self: center;
-    gap: 5px;
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 0.75rem;
-    font-weight: 600;
-    line-height: 1.5;
-    white-space: nowrap;
-}
-
-.bus-row-color-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bus-color, #94a3b8);
-    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.15);
-}
-
 .bus-row-reg {
     flex-shrink: 0;
     color: #94a3b8;

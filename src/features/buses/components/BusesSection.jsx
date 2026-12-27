@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useSearchParams } from "react-router-dom";
 import { busService } from "../api/busService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import useAds from "../../../shared/context/useAds";
@@ -13,9 +12,7 @@ const BusesSection = ({ onBusClick }) => {
 	const [error, setError] = useState(null);
 	const [page, setPage] = useState(1);
 	const [hasMore, setHasMore] = useState(false);
-	const [searchParams] = useSearchParams();
-	// Home's "Bus name or number" box opens /buses?q=...
-	const [searchTerm, setSearchTerm] = useState(() => searchParams.get("q") || "");
+	const [searchTerm, setSearchTerm] = useState("");
 	const [initialLoad, setInitialLoad] = useState(true);
 
 	const observerTarget = useRef(null);

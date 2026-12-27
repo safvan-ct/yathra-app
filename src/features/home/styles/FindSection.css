@@ -1,0 +1,128 @@
+/* ==========================================================================
+   Find pages (/find/bus, /find/stop): sticky search bar + list cards
+   ========================================================================== */
+
+.find-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #f2f4f8;
+    color: #0f172a;
+}
+
+.find-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 60px;
+    padding: env(safe-area-inset-top) 12px 0 4px;
+    border-bottom: 1px solid #e6ebf2;
+    background: #fff;
+}
+
+.find-back {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1.25rem;
+}
+
+.find-back:hover,
+.find-back:focus-visible {
+    background: #f1f5f9;
+}
+
+.find-input-wrap {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 4px 0 12px;
+    border: 1px solid #dbe3ee;
+    border-radius: 12px;
+    background: #f8fafc;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.find-input-wrap:focus-within {
+    border-color: #93b8ff;
+    background: #fff;
+}
+
+.find-input-icon {
+    flex-shrink: 0;
+    color: #1d72fe;
+    font-size: 1.05rem;
+}
+
+.find-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none !important;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1rem;
+}
+
+.find-input::placeholder {
+    color: #94a3b8;
+}
+
+/* hide the browser's own clear button; we draw ours */
+.find-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.find-clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #64748b;
+    font-size: 0.85rem;
+}
+
+.find-clear:hover,
+.find-clear:focus-visible {
+    background: #eef1f6;
+}
+
+.find-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 12px 12px calc(24px + env(safe-area-inset-bottom));
+}
+
+/* old results stay visible (dimmed) while a new search loads */
+.find-body .is-stale {
+    opacity: 0.55;
+    transition: opacity 0.15s ease;
+}
+
+/* the wrapper shows focus; drop the global input focus ring */
+.find-input:focus,
+.find-input:focus-visible {
+    outline: none !important;
+    box-shadow: none;
+}

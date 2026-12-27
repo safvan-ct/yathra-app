@@ -12,6 +12,7 @@ import {
 	saveRecentSearch,
 } from "../utils/recentSearches";
 import "../styles/HomeSection.css";
+import "../styles/ListCard.css";
 
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 
@@ -25,8 +26,6 @@ const HomeSection = () => {
 	const choicesInstances = useRef({});
 	const [validationError, setValidationError] = useState("");
 	const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
-	const [busQuery, setBusQuery] = useState("");
-	const [stopQuery, setStopQuery] = useState("");
 	const showStopSearch = !isSectionHidden("stops");
 
 	const {
@@ -286,18 +285,6 @@ const HomeSection = () => {
 		setRecentSearches([]);
 	};
 
-	const handleBusQuerySubmit = (e) => {
-		e.preventDefault();
-		const q = busQuery.trim();
-		if (q) navigate(`/buses?q=${encodeURIComponent(q)}`);
-	};
-
-	const handleStopQuerySubmit = (e) => {
-		e.preventDefault();
-		const q = stopQuery.trim();
-		if (q) navigate(`/stops?q=${encodeURIComponent(q)}`);
-	};
-
 	const handleClear = (role) => {
 		if (role === "from") {
 			["from-desktop", "from-mobile"].forEach((id) => {
@@ -482,59 +469,44 @@ const HomeSection = () => {
 					</button>
 				</section>
 
-				{/* Search a bus by name or number */}
-				<form className="home-card home-quick-search" onSubmit={handleBusQuerySubmit} role="search">
+				{/* Bus / stop search: tap opens a full-screen search page */}
+				<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/bus")}>
 					<i className="bi bi-bus-front home-quick-icon" aria-hidden="true"></i>
-					<input
-						type="search"
-						value={busQuery}
-						onChange={(e) => setBusQuery(e.target.value)}
-						placeholder="Bus name or number"
-						aria-label="Bus name or number"
-						enterKeyHint="search"
-					/>
-					<button type="submit" className="home-quick-btn" aria-label="Search buses">
+					<span className="home-quick-placeholder">Bus name or number</span>
+					<span className="home-quick-btn" aria-hidden="true">
 						<i className="bi bi-search"></i>
-					</button>
-				</form>
+					</span>
+				</button>
 
-				{/* Search a stop (hidden in the demo build, where Stops is hidden) */}
 				{showStopSearch && (
-					<form className="home-card home-quick-search" onSubmit={handleStopQuerySubmit} role="search">
+					<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/stop")}>
 						<i className="bi bi-geo-alt home-quick-icon" aria-hidden="true"></i>
-						<input
-							type="search"
-							value={stopQuery}
-							onChange={(e) => setStopQuery(e.target.value)}
-							placeholder="Stop name"
-							aria-label="Stop name"
-							enterKeyHint="search"
-						/>
-						<button type="submit" className="home-quick-btn" aria-label="Search stops">
+						<span className="home-quick-placeholder">Stop name</span>
+						<span className="home-quick-btn" aria-hidden="true">
 							<i className="bi bi-search"></i>
-						</button>
-					</form>
+						</span>
+					</button>
 				)}
 
 				<SponsoredAdCard index={0} />
 
 				{/* Search history */}
 				{recentSearches.length > 0 ? (
-					<section className="home-card home-history" aria-labelledby="home-history-title">
-						<div className="home-history-head">
+					<section className="list-card" aria-labelledby="home-history-title">
+						<div className="list-card-head">
 							<h2 id="home-history-title">Search history</h2>
 							<button type="button" onClick={handleClearHistory}>Clear</button>
 						</div>
 						<ul>
 							{recentSearches.map((entry) => (
 								<li key={`${entry.from.value}-${entry.to.value}`}>
-									<button type="button" onClick={() => handleRecentClick(entry)}>
+									<button type="button" className="list-card-row" onClick={() => handleRecentClick(entry)}>
 										<span className="home-history-route">
 											<span>{entry.from.label}</span>
 											<i className="bi bi-arrow-right" aria-label="to"></i>
 											<span>{entry.to.label}</span>
 										</span>
-										<i className="bi bi-chevron-right home-history-chevron" aria-hidden="true"></i>
+										<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
 									</button>
 								</li>
 							))}

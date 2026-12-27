@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback } from "react";
 import { stationService } from "../../contributions/api/stationService";
 
-export const useStationSearch = () => {
+// perPage: 5 suits the dropdowns; full-page lists pass more.
+export const useStationSearch = ({ perPage = 5 } = {}) => {
 	const [stationResults, setStationResults] = useState([]);
 	const [isSearching, setIsSearching] = useState(false);
 	const [error, setError] = useState("");
@@ -10,8 +11,8 @@ export const useStationSearch = () => {
 	const activeRequest = useRef(null);
 	// Search debounce timeout reference
 	const debounceTimeout = useRef(null);
-	// Track the very last text evaluated
-	const lastQuery = useRef("");
+	// Track the very last text evaluated (null so the first empty load runs)
+	const lastQuery = useRef(null);
 
 	const searchStations = useCallback(async (query = "") => {
 		const trimmedQuery = query.trim();
@@ -46,7 +47,7 @@ export const useStationSearch = () => {
 				const response = await stationService.getStations({
 					params: {
 						search: trimmedQuery,
-						per_page: 5, // Limiting dropdown spam efficiently
+						per_page: perPage,
 					},
 					signal: abortController.signal,
 				});
@@ -76,7 +77,7 @@ export const useStationSearch = () => {
 				}
 			}
 		}, 400); // 400ms debounce buffer against frantic typing
-	}, []);
+	}, [perPage]);
 
 	return { searchStations, stationResults, isSearching, error };
 };
