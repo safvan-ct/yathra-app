@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../shared/context/AuthContext";
 import { DEMO_MODE, isSectionHidden } from "../shared/config/demoMode";
@@ -59,29 +59,6 @@ const Dashboard = ({ navigateTo }) => {
 	const [previousSection, setPreviousSection] = useState(() => {
 		return localStorage.getItem("yathra_previous_section") || "home";
 	});
-
-	const initialRestoreDone = useRef(false);
-
-	// Restore last active section on visiting root `/` (only on initial load)
-	useEffect(() => {
-		if (location.pathname === "/") {
-			if (!initialRestoreDone.current) {
-				initialRestoreDone.current = true;
-				const saved = localStorage.getItem("yathra_active_section");
-				if (saved && saved !== "home" && saved !== "tracking" && !isSectionHidden(saved)) {
-					if (saved === "stops" || saved === "buses" || token) {
-						navigate(`/${saved}`, { replace: true });
-					}
-				}
-			} else {
-				localStorage.setItem("yathra_active_section", "home");
-			}
-		}
-	}, [location.pathname, token, navigate]);
-
-	useEffect(() => {
-		localStorage.setItem("yathra_active_section", activeSection);
-	}, [activeSection]);
 
 	useEffect(() => {
 		if (trackedBus) {

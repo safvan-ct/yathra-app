@@ -33,7 +33,7 @@ Env (`.env`, see `.env.example`):
 - `src/pages/Dashboard.jsx`: `getActiveSection()` maps the pathname to a section key and renders exactly one section component. It also:
   - gates sections behind login with a **public-section allowlist** that appears in **two places**: the redirect `useEffect` and `handleSectionChange`.
   - keeps the tracked bus (`trackedBus`) and the section to return to (`previousSection`) for `TrackingSection`.
-  - restores the last section on the first load of `/`.
+  - does **not** restore the last section: `/` always opens Home (decided 2026-12-27).
 - Navigation is passed down as callbacks (`navigateTo(screen)`, `setActiveSection`, `onBusClick`, `onBack`). Detail pages get their object through `navigate(path, { state: { bus } })` and fall back to `{ id }` from the URL params.
 
 ### Folder layout
@@ -73,7 +73,7 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 `AuthContext` (`useAuth()`): `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset by support: `ForgotPin.jsx` links to WhatsApp. The OTP reset (`ResetPin.jsx`, `sendOtp`, `verifyOtp`, `resetPin`) is kept but unused until the backend can send SMS (its API returns 503). The profile comes from `GET /user/me`.
 
 ### Storage keys
-- localStorage: `token`, `yathra_active_section`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
+- localStorage: `token`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
 - sessionStorage: `yathra_bus_results_session`, plus HomeSection keys (`SESSION_STATIONS_KEY`, `HOME_RETURN_KEY`)
 - New keys use the `yathra_` prefix. Wrap JSON.parse and storage access in try/catch.
 
