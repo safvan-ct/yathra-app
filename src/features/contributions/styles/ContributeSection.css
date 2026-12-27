@@ -13,6 +13,11 @@
 	gap: 16px;
 }
 
+/* the results page gives ads a bottom margin inside .sr-body; here the gap spaces them */
+.contrib-menu .sponsored-ad-banner {
+	margin-bottom: 0;
+}
+
 /* rows */
 .contrib-row {
 	gap: 12px;
@@ -155,4 +160,73 @@
 .contrib-icon-mine {
 	background: #1d72fe;
 	color: #fff;
+}
+
+/* ── Tablet and desktop ─────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+	.contrib-page.is-form {
+		--content-w: 640px;
+	}
+
+	.sr-body.contrib-body {
+		max-width: calc(var(--content-w) + 32px);
+	}
+}
+
+/* Menu: the list on the left; My contributions, WhatsApp, ad and steps on the
+   right. Grid placement keeps the phone order of the DOM untouched. */
+@media (min-width: 1024px) {
+	.contrib-page.is-menu {
+		--content-w: var(--page-max);
+	}
+
+	.contrib-menu {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--aside-w);
+		grid-template-rows: repeat(4, auto) 1fr;
+		align-items: start;
+		gap: 16px 24px;
+	}
+
+	.contrib-menu > .list-card {
+		grid-column: 1;
+		grid-row: 1 / span 5;
+	}
+
+	.contrib-menu > :not(.list-card) {
+		grid-column: 2;
+	}
+}
+
+/* Tablet and desktop, menu only: Contribute is a main tab (highlighted in
+   DesktopNav), so no back arrow or sticky bar, just a page heading like Home.
+   Forms keep the bar: its back arrow returns to the list. */
+@media (min-width: 768px) {
+	.contrib-page.is-menu .sr-topbar {
+		position: static;
+		min-height: 0;
+		padding: 32px calc(var(--hdr-pad) + 6px) 4px;
+		border-bottom: 0;
+		background: none;
+	}
+
+	.contrib-page.is-menu .sr-back {
+		display: none;
+	}
+
+	.contrib-page.is-menu .sr-route {
+		padding: 0;
+	}
+
+	.contrib-page.is-menu .sr-route-names {
+		margin-bottom: 4px;
+		font-size: 1.75rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.contrib-page.is-menu .sr-route-count {
+		font-size: 1rem;
+	}
 }

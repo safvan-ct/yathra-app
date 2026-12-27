@@ -461,3 +461,9 @@
         transform: translate(-50%, 0);
     }
 }
+/* Tablet and desktop: space under DesktopNav */
+@media (min-width: 768px) {
+    .tickets-container {
+        padding-top: 24px;
+    }
+}

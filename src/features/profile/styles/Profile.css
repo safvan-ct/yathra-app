@@ -152,3 +152,92 @@
 .profile-logout:hover {
 	color: #be123c;
 }
+
+/* ── Tablet and desktop ─────────────────────────────────────────────
+   One clean column: a profile card with the numbers inside it on the
+   right, then the settings list. Phones keep the stacked layout above. */
+
+/* Phones: the two wrappers do not exist for layout */
+.profile-main,
+.profile-aside {
+	display: contents;
+}
+
+@media (min-width: 768px) {
+	.profile-page {
+		gap: 20px;
+		max-width: calc(var(--col-main) + 32px);
+		padding-top: 32px;
+	}
+
+	.profile-main {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 16px 24px;
+		padding: 24px;
+		border: 1px solid #e6ebf2;
+		border-radius: 20px;
+		background: #fff;
+	}
+
+	.profile-main .profile-card {
+		gap: 18px;
+		padding: 0;
+		border: 0;
+		border-radius: 0;
+		background: none;
+	}
+
+	.profile-main .profile-avatar {
+		width: 72px;
+		height: 72px;
+		font-size: 1.625rem;
+	}
+
+	.profile-main .profile-name {
+		font-size: 1.375rem;
+	}
+
+	.profile-main .profile-error {
+		grid-column: 1 / -1;
+	}
+
+	/* numbers sit inside the card, split by thin lines */
+	.profile-main .profile-stats {
+		display: flex;
+		gap: 0;
+	}
+
+	.profile-main .profile-stat {
+		min-width: 96px;
+		padding: 4px 20px;
+		border: 0;
+		border-left: 1px solid #eef1f6;
+		border-radius: 0;
+		background: none;
+	}
+
+	.profile-main .profile-stat:first-child {
+		border-left: 0;
+	}
+
+	.profile-main .profile-stat-value {
+		font-size: 1.5rem;
+	}
+
+	.profile-aside .list-card-head {
+		padding-top: 12px;
+	}
+}
+
+@media (min-width: 1024px) {
+	.profile-page {
+		max-width: calc(840px + 32px);
+		padding-top: 40px;
+	}
+
+	.profile-main {
+		padding: 28px 28px 28px 32px;
+	}
+}

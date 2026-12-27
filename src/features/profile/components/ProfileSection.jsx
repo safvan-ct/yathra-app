@@ -51,91 +51,100 @@ const ProfileSection = ({ navigateTo, onOpenHistory }) => {
 	return (
 		<div id="section-profile" className="app-section active">
 			<div className="profile-page">
-				<section className="profile-card" aria-label="Your account">
-					<div className="profile-avatar" aria-hidden="true">
-						{initials(me.name) || <i className="bi bi-person-fill"></i>}
-					</div>
-					<div className="profile-who">
-						<h1 className="profile-name">{name}</h1>
-						{me.phone && <p className="profile-phone">{formatPhone(me.phone)}</p>}
-						<span className={`profile-trust profile-trust-${trust.tone}`}>
-							<i className={`bi ${trust.icon}`} aria-hidden="true"></i>
-							{trust.label}
-						</span>
-					</div>
-				</section>
-
-				{error && (
-					<div className="profile-error" role="alert">
-						<i className="bi bi-exclamation-circle" aria-hidden="true"></i>
-						{error}
-					</div>
-				)}
-
-				<section className="profile-stats" aria-label="Your numbers" aria-busy={loading}>
-					{stats.map((stat) => (
-						<div key={stat.label} className="profile-stat">
-							<span className="profile-stat-value">{loading && !profile ? "–" : stat.value}</span>
-							<span className="profile-stat-label">{stat.label}</span>
+				{/* profile-main / profile-aside: display: contents on phones; from 768px the
+				    main block is one card (profile + numbers) above the settings list */}
+				<div className="profile-main">
+					<section className="profile-card" aria-label="Your account">
+						<div className="profile-avatar" aria-hidden="true">
+							{initials(me.name) || <i className="bi bi-person-fill"></i>}
 						</div>
-					))}
-				</section>
+						<div className="profile-who">
+							<h1 className="profile-name">{name}</h1>
+							{me.phone && <p className="profile-phone">{formatPhone(me.phone)}</p>}
+							<span className={`profile-trust profile-trust-${trust.tone}`}>
+								<i className={`bi ${trust.icon}`} aria-hidden="true"></i>
+								{trust.label}
+							</span>
+						</div>
+					</section>
 
-				<section className="list-card">
-					<ul>
-						<li>
-							<button type="button" className="list-card-row profile-row" onClick={onOpenHistory}>
-								<i className="bi bi-clock-history profile-row-icon" aria-hidden="true"></i>
-								<span className="list-card-main">
-									<span className="list-card-title">My contributions</span>
-								</span>
-								<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
-							</button>
-						</li>
-						{!DEMO_MODE && (
+					{error && (
+						<div className="profile-error" role="alert">
+							<i className="bi bi-exclamation-circle" aria-hidden="true"></i>
+							{error}
+						</div>
+					)}
+
+					<section className="profile-stats" aria-label="Your numbers" aria-busy={loading}>
+						{stats.map((stat) => (
+							<div key={stat.label} className="profile-stat">
+								<span className="profile-stat-value">{loading && !profile ? "–" : stat.value}</span>
+								<span className="profile-stat-label">{stat.label}</span>
+							</div>
+						))}
+					</section>
+				</div>
+
+				<div className="profile-aside">
+					<section className="list-card" aria-labelledby="profile-settings-title">
+						<div className="list-card-head d-none d-md-flex">
+							<h2 id="profile-settings-title">Settings</h2>
+						</div>
+						<ul>
 							<li>
-								<label className="list-card-row profile-row" htmlFor="ads-visibility-toggle">
-									<i className="bi bi-megaphone profile-row-icon" aria-hidden="true"></i>
+								<button type="button" className="list-card-row profile-row" onClick={onOpenHistory}>
+									<i className="bi bi-clock-history profile-row-icon" aria-hidden="true"></i>
 									<span className="list-card-main">
-										<span className="list-card-title">Show ads</span>
+										<span className="list-card-title">My contributions</span>
 									</span>
-									<span className="form-check form-switch mb-0">
-										<input
-											className="form-check-input"
-											type="checkbox"
-											role="switch"
-											id="ads-visibility-toggle"
-											checked={adsEnabled}
-											onChange={(event) => setAdsEnabled(event.target.checked)}
-										/>
-									</span>
-								</label>
+									<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
+								</button>
 							</li>
-						)}
-						<li>
-							<a
-								className="list-card-row profile-row"
-								href={whatsappLink("Hi, I need help with my Yathra account.")}
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								<i className="bi bi-whatsapp profile-row-icon" aria-hidden="true"></i>
-								<span className="list-card-main">
-									<span className="list-card-title">Help on WhatsApp</span>
-								</span>
-								<i className="bi bi-box-arrow-up-right list-card-chevron" aria-hidden="true"></i>
-							</a>
-						</li>
-						<li>
-							<button type="button" className="list-card-row profile-row profile-logout" onClick={handleLogout}>
-								<i className="bi bi-box-arrow-right profile-row-icon" aria-hidden="true"></i>
-								<span className="list-card-main">
-									<span className="list-card-title">Log out</span>
-								</span>
-							</button>
-						</li>
-					</ul>
-				</section>
+							{!DEMO_MODE && (
+								<li>
+									<label className="list-card-row profile-row" htmlFor="ads-visibility-toggle">
+										<i className="bi bi-megaphone profile-row-icon" aria-hidden="true"></i>
+										<span className="list-card-main">
+											<span className="list-card-title">Show ads</span>
+										</span>
+										<span className="form-check form-switch mb-0">
+											<input
+												className="form-check-input"
+												type="checkbox"
+												role="switch"
+												id="ads-visibility-toggle"
+												checked={adsEnabled}
+												onChange={(event) => setAdsEnabled(event.target.checked)}
+											/>
+										</span>
+									</label>
+								</li>
+							)}
+							<li>
+								<a
+									className="list-card-row profile-row"
+									href={whatsappLink("Hi, I need help with my Yathra account.")}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									<i className="bi bi-whatsapp profile-row-icon" aria-hidden="true"></i>
+									<span className="list-card-main">
+										<span className="list-card-title">Help on WhatsApp</span>
+									</span>
+									<i className="bi bi-box-arrow-up-right list-card-chevron" aria-hidden="true"></i>
+								</a>
+							</li>
+							<li>
+								<button type="button" className="list-card-row profile-row profile-logout" onClick={handleLogout}>
+									<i className="bi bi-box-arrow-right profile-row-icon" aria-hidden="true"></i>
+									<span className="list-card-main">
+										<span className="list-card-title">Log out</span>
+									</span>
+								</button>
+							</li>
+						</ul>
+					</section>
+				</div>
 			</div>
 		</div>
 	);

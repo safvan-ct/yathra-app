@@ -423,3 +423,85 @@
         margin: 0 12px;
     }
 }
+
+/* ── Tablet and desktop ─────────────────────────────────────────────── */
+
+@media (min-width: 768px) {
+    /* under DesktopNav: fill the rest of the screen, not more */
+    .tracking-container {
+        min-height: calc(100vh - var(--nav-h));
+        min-height: calc(100dvh - var(--nav-h));
+    }
+
+    .tracking-container .tracking-content {
+        max-width: calc(var(--content-w) + 32px);
+        margin: 0 auto;
+        padding: 20px 16px 24px !important;
+    }
+
+    .tracking-footer-bar {
+        bottom: 16px;
+        width: calc(100% - 32px);
+        max-width: var(--content-w);
+        margin: 0 auto 16px;
+        border: 1px solid #e7ebf2;
+        border-radius: 16px;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+}
+
+/* Timeline on the left; estimated location, status and ad on the right.
+   Grid placement keeps the phone order of the DOM untouched. */
+@media (min-width: 1024px) {
+    .tracking-container:not(.d-flex) {
+        --content-w: var(--page-max);
+        display: grid;
+        grid-template-columns:
+            minmax(16px, 1fr)
+            minmax(0, calc(var(--page-max) - var(--aside-w) - 24px))
+            var(--aside-w)
+            minmax(16px, 1fr);
+        grid-template-rows: auto auto auto auto 1fr;
+        align-items: start;
+        column-gap: 24px;
+        row-gap: 16px;
+        padding-bottom: 40px;
+    }
+
+    .tracking-container:not(.d-flex) .trk-topbar {
+        grid-column: 1 / -1;
+        margin-bottom: 8px;
+    }
+
+    .tracking-container .tracking-content {
+        display: contents;
+    }
+
+    .tracking-container .tracking-timeline-card {
+        grid-column: 2;
+        grid-row: 2 / span 4;
+        margin: 0 !important;
+    }
+
+    .tracking-container .segment-progress-banner {
+        grid-column: 3;
+        grid-row: 2;
+        margin: 0 !important;
+    }
+
+    .tracking-container .tracking-footer-bar {
+        position: static;
+        grid-column: 3;
+        grid-row: 3;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        box-shadow: none;
+    }
+
+    .tracking-container .tracking-ad-slot {
+        grid-column: 3;
+        grid-row: 4;
+        margin: 0;
+    }
+}

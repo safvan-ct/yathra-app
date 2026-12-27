@@ -629,3 +629,12 @@
     pointer-events: none;
     background: var(--sp-color);
 }
+/* Tablet and desktop: no bottom menu, so the button sits at the end of the form */
+@media (min-width: 768px) {
+	.cf-submit-bar {
+		position: static;
+		margin: 0;
+		padding: 0;
+		background: none;
+	}
+}

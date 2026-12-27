@@ -537,3 +537,43 @@
         padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
 }
+
+/* ── Tablet and desktop: header under DesktopNav, lined up with the column ──
+   A page sets --content-w (default: the reading column) and both the sticky
+   header and the body follow it. (.find-topbar: same rules in FindSection.css) */
+@media (min-width: 768px) {
+    .sr-page,
+    .find-page,
+    .tracking-container {
+        --content-w: var(--col-main);
+        --hdr-pad: max(16px, calc((100% - var(--content-w)) / 2 - 6px));
+    }
+
+    /* the page sits under DesktopNav: fill the rest of the screen, not more
+       (100vh here would always scroll by the nav height) */
+    .sr-page {
+        min-height: calc(100vh - var(--nav-h));
+        min-height: calc(100dvh - var(--nav-h));
+    }
+
+    .sr-topbar {
+        top: var(--nav-h);
+        z-index: 1050;
+        min-height: 72px;
+        padding: 0 var(--hdr-pad);
+        gap: 8px;
+    }
+
+    .sr-route-names {
+        font-size: 1.1875rem;
+    }
+
+    .sr-route-count {
+        font-size: 0.8125rem;
+    }
+
+    .sr-body {
+        max-width: calc(var(--content-w) + 32px);
+        padding: 20px 16px 40px;
+    }
+}

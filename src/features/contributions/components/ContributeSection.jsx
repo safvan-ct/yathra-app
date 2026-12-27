@@ -153,7 +153,7 @@ const ContributeSection = ({ onBack, onOpenHistory }) => {
 	};
 
 	return (
-		<div id="section-contribute" className="sr-page">
+		<div id="section-contribute" className={`sr-page contrib-page ${current ? "is-form" : "is-menu"}`}>
 			{popup && (
 				<SuccessPopup
 					type={popup}

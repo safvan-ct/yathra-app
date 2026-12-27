@@ -4,6 +4,7 @@ import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import BusColor from "./BusColor";
 import { formatBusName } from "../utils/format";
 import { RECENT_BUSES_KEY, RECENT_STOPS_KEY, loadRecent, pushRecent } from "../utils/recentItems";
+import "../styles/SearchResults.css";
 import "../styles/ListCard.css";
 import "../styles/FindSection.css";
 

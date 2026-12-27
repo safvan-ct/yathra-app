@@ -410,127 +410,138 @@ const HomeSection = () => {
 	return (
 		<div id="section-home" className="app-section active home-page">
 			<div className="dashboard-container home-content">
-				{/* Route card: From / swap / To / Find buses */}
-				<section className="home-card route-card" aria-label="Find buses between two stops">
-					{(stationsError || validationError) && (
-						<div
-							className={`alert home-search-alert small mb-0 rounded-3 d-flex align-items-center gap-2 ${
-								validationError ? "alert-warning" : "alert-danger"
-							}`}
+				{/* home-main / home-aside are layout-neutral on phones (display: contents)
+				    and become two columns from 1024px. */}
+				<div className="home-main">
+					<header className="home-hero d-none d-md-block">
+						<h1>Find your bus</h1>
+						<p>Bus timings between any two stops in Kerala</p>
+					</header>
+
+					{/* Route card: From / swap / To / Find buses */}
+					<section className="home-card route-card" aria-label="Find buses between two stops">
+						{(stationsError || validationError) && (
+							<div
+								className={`alert home-search-alert small mb-0 rounded-3 d-flex align-items-center gap-2 ${
+									validationError ? "alert-warning" : "alert-danger"
+								}`}
+							>
+								<i className={`bi ${validationError ? "bi-exclamation-triangle-fill" : "bi-x-circle-fill"}`} />
+								{validationError || stationsError}
+							</div>
+						)}
+
+						<div className="route-fields">
+							{/* dotted line joining the two dots */}
+							<span className="route-connector" aria-hidden="true">
+								<i className="bi bi-chevron-down"></i>
+							</span>
+
+							<div className="route-row">
+								<span className="route-dot is-from" aria-hidden="true"></span>
+									<div className="station-input-box route-select choices-wrapper">
+										<div className="d-none d-md-block">
+											<select id="from-desktop" className="choice-select" ref={desktopFromRef} aria-label="Starting stop"></select>
+										</div>
+										<div className="d-block d-md-none">
+											<select id="from-mobile" className="choice-select" ref={mobileFromRef} aria-label="Starting stop"></select>
+										</div>
+									</div>
+								<button type="button" className="route-clear" onClick={() => handleClear("from")} aria-label="Clear starting stop">
+									<i className="bi bi-x-lg"></i>
+								</button>
+							</div>
+
+							<div className="route-divider">
+								<button type="button" className="route-swap" onClick={handleSwap} aria-label="Swap starting stop and destination">
+									<i className="bi bi-arrow-down-up"></i>
+								</button>
+							</div>
+
+							<div className="route-row">
+								<span className="route-dot is-to" aria-hidden="true"></span>
+									<div className="station-input-box route-select choices-wrapper">
+										<div className="d-none d-md-block">
+											<select id="to-desktop" className="choice-select" ref={desktopToRef} aria-label="Destination stop"></select>
+										</div>
+										<div className="d-block d-md-none">
+											<select id="to-mobile" className="choice-select" ref={mobileToRef} aria-label="Destination stop"></select>
+										</div>
+									</div>
+								<button type="button" className="route-clear" onClick={() => handleClear("to")} aria-label="Clear destination">
+									<i className="bi bi-x-lg"></i>
+								</button>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							className="btn btn-primary route-find"
+							onClick={handleBusSearch}
+							disabled={stationsLoading}
 						>
-							<i className={`bi ${validationError ? "bi-exclamation-triangle-fill" : "bi-x-circle-fill"}`} />
-							{validationError || stationsError}
-						</div>
-					)}
+							Find buses
+						</button>
+					</section>
 
-					<div className="route-fields">
-						{/* dotted line joining the two dots */}
-						<span className="route-connector" aria-hidden="true">
-							<i className="bi bi-chevron-down"></i>
-						</span>
-
-						<div className="route-row">
-							<span className="route-dot is-from" aria-hidden="true"></span>
-								<div className="station-input-box route-select choices-wrapper">
-									<div className="d-none d-md-block">
-										<select id="from-desktop" className="choice-select" ref={desktopFromRef} aria-label="Starting stop"></select>
-									</div>
-									<div className="d-block d-md-none">
-										<select id="from-mobile" className="choice-select" ref={mobileFromRef} aria-label="Starting stop"></select>
-									</div>
-								</div>
-							<button type="button" className="route-clear" onClick={() => handleClear("from")} aria-label="Clear starting stop">
-								<i className="bi bi-x-lg"></i>
-							</button>
-						</div>
-
-						<div className="route-divider">
-							<button type="button" className="route-swap" onClick={handleSwap} aria-label="Swap starting stop and destination">
-								<i className="bi bi-arrow-down-up"></i>
-							</button>
-						</div>
-
-						<div className="route-row">
-							<span className="route-dot is-to" aria-hidden="true"></span>
-								<div className="station-input-box route-select choices-wrapper">
-									<div className="d-none d-md-block">
-										<select id="to-desktop" className="choice-select" ref={desktopToRef} aria-label="Destination stop"></select>
-									</div>
-									<div className="d-block d-md-none">
-										<select id="to-mobile" className="choice-select" ref={mobileToRef} aria-label="Destination stop"></select>
-									</div>
-								</div>
-							<button type="button" className="route-clear" onClick={() => handleClear("to")} aria-label="Clear destination">
-								<i className="bi bi-x-lg"></i>
-							</button>
-						</div>
-					</div>
-
-					<button
-						type="button"
-						className="btn btn-primary route-find"
-						onClick={handleBusSearch}
-						disabled={stationsLoading}
-					>
-						Find buses
-					</button>
-				</section>
-
-				{/* Bus / stop search: tap opens a full-screen search page */}
-				<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/bus")}>
-					<i className="bi bi-bus-front home-quick-icon" aria-hidden="true"></i>
-					<span className="home-quick-placeholder">Bus name or number</span>
-					<span className="home-quick-btn" aria-hidden="true">
-						<i className="bi bi-search"></i>
-					</span>
-				</button>
-
-				{showStopSearch && (
-					<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/stop")}>
-						<i className="bi bi-geo-alt home-quick-icon" aria-hidden="true"></i>
-						<span className="home-quick-placeholder">Stop name</span>
+					{/* Bus / stop search: tap opens a full-screen search page */}
+					<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/bus")}>
+						<i className="bi bi-bus-front home-quick-icon" aria-hidden="true"></i>
+						<span className="home-quick-placeholder">Bus name or number</span>
 						<span className="home-quick-btn" aria-hidden="true">
 							<i className="bi bi-search"></i>
 						</span>
 					</button>
-				)}
 
-				<SponsoredAdCard index={0} />
+					{showStopSearch && (
+						<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/stop")}>
+							<i className="bi bi-geo-alt home-quick-icon" aria-hidden="true"></i>
+							<span className="home-quick-placeholder">Stop name</span>
+							<span className="home-quick-btn" aria-hidden="true">
+								<i className="bi bi-search"></i>
+							</span>
+						</button>
+					)}
+				</div>
 
-				{/* Search history */}
-				{recentSearches.length > 0 ? (
-					<section className="list-card" aria-labelledby="home-history-title">
-						<div className="list-card-head">
-							<h2 id="home-history-title">Search history</h2>
-							<button type="button" onClick={handleClearHistory}>Clear</button>
+				<div className="home-aside">
+					<SponsoredAdCard index={0} />
+
+					{/* Search history */}
+					{recentSearches.length > 0 ? (
+						<section className="list-card" aria-labelledby="home-history-title">
+							<div className="list-card-head">
+								<h2 id="home-history-title">Search history</h2>
+								<button type="button" onClick={handleClearHistory}>Clear</button>
+							</div>
+							<ul>
+								{recentSearches.map((entry) => (
+									<li key={`${entry.from.value}-${entry.to.value}`}>
+										<button type="button" className="list-card-row" onClick={() => handleRecentClick(entry)}>
+											<span className="home-history-route">
+												<span>
+													{entry.from.name}
+													{entry.from.area && <small className="home-history-area">{entry.from.area}</small>}
+												</span>
+												<i className="bi bi-arrow-right" aria-label="to"></i>
+												<span>
+													{entry.to.name}
+													{entry.to.area && <small className="home-history-area">{entry.to.area}</small>}
+												</span>
+											</span>
+											<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
+										</button>
+									</li>
+								))}
+							</ul>
+						</section>
+					) : (
+						<div className="home-empty-prompt">
+							<i className="bi bi-bus-front" aria-hidden="true"></i>
+							<span>Choose stops to find buses</span>
 						</div>
-						<ul>
-							{recentSearches.map((entry) => (
-								<li key={`${entry.from.value}-${entry.to.value}`}>
-									<button type="button" className="list-card-row" onClick={() => handleRecentClick(entry)}>
-										<span className="home-history-route">
-											<span>
-												{entry.from.name}
-												{entry.from.area && <small className="home-history-area">{entry.from.area}</small>}
-											</span>
-											<i className="bi bi-arrow-right" aria-label="to"></i>
-											<span>
-												{entry.to.name}
-												{entry.to.area && <small className="home-history-area">{entry.to.area}</small>}
-											</span>
-										</span>
-										<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
-									</button>
-								</li>
-							))}
-						</ul>
-					</section>
-				) : (
-					<div className="home-empty-prompt">
-						<i className="bi bi-bus-front" aria-hidden="true"></i>
-						<span>Choose stops to find buses</span>
-					</div>
-				)}
+					)}
+				</div>
 
 			</div>
 		</div>

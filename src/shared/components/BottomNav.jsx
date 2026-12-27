@@ -1,18 +1,6 @@
 import { isSectionHidden } from "../config/demoMode";
+import { ACCOUNT_FLOW, HOME_FLOW } from "../config/navFlows";
 import "../styles/Navigation.css";
-
-// Pages reached from Home's search (route, bus, stop) count as Home in the menu.
-const HOME_FLOW = new Set([
-	"search-results",
-	"find-bus",
-	"find-stop",
-	"bus-trips",
-	"stop-timings",
-	"tracking",
-]);
-
-// The user's own pages count as Account.
-const ACCOUNT_FLOW = new Set(["profile", "history"]);
 
 const BottomNav = ({ activeSection, setActiveSection }) => {
 	const handleNavClick = (e, section) => {

@@ -133,3 +133,25 @@
         padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
 }
+
+/* Tablet and desktop: header under DesktopNav, lined up with the column
+   (--content-w / --hdr-pad come from SearchResults.css) */
+@media (min-width: 768px) {
+    .find-page {
+        min-height: calc(100vh - var(--nav-h));
+        min-height: calc(100dvh - var(--nav-h));
+    }
+
+    .find-topbar {
+        top: var(--nav-h);
+        z-index: 1050;
+        min-height: 72px;
+        padding: 0 var(--hdr-pad);
+        gap: 8px;
+    }
+
+    .find-body {
+        max-width: calc(var(--content-w) + 32px);
+        padding: 20px 16px 40px;
+    }
+}

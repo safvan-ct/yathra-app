@@ -1,10 +1,3 @@
-.nav-brand-text {
-    font-weight: 800;
-    font-size: 1.5rem;
-    color: var(--bs-primary);
-    letter-spacing: -1px;
-}
-
 .bottom-nav-dashboard {
     position: fixed;
     bottom: 10px;
@@ -88,15 +81,6 @@
     }
 }
 
-.btn-nav-contribute {
-    margin-left: 1rem;
-    border-radius: 50rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-    font-weight: 700 !important;
-    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
-}
-
 .auth-input-group-text {
     border-radius: 12px 0 0 12px !important;
 }
@@ -108,4 +92,99 @@
 .auth-footer-copyright {
     font-size: 0.7rem;
     letter-spacing: 0.5px;
+}
+/* ==========================================================================
+   DesktopNav: top bar from 768px (phones use .bottom-nav-dashboard)
+   ========================================================================== */
+
+.dnav {
+	position: sticky;
+	top: 0;
+	z-index: 1100;
+	height: var(--nav-h, 64px);
+	border-bottom: 1px solid #e6ebf2;
+	background: rgba(255, 255, 255, 0.96);
+	backdrop-filter: saturate(1.4) blur(8px);
+}
+
+.dnav-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	max-width: calc(var(--page-max, 1120px) + 32px); /* brand lines up with the page content */
+	height: 100%;
+	margin: 0 auto;
+	padding: 0 16px;
+}
+
+.dnav-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	color: #0f172a;
+	font-size: 1.125rem;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+}
+
+.dnav-brand img {
+	border-radius: 9px;
+}
+
+.dnav-items {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.dnav-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 14px;
+	border-radius: 10px;
+	color: #475569;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dnav-item:hover {
+	background: #f1f5f9;
+	color: #0f172a;
+}
+
+.dnav-item.is-active {
+	background: #eef4ff;
+	color: #1d4ed8;
+}
+
+.dnav-login {
+	height: 40px;
+	margin-left: 8px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 10px;
+	background: #1d72fe;
+	color: #fff;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+.dnav-login:hover {
+	background: #1563e0;
+}
+
+.dnav-brand:focus-visible,
+.dnav-item:focus-visible,
+.dnav-login:focus-visible {
+	outline: 2px solid #1d72fe;
+	outline-offset: 2px;
 }

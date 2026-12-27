@@ -136,3 +136,15 @@
 .mb-6 {
     margin-bottom: 4.5rem !important;
 }
+/* ==========================================================================
+   Tablet and desktop (768px+). Phones (<768px) are frozen: add wide-screen
+   rules only inside min-width media queries.
+   ========================================================================== */
+@media (min-width: 768px) {
+	:root {
+		--nav-h: 64px; /* DesktopNav height */
+		--page-max: 1120px; /* widest page (two-column layouts) */
+		--col-main: 720px; /* single reading column */
+		--aside-w: 340px; /* side panel on two-column pages */
+	}
+}

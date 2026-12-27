@@ -764,3 +764,75 @@ button.home-quick-search:active {
     font-size: 0.8em;
     font-weight: 400;
 }
+
+/* ── Tablet and desktop ───────────────────────────────────────────────── */
+
+/* Phones: the two wrappers do not exist for layout */
+.home-main,
+.home-aside {
+    display: contents;
+}
+
+@media (min-width: 768px) {
+    .home-page .home-content {
+        max-width: calc(var(--col-main) + 48px);
+    }
+
+    .home-hero h1 {
+        margin: 0 0 4px;
+        color: #0f172a;
+        font-size: 1.75rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .home-hero p {
+        margin: 0;
+        color: #64748b;
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .home-page .home-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--aside-w);
+        align-items: start;
+        gap: 32px;
+        max-width: calc(var(--page-max) + 48px);
+    }
+
+    .home-main,
+    .home-aside {
+        display: flex;
+        flex-direction: column;
+        gap: var(--home-section-gap, 16px);
+        min-width: 0;
+    }
+
+    .home-aside {
+        position: sticky;
+        top: calc(var(--nav-h) + 24px);
+        padding-top: 4px;
+    }
+
+    /* history first, the sponsored card below it */
+    .home-aside .list-card,
+    .home-aside .home-empty-prompt {
+        order: -1;
+    }
+
+    .home-aside .home-empty-prompt {
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+        padding: 28px 16px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 16px;
+        text-align: center;
+    }
+
+    .home-aside .home-empty-prompt i {
+        font-size: 1.5rem;
+    }
+}
