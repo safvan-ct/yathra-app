@@ -522,3 +522,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* Area after a station name in the sticky bar ("Thiruvizhamkunnu (Kottoppadam)") */
+.sr-route-area {
+    margin-left: 4px;
+    color: #64748b;
+    font-size: 0.8em;
+    font-weight: 500;
+}
+
+/* Phones: room for the floating BottomNav (56px tall, 10px from the bottom) */
+@media (max-width: 767.98px) {
+    .sr-body {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom));
+    }
+}

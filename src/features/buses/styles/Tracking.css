@@ -408,3 +408,18 @@
     color: #94a3b8;
     font-size: 0.75rem;
 }
+
+/* Phones: room for the floating BottomNav (56px tall, 10px from the bottom) */
+@media (max-width: 767.98px) {
+    /* the sticky status footer sits just above the menu */
+    .tracking-container {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    }
+
+    .tracking-footer-bar {
+        bottom: calc(76px + env(safe-area-inset-bottom));
+        border: 1px solid #e7ebf2;
+        border-radius: 16px;
+        margin: 0 12px;
+    }
+}

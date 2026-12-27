@@ -109,9 +109,9 @@ const Dashboard = ({ navigateTo }) => {
 		navigate(section === "home" ? "/" : `/${section}`);
 	};
 
-	// Full-screen pages with their own top bar: no bottom/desktop nav.
+	// Full-screen pages have their own sticky top bar: no AppHeader and no DesktopNav.
+	// BottomNav (phones) shows on every page.
 	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking"].includes(activeSection);
-	const hideNav = activeSection === "tracking" || fullScreen;
 
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
@@ -119,7 +119,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	return (
 		<>
-			{!hideNav && (
+			{!fullScreen && (
 				<DesktopNav
 					activeSection={activeSection}
 					setActiveSection={handleSectionChange}
@@ -205,13 +205,11 @@ const Dashboard = ({ navigateTo }) => {
 				<ProfileSection navigateTo={navigateTo} />
 			)}
 
-			{!hideNav && (
-				<BottomNav
-					activeSection={activeSection}
-					setActiveSection={handleSectionChange}
-					token={token}
-				/>
-			)}
+			<BottomNav
+				activeSection={activeSection}
+				setActiveSection={handleSectionChange}
+				token={token}
+			/>
 		</>
 	);
 };

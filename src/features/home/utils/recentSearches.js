@@ -1,5 +1,7 @@
 // Recent route searches shown on Home ("Search history").
-// Stored in localStorage as [{ from: { value, label }, to: { value, label } }], newest first.
+// Stored in localStorage as [{ from: Station, to: Station }], newest first, where
+// Station = { value, label, name, area }: label is the full Choices label (name + <small>area</small>),
+// kept so a restored select shows the area; same-named stops differ only by area.
 
 const RECENT_SEARCHES_KEY = "yathra_recent_searches";
 const MAX_RECENT = 8;
@@ -12,11 +14,33 @@ export const stripHtml = (html) => {
 	return (tmp.textContent || "").trim();
 };
 
+// "Name <small>(Area)</small>" -> { name: "Name", area: "(Area)" }
+export const splitStationLabel = (label) => {
+	if (typeof label !== "string" || !label) return { name: "", area: "" };
+	const tmp = document.createElement("div");
+	tmp.innerHTML = label;
+	const area = Array.from(tmp.querySelectorAll("small"))
+		.map((el) => (el.textContent || "").trim())
+		.filter(Boolean)
+		.join(" ");
+	return { name: stripHtml(label), area };
+};
+
+const toStation = (raw) => {
+	const value = String(raw.value);
+	const label = typeof raw.label === "string" && raw.label ? raw.label : value;
+	const { name, area } = splitStationLabel(label);
+	return { value, label, name: name || value, area };
+};
+
+// Older entries saved a plain name as label (no area); they still load, without an area.
 export const loadRecentSearches = () => {
 	try {
 		const parsed = JSON.parse(localStorage.getItem(RECENT_SEARCHES_KEY));
 		if (!Array.isArray(parsed)) return [];
-		return parsed.filter((s) => s?.from?.value && s?.to?.value);
+		return parsed
+			.filter((s) => s?.from?.value && s?.to?.value)
+			.map((s) => ({ from: toStation(s.from), to: toStation(s.to) }));
 	} catch {
 		return [];
 	}
@@ -24,10 +48,7 @@ export const loadRecentSearches = () => {
 
 // Adds a search to the top; removes an older copy of the same route. Returns the new list.
 export const saveRecentSearch = ({ from, to }) => {
-	const entry = {
-		from: { value: String(from.value), label: stripHtml(from.label) || String(from.value) },
-		to: { value: String(to.value), label: stripHtml(to.label) || String(to.value) },
-	};
+	const entry = { from: toStation(from), to: toStation(to) };
 	const list = [
 		entry,
 		...loadRecentSearches().filter(

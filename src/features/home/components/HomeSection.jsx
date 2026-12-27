@@ -274,7 +274,14 @@ const HomeSection = () => {
 	// History row: remember it as the current route (Home + results page names), then open it.
 	const handleRecentClick = (entry) => {
 		try {
-			sessionStorage.setItem(SESSION_STATIONS_KEY, JSON.stringify({ from: entry.from, to: entry.to }));
+			// full labels, so the selects show the area again (same-named stops differ only by area)
+			sessionStorage.setItem(
+				SESSION_STATIONS_KEY,
+				JSON.stringify({
+					from: { value: entry.from.value, label: entry.from.label },
+					to: { value: entry.to.value, label: entry.to.label },
+				}),
+			);
 		} catch { /* best-effort: ignore failure */ }
 		setRecentSearches(saveRecentSearch(entry));
 		openResults(entry.from.value, entry.to.value);
@@ -502,9 +509,15 @@ const HomeSection = () => {
 								<li key={`${entry.from.value}-${entry.to.value}`}>
 									<button type="button" className="list-card-row" onClick={() => handleRecentClick(entry)}>
 										<span className="home-history-route">
-											<span>{entry.from.label}</span>
+											<span>
+												{entry.from.name}
+												{entry.from.area && <small className="home-history-area">{entry.from.area}</small>}
+											</span>
 											<i className="bi bi-arrow-right" aria-label="to"></i>
-											<span>{entry.to.label}</span>
+											<span>
+												{entry.to.name}
+												{entry.to.area && <small className="home-history-area">{entry.to.area}</small>}
+											</span>
 										</span>
 										<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
 									</button>

@@ -5,7 +5,7 @@ import useAds from "../../../shared/context/useAds";
 import BusResultRow from "./BusResultRow";
 import SponsoredAdCard from "./SponsoredAdCard";
 import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
-import { stripHtml } from "../utils/recentSearches";
+import { splitStationLabel } from "../utils/recentSearches";
 import "../styles/SearchResults.css";
 
 // Written by HomeSection when the user searches; holds { from, to } with { value, label }.
@@ -14,17 +14,27 @@ const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 const RESULTS_RETURN_KEY = "yathra_results_return";
 const AD_EVERY = 4; // with ads on, an ad after every 4 buses
 
+// { name, area } for each end, from the stations Home saved for this route.
+// The area tells same-named stops apart ("Thiruvizhamkunnu (Kottoppadam)").
 const readStationNames = (from, to) => {
+	const none = { name: "", area: "" };
 	try {
 		const saved = JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
 		return {
-			from: String(saved.from?.value) === String(from) ? stripHtml(saved.from?.label) : "",
-			to: String(saved.to?.value) === String(to) ? stripHtml(saved.to?.label) : "",
+			from: String(saved.from?.value) === String(from) ? splitStationLabel(saved.from?.label) : none,
+			to: String(saved.to?.value) === String(to) ? splitStationLabel(saved.to?.label) : none,
 		};
 	} catch {
-		return { from: "", to: "" };
+		return { from: none, to: none };
 	}
 };
+
+const StationName = ({ station, fallback }) => (
+	<span className="sr-route-name">
+		{station.name || fallback}
+		{station.area && <small className="sr-route-area">{station.area}</small>}
+	</span>
+);
 
 const isRunningToday = (bus) =>
 	bus.is_running_today == 1 || bus.is_running_today === undefined;
@@ -182,9 +192,9 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 				</button>
 				<div className="sr-route">
 					<h1 className="sr-route-names">
-						<span className="sr-route-name">{names.from || "From"}</span>
+						<StationName station={names.from} fallback="From" />
 						<i className="bi bi-arrow-right" aria-label="to"></i>
-						<span className="sr-route-name">{names.to || "To"}</span>
+						<StationName station={names.to} fallback="To" />
 					</h1>
 					<div className="sr-route-count">
 						{ready && !error

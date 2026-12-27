@@ -1,6 +1,16 @@
 import { isSectionHidden } from "../config/demoMode";
 import "../styles/Navigation.css";
 
+// Pages reached from Home's search (route, bus, stop) count as Home in the menu.
+const HOME_FLOW = new Set([
+	"search-results",
+	"find-bus",
+	"find-stop",
+	"bus-trips",
+	"stop-timings",
+	"tracking",
+]);
+
 const BottomNav = ({ activeSection, setActiveSection }) => {
 	const handleNavClick = (e, section) => {
 		if (e) e.preventDefault();
@@ -16,23 +26,24 @@ const BottomNav = ({ activeSection, setActiveSection }) => {
 			inactiveIcon: "bi-house-door",
 		},
 		{
-			id: "tickets",
-			label: "Tickets",
-			activeIcon: "bi-ticket-perforated-fill",
-			inactiveIcon: "bi-ticket-perforated",
-		},
-		{
 			id: "contribute",
 			label: "Contribute",
 			activeIcon: "bi-plus-circle-fill",
 			inactiveIcon: "bi-plus-circle",
+		},
+		{
+			id: "tickets",
+			label: "Tickets",
+			activeIcon: "bi-ticket-perforated-fill",
+			inactiveIcon: "bi-ticket-perforated",
 		},
 	];
 
 	return (
 		<nav className="bottom-nav-dashboard d-md-none">
 			{navItems.filter((item) => !isSectionHidden(item.id)).map((item) => {
-				const isActive = activeSection === item.id;
+				const isActive =
+					activeSection === item.id || (item.id === "home" && HOME_FLOW.has(activeSection));
 				return (
 					<a
 						key={item.id}
