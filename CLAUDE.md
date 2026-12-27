@@ -10,6 +10,8 @@ Yathra is a mobile-first PWA for Kerala bus timings: users search buses between 
 ```
 npm run dev       # Vite dev server
 npm run build     # production build -> dist/
+npm run build:demo   # demo build -> dist-demo/ (see Demo mode)
+npm run preview:demo # serve dist-demo/ on the local network
 npm run lint      # ESLint (flat config, eslint.config.js)
 npm run preview   # serve dist/
 ```
@@ -97,6 +99,12 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 - Run `npm run build` locally, then upload `dist/` to the host (shared hosting, `public_html` or a subfolder). `public/.htaccess` does the SPA rewrite to `index.html`. `vercel.json`, `_redirects` and `_headers` cover other hosts.
 - `public/sw.js` is registered in production as `/sw.js?v=<package.json version>`. **Bump `version` in package.json** on release so clients pick up the new app shell.
 - Never commit `.env`. `.env.production` holds the production API URL.
+
+## Demo mode
+- For showing the app to outside parties. `npm run build:demo` uses `.env.demo` (`VITE_DEMO_MODE=true`, production API) and writes `dist-demo/`. The normal build is unchanged.
+- `src/shared/config/demoMode.js` exports `DEMO_MODE` and `isSectionHidden(section)`. Hidden sections (tickets, stops, stop-timings, bus-trips) leave the nav and redirect to `/`.
+- It also turns off ads, the default ₹25 fare, the mock delay and the tracking mock fallbacks, and says "Scheduled" / "Estimated" instead of "On Time" / "Live". A bus in the Buses list opens its current or next real trip.
+- Sample data is hidden, never deleted. New screens with sample data must be added to the hidden list.
 
 ## Known gotchas (recorded, not yet fixed)
 - Some components call `api` directly instead of through a service: `TrackingSection.jsx`, `StationContribution.jsx`, `StopContribution.jsx`, `TripContribution.jsx`. New code should use a service.

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import AdsContext from "./AdsContext";
+import { DEMO_MODE } from "../config/demoMode";
 
 const ADS_ENABLED_KEY = "yathra_ads_enabled";
 const DEFAULT_ADS_ENABLED = false;
@@ -27,7 +28,7 @@ const AdsProvider = ({ children }) => {
 	};
 
 	return (
-		<AdsContext.Provider value={{ adsEnabled, setAdsEnabled }}>
+		<AdsContext.Provider value={{ adsEnabled: adsEnabled && !DEMO_MODE, setAdsEnabled }}>
 			{children}
 		</AdsContext.Provider>
 	);

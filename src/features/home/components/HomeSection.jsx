@@ -5,6 +5,7 @@ import { useBuses } from "../../buses/hooks/useBuses";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import { stationService } from "../../contributions/api/stationService";
 import SponsoredAdCard from "./SponsoredAdCard";
+import { DEMO_MODE } from "../../../shared/config/demoMode";
 import "../styles/HomeSection.css";
 
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
@@ -867,7 +868,7 @@ const HomeSection = ({ onBusClick }) => {
 										<option value="departure_time">Departure Time</option>
 										<option value="arrival_time">Arrival Time</option>
 										<option value="duration">Fastest Duration</option>
-										<option value="fare">Lowest Fare</option>
+										{!DEMO_MODE && <option value="fare">Lowest Fare</option>}
 										<option value="name">Bus Name</option>
 									</select>
 								</div>
@@ -1033,8 +1034,9 @@ const HomeSection = ({ onBusClick }) => {
 								bus.ticket_price ??
 								bus.price ??
 								bus.ticketPrice ??
-								25;
-							const fareStr = getFareString(fareValue);
+								(DEMO_MODE ? null : 25);
+							const fareStr =
+								fareValue === null ? "" : getFareString(fareValue);
 
 							const cleanStationName = (name) => {
 								if (!name) return "";
@@ -1118,7 +1120,7 @@ const HomeSection = ({ onBusClick }) => {
 													</span>
 												) : (
 													<span className="status-badge badge rounded-pill px-2 py-1 bg-success bg-opacity-10 text-success border border-success border-opacity-25">
-														On Time
+														{DEMO_MODE ? "Scheduled" : "On Time"}
 													</span>
 												)}
 												{/* <i

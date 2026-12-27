@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../../../shared/api/api";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import { DEMO_MODE } from "../../../shared/config/demoMode";
 import "../styles/Tracking.css";
 
 // Helper to provide mock trip data and nodes if API fails or for mock trip IDs
@@ -280,7 +281,7 @@ const TrackingSection = ({ bus, onBack }) => {
 			setError(null);
 
 			// Intercept mock trip IDs first to load instant mock tracking
-			if (bus && bus.trip_id && String(bus.trip_id).startsWith("T-")) {
+			if (!DEMO_MODE && bus && bus.trip_id && String(bus.trip_id).startsWith("T-")) {
 				try {
 					await new Promise((resolve) => setTimeout(resolve, 600)); // Simulated loading
 					const mockResult = getMockTripAndNodes(bus);
@@ -302,7 +303,12 @@ const TrackingSection = ({ bus, onBack }) => {
 					const res = await api.get(`/trips`, { params: { bus_id: bus.id } });
 					const tripsList = res.data || res || [];
 					if (tripsList.length > 0) {
-						trip = tripsList[0];
+						const now = new Date();
+						const nowMin = now.getHours() * 60 + now.getMinutes();
+						const currentTrip =
+							DEMO_MODE &&
+							tripsList.find((t) => parseTimeToMinutes(t.arrival_time) >= nowMin);
+						trip = currentTrip || tripsList[0];
 					} else {
 						throw new Error(
 							`No active trips found for bus ${bus.bus_name || bus.bus_number}`,
@@ -323,7 +329,7 @@ const TrackingSection = ({ bus, onBack }) => {
 			} catch (err) {
 				console.error("Failed to load tracking info:", err);
 				// Check for mock fallback in case of API failure
-				if (bus && (bus.trip_id || bus.id)) {
+				if (!DEMO_MODE && bus && (bus.trip_id || bus.id)) {
 					console.log("API failed, attempting mock tracking fallback...");
 					try {
 						const mockResult = getMockTripAndNodes(bus);
@@ -332,7 +338,11 @@ const TrackingSection = ({ bus, onBack }) => {
 						return;
 					} catch (_) {}
 				}
-				setError(err.message || "Failed to load bus tracking page.");
+				setError(
+					DEMO_MODE
+						? "Trip details are not available for this bus."
+						: err.message || "Failed to load bus tracking page.",
+				);
 			} finally {
 				setLoading(false);
 			}
@@ -377,7 +387,7 @@ const TrackingSection = ({ bus, onBack }) => {
 
 		// Delay calculation
 		const mockDelayMin = 12; // Standard delay mock
-		isDelayed = currentMinutes > depMin + 15; // Assume delayed if trip has progressed
+		isDelayed = !DEMO_MODE && currentMinutes > depMin + 15; // Assume delayed if trip has progressed
 		delayStatus = isDelayed ? `${mockDelayMin}m Late` : "On Time";
 
 		processedNodes = nodes.map((node, i) => {
@@ -485,7 +495,9 @@ const TrackingSection = ({ bus, onBack }) => {
 				<div className="text-center">
 					<div className="spinner-border text-primary mb-3" role="status" />
 					<div className="small text-muted fw-semibold">
-						Locating bus live position...
+						{DEMO_MODE
+							? "Loading trip details..."
+							: "Locating bus live position..."}
 					</div>
 				</div>
 			</div>
@@ -497,7 +509,9 @@ const TrackingSection = ({ bus, onBack }) => {
 			<div className="tracking-container d-flex justify-content-center align-items-center p-4">
 				<div className="text-center card border-0 p-4 rounded-4 shadow-sm w-100 max-width-400 bg-white premium-shadow">
 					<i className="bi bi-exclamation-triangle-fill text-warning fs-1 mb-2"></i>
-					<h5 className="fw-bold text-dark mb-2">Tracking Offline</h5>
+					<h5 className="fw-bold text-dark mb-2">
+						{DEMO_MODE ? "Trip Not Available" : "Tracking Offline"}
+					</h5>
 					<p className="text-muted small mb-4">{error}</p>
 					<button
 						className="btn btn-primary rounded-pill w-100 py-2 fw-semibold shadow-sm"
@@ -553,8 +567,10 @@ const TrackingSection = ({ bus, onBack }) => {
 				{/* 1. Active Segment Info Banner */}
 				<div className="card segment-progress-banner border-0 p-3 mb-1">
 					<div className="d-flex justify-content-between align-items-center mb-1">
-						<span className="segment-title">Current Location</span>
-						{currentSpeed > 0 ? (
+						<span className="segment-title">
+							{DEMO_MODE ? "Estimated Location" : "Current Location"}
+						</span>
+						{DEMO_MODE ? null : currentSpeed > 0 ? (
 							<span className="tracking-moving-badge">
 								MOVING
 							</span>
@@ -585,7 +601,11 @@ const TrackingSection = ({ bus, onBack }) => {
 								className="fw-bold text-dark"
 								style={{ fontSize: "0.88rem" }}
 							>
-								{isTripCompleted ? "Trip Timeline" : "Live Route Timeline"}
+								{isTripCompleted
+									? "Trip Timeline"
+									: DEMO_MODE
+										? "Estimated Timeline"
+										: "Live Route Timeline"}
 							</span>
 							<span
 								className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-0.5"
@@ -634,7 +654,7 @@ const TrackingSection = ({ bus, onBack }) => {
 											</span>
 										) : (
 											<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
-												On Time
+												{DEMO_MODE ? "Scheduled" : "On Time"}
 											</span>
 										)}
 									</div>
@@ -700,7 +720,7 @@ const TrackingSection = ({ bus, onBack }) => {
 												</span>
 												{isActiveStop && (
 													<span className="badge bg-primary text-white rounded-pill px-2 py-0.5 pulse-badge">
-														ARRIVING
+														{DEMO_MODE ? "ESTIMATED" : "ARRIVING"}
 													</span>
 												)}
 												{isFirst && !isActiveStop && (
@@ -752,14 +772,22 @@ const TrackingSection = ({ bus, onBack }) => {
 			<div className="tracking-footer-bar">
 				<div>
 					<div className="footer-status-text">
-						{isTripCompleted ? "Trip completed" : bottomStatusMessage}
+						{isTripCompleted
+							? DEMO_MODE
+								? "Scheduled trip time is over"
+								: "Trip completed"
+							: bottomStatusMessage}
 					</div>
-					<div className="footer-update-text">Updated {lastUpdatedTime}</div>
+					<div className="footer-update-text">
+						{DEMO_MODE
+							? "Estimated from schedule, not live GPS"
+							: `Updated ${lastUpdatedTime}`}
+					</div>
 				</div>
 				<button
 					className="btn-refresh-circle shadow-sm"
 					onClick={handleRefresh}
-					title="Refresh Live Location"
+					title={DEMO_MODE ? "Refresh" : "Refresh Live Location"}
 				>
 					<i className="bi bi-arrow-clockwise"></i>
 				</button>

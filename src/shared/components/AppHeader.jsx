@@ -1,4 +1,5 @@
 import useAds from "../context/useAds";
+import { DEMO_MODE } from "../config/demoMode";
 import HeaderIllustration from "../../features/home/components/HeaderIllustration";
 import "../styles/AppHeader.css";
 
@@ -21,17 +22,19 @@ const AppHeader = () => {
 						<span>Brighter Journeys</span>
 					</div>
 
-					<label className="form-check form-switch yathra-ads-toggle d-md-none">
-						<span>Ad</span>
-						<input
-							className="form-check-input"
-							type="checkbox"
-							role="switch"
-							aria-label="Show ads across the app"
-							checked={adsEnabled}
-							onChange={(event) => setAdsEnabled(event.target.checked)}
-						/>
-					</label>
+					{!DEMO_MODE && (
+						<label className="form-check form-switch yathra-ads-toggle d-md-none">
+							<span>Ad</span>
+							<input
+								className="form-check-input"
+								type="checkbox"
+								role="switch"
+								aria-label="Show ads across the app"
+								checked={adsEnabled}
+								onChange={(event) => setAdsEnabled(event.target.checked)}
+							/>
+						</label>
+					)}
 				</div>
 			</div>
 		</div>

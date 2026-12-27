@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../shared/context/AuthContext";
+import { DEMO_MODE, isSectionHidden } from "../shared/config/demoMode";
 import "./Dashboard.css";
 
 import AppHeader from "../shared/components/AppHeader";
@@ -67,7 +68,7 @@ const Dashboard = ({ navigateTo }) => {
 			if (!initialRestoreDone.current) {
 				initialRestoreDone.current = true;
 				const saved = localStorage.getItem("yathra_active_section");
-				if (saved && saved !== "home" && saved !== "tracking") {
+				if (saved && saved !== "home" && saved !== "tracking" && !isSectionHidden(saved)) {
 					if (saved === "stops" || saved === "buses" || token) {
 						navigate(`/${saved}`, { replace: true });
 					}
@@ -132,6 +133,10 @@ const Dashboard = ({ navigateTo }) => {
 		navigate(section === "home" ? "/" : `/${section}`);
 	};
 
+	if (isSectionHidden(activeSection)) {
+		return <Navigate to="/" replace />;
+	}
+
 	return (
 		<>
 			{activeSection !== "tracking" && (
@@ -148,7 +153,13 @@ const Dashboard = ({ navigateTo }) => {
 				<HomeSection onBusClick={(bus) => handleTrackBus(bus, "home")} />
 			)}
 			{activeSection === "buses" && (
-				<BusesSection onBusClick={(bus) => navigate(`/buses/${bus.id}/trips`, { state: { bus } })} />
+				<BusesSection
+					onBusClick={(bus) =>
+						DEMO_MODE
+							? handleTrackBus(bus, "buses")
+							: navigate(`/buses/${bus.id}/trips`, { state: { bus } })
+					}
+				/>
 			)}
 			{activeSection === "bus-trips" && (
 				<BusTripsSection
