@@ -5,6 +5,7 @@ import useAds from "../../../shared/context/useAds";
 import BusResultRow from "./BusResultRow";
 import SponsoredAdCard from "./SponsoredAdCard";
 import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
+import { dayChange, nextComing } from "../utils/dayChange";
 import { splitStationLabel } from "../utils/recentSearches";
 import "../styles/SearchResults.css";
 
@@ -52,12 +53,12 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 	// (useBuses starts with the last cached search, which may be another route).
 	const [loadedKey, setLoadedKey] = useState(null);
 	// Departed buses start collapsed, except when returning from tracking
-	// (the bus to scroll back to may be in that section).
+	// (the bus to scroll back to may be in that section) or when none is upcoming.
 	const [showDeparted, setShowDeparted] = useState(() => {
 		try {
-			return Boolean(sessionStorage.getItem(RESULTS_RETURN_KEY));
+			return sessionStorage.getItem(RESULTS_RETURN_KEY) ? true : null;
 		} catch {
-			return false;
+			return null;
 		}
 	});
 	const { buses, loading, error, searchBuses } = useBuses();
@@ -80,7 +81,7 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 	);
 
 	// Split into upcoming / departed / not running today (each in departure order).
-	// The first upcoming bus is the "next bus".
+	// The first one that really comes is the "next bus".
 	const sections = useMemo(() => {
 		const now = new Date();
 		const nowMin = now.getHours() * 60 + now.getMinutes();
@@ -89,10 +90,11 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 		const departed = [];
 		const notRunning = [];
 		for (const bus of sortedBuses) {
+			const { delay } = dayChange(bus);
 			if (!isRunningToday(bus)) {
 				notRunning.push(bus);
 				info.set(bus, { departed: false, minutesTo: null });
-			} else if (isPastTime(bus.departure_time)) {
+			} else if (isPastTime(bus.departure_time, delay)) {
 				departed.push(bus);
 				info.set(bus, { departed: true, minutesTo: null });
 			} else {
@@ -100,12 +102,16 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 				const depMin = parseTimeToMinutes(bus.departure_time);
 				info.set(bus, {
 					departed: false,
-					minutesTo: depMin === 9999 ? null : Math.max(depMin - nowMin, 0),
+					minutesTo: depMin === 9999 ? null : Math.max(depMin + delay - nowMin, 0),
 				});
 			}
 		}
-		return { info, upcoming, departed, notRunning, nextBus: upcoming[0] ?? null };
+		const nextBus = nextComing(upcoming, (bus) => dayChange(bus).cancelled, (bus) => info.get(bus).minutesTo);
+		return { info, upcoming, departed, notRunning, nextBus };
 	}, [sortedBuses]);
+	// Open by default when nothing is upcoming (else the page is just the collapsed row);
+	// once the user taps the toggle, their choice wins (null = not chosen yet).
+	const departedOpen = showDeparted ?? sections.upcoming.length === 0;
 
 	// Back from tracking: scroll to the bus that was opened.
 	useEffect(() => {
@@ -247,16 +253,16 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 								<button
 									type="button"
 									className="sr-section-label sr-section-toggle"
-									aria-expanded={showDeparted}
+									aria-expanded={departedOpen}
 									aria-controls="sr-departed-list"
-									onClick={() => setShowDeparted((v) => !v)}
+									onClick={() => setShowDeparted(!departedOpen)}
 								>
 									Departed earlier today <span>{sections.departed.length}</span>
 									<i className="bi bi-chevron-down" aria-hidden="true"></i>
 								</button>
 							</h2>
 						)}
-						{showDeparted && sections.departed.length > 0 && (
+						{departedOpen && sections.departed.length > 0 && (
 							<div id="sr-departed-list">
 								{renderSection(sections.departed, "dep", sections.upcoming.length)}
 							</div>

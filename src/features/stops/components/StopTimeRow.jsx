@@ -1,5 +1,6 @@
 import BusColor from "../../home/components/BusColor";
 import { Time, RunningDays } from "../../home/components/RowParts";
+import { changeStatus } from "../../home/utils/dayChange";
 import { formatBusName, formatIn } from "../../home/utils/format";
 
 /**
@@ -12,14 +13,16 @@ import { formatBusName, formatIn } from "../../home/utils/format";
  * item: a view model from StopTimingsSection.
  */
 const StopTimeRow = ({ item, isNext, onClick }) => {
-	let status;
-	if (!item.runsToday) status = { text: "Not running today", tone: "muted" };
+	let status = item.runsToday ? changeStatus(item, item.departed) : null;
+	if (status) {
+		// changed by the owner for today
+	} else if (!item.runsToday) status = { text: "Not running today", tone: "muted" };
 	else if (item.departed) status = { text: item.endsHere ? "Arrived" : "Departed", tone: "muted" };
 	else if (item.minutesTo != null && item.minutesTo <= 120)
 		status = { text: formatIn(item.minutesTo), tone: "success" };
 	else status = { text: "Scheduled", tone: "success" };
 
-	const inactive = !item.runsToday || item.departed;
+	const inactive = !item.runsToday || item.departed || item.cancelled;
 	const tag = item.startsHere ? "Starts here" : item.endsHere ? "Ends here" : "";
 
 	return (
@@ -41,6 +44,7 @@ const StopTimeRow = ({ item, isNext, onClick }) => {
 					<BusColor value={item.busColor} />
 					{item.busNumber && <span className="bus-row-reg">{item.busNumber}</span>}
 				</div>
+				{item.replacement && <div className="bus-row-note">Replacement bus today</div>}
 
 				<div className="trip-row-route stop-row-route">
 					<span>{item.from}</span>

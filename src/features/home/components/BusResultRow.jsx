@@ -1,6 +1,7 @@
 import { DEMO_MODE } from "../../../shared/config/demoMode";
 import BusColor from "./BusColor";
 import { Time, RunningDays } from "./RowParts";
+import { changeStatus, dayChange } from "../utils/dayChange";
 import { formatBusName, formatDistance, formatIn, parseRunningDays } from "../utils/format";
 
 const formatDuration = (timeStr, durationMinutes) => {
@@ -87,15 +88,20 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 	const fareStr = fareValue === null ? "" : getFareString(fareValue);
 	const metaStr = [distanceStr, fareStr].filter(Boolean).join(" · ");
 
-	let status;
-	if (!isRunningToday) status = { text: "Not running today", tone: "muted" };
+	const change = dayChange(bus);
+	const shown = change.replacement || bus; // the bus that really comes today
+
+	let status = isRunningToday ? changeStatus(change, isDeparted) : null;
+	if (status) {
+		// changed by the owner for today
+	} else if (!isRunningToday) status = { text: "Not running today", tone: "muted" };
 	else if (isDeparted) status = { text: "Departed", tone: "muted" };
 	else if (bus.status === "Slight Delay") status = { text: "Slight delay", tone: "danger" };
 	else if (minutesToDeparture != null && minutesToDeparture <= 120)
 		status = { text: formatIn(minutesToDeparture), tone: "success" };
 	else status = { text: DEMO_MODE ? "Scheduled" : "On time", tone: "success" };
 
-	const inactive = !isRunningToday || isDeparted;
+	const inactive = !isRunningToday || isDeparted || change.cancelled;
 
 	return (
 		<button
@@ -116,10 +122,11 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 				</div>
 
 				<div className="bus-row-title">
-					<span className="bus-row-name">{formatBusName(bus.bus_name)}</span>
-					<BusColor value={bus.bus_color} />
-					{bus.bus_number && <span className="bus-row-reg">{bus.bus_number}</span>}
+					<span className="bus-row-name">{formatBusName(shown.bus_name)}</span>
+					<BusColor value={shown.bus_color} />
+					{shown.bus_number && <span className="bus-row-reg">{shown.bus_number}</span>}
 				</div>
+				{change.replacement && <div className="bus-row-note">Replacement bus today</div>}
 
 				<div className="bus-row-meta">
 					<span className={`bus-row-status tone-${status.tone}`}>

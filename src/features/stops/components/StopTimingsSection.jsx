@@ -4,6 +4,7 @@ import useAds from "../../../shared/context/useAds";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import StopTimeRow from "./StopTimeRow";
 import { isPastTime, parseTimeToMinutes } from "../../home/utils/busTime";
+import { dayChange, nextComing } from "../../home/utils/dayChange";
 import { parseRunningDays } from "../../home/utils/format";
 import "../../home/styles/SearchResults.css";
 
@@ -14,15 +15,18 @@ const toViewModel = (t, nowMin, today) => {
 	const days = parseRunningDays(t.days_of_week);
 	const runsToday = days ? days[today] : t.is_running_today != 0;
 	const timeMin = parseTimeToMinutes(t.time_at_stop);
-	const departed = runsToday && isPastTime(t.time_at_stop);
+	const change = dayChange(t);
+	const bus = change.replacement || t; // the bus that really comes today
+	const departed = runsToday && isPastTime(t.time_at_stop, change.delay);
 	return {
+		...change,
 		id: t.trip_id,
 		raw: t,
 		time: t.time_at_stop,
 		timeMin,
-		busName: t.bus_name,
-		busNumber: t.bus_number,
-		busColor: t.bus_color,
+		busName: bus.bus_name,
+		busNumber: bus.bus_number,
+		busColor: bus.bus_color,
 		from: t.origin_name,
 		to: t.destination_name,
 		startsHere: t.starts_here == 1,
@@ -30,7 +34,7 @@ const toViewModel = (t, nowMin, today) => {
 		days,
 		runsToday,
 		departed,
-		minutesTo: runsToday && !departed && timeMin !== 9999 ? Math.max(timeMin - nowMin, 0) : null,
+		minutesTo: runsToday && !departed && timeMin !== 9999 ? Math.max(timeMin + change.delay - nowMin, 0) : null,
 	};
 };
 
@@ -45,7 +49,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 
 	const [result, setResult] = useState({ key: null, station: null, trips: [], error: "" });
 	const [retry, setRetry] = useState(0);
-	const [showDeparted, setShowDeparted] = useState(false);
+	const [showDeparted, setShowDeparted] = useState(null);
 	const requestKey = `${stopId}:${retry}`;
 	const loading = result.key !== requestKey;
 
@@ -89,7 +93,10 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 			total: all.length,
 		};
 	}, [result.trips]);
-	const nextItem = sections.upcoming[0];
+	// Open by default when nothing is upcoming (else the page is just the collapsed row);
+	// once the user taps the toggle, their choice wins (null = not chosen yet).
+	const departedOpen = showDeparted ?? sections.upcoming.length === 0;
+	const nextItem = nextComing(sections.upcoming, (t) => t.cancelled, (t) => t.minutesTo);
 
 	const handleClick = (item) => {
 		const t = item.raw;
@@ -197,16 +204,16 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 								<button
 									type="button"
 									className="sr-section-label sr-section-toggle"
-									aria-expanded={showDeparted}
+									aria-expanded={departedOpen}
 									aria-controls="stop-departed-list"
-									onClick={() => setShowDeparted((v) => !v)}
+									onClick={() => setShowDeparted(!departedOpen)}
 								>
 									Departed earlier today <span>{sections.departed.length}</span>
 									<i className="bi bi-chevron-down" aria-hidden="true"></i>
 								</button>
 							</h2>
 						)}
-						{showDeparted && sections.departed.length > 0 && (
+						{departedOpen && sections.departed.length > 0 && (
 							<div id="stop-departed-list">
 								{renderList(sections.departed, "dep", sections.upcoming.length)}
 							</div>

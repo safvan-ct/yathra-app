@@ -22,38 +22,12 @@ export const parseTimeToMinutes = (timeStr) => {
 	return hours * 60 + minutes;
 };
 
-// True when the time is more than 15 minutes ago today.
-export const isPastTime = (timeStr) => {
-	if (!timeStr) return false;
-	const threshold = new Date(Date.now() - 15 * 60000);
-	const currentH = threshold.getHours();
-	const currentM = threshold.getMinutes();
-
-	let h, m;
-	const timePart = timeStr.trim().toUpperCase();
-
-	if (timePart.includes("AM") || timePart.includes("PM")) {
-		const parts = timePart.split(/\s+/);
-		const timeParts = parts[0].split(":");
-		let hours = parseInt(timeParts[0]);
-		const minutes = parseInt(timeParts[1]);
-		const modifier = parts[1] || (timePart.includes("PM") ? "PM" : "AM");
-
-		if (modifier === "PM" && hours < 12) hours += 12;
-		if (modifier === "AM" && hours === 12) hours = 0;
-		h = hours;
-		m = minutes;
-	} else {
-		const parts = timePart.split(":");
-		h = parseInt(parts[0]);
-		m = parseInt(parts[1]);
-	}
-
-	if (isNaN(h) || isNaN(m)) return false;
-
-	if (h < currentH) return true;
-	if (h === currentH && m <= currentM) return true;
-	return false;
+// True when the time is more than 15 minutes ago today. delay: minutes the bus is late.
+export const isPastTime = (timeStr, delay = 0) => {
+	const minutes = parseTimeToMinutes(timeStr);
+	if (minutes === 9999) return false;
+	const now = new Date();
+	return minutes + delay <= now.getHours() * 60 + now.getMinutes() - 15;
 };
 
 // Returns a sorted copy. sortBy: departure_time | arrival_time | duration | fare | name

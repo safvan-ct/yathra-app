@@ -5,6 +5,7 @@ import BusColor from "../../home/components/BusColor";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import TripRow from "./TripRow";
 import { isPastTime, parseTimeToMinutes } from "../../home/utils/busTime";
+import { dayChange, nextComing } from "../../home/utils/dayChange";
 import { formatBusName, formatClock, parseRunningDays } from "../../home/utils/format";
 import "../../home/styles/SearchResults.css";
 
@@ -25,9 +26,11 @@ const toViewModel = (trip, nowMin, today) => {
 	const arrMin = parseTimeToMinutes(arrival);
 	const hasTimes = depMin !== 9999 && arrMin !== 9999;
 	const days = parseRunningDays(trip.days_of_week);
-	const runsToday = days ? days[today] : true;
-	const departed = runsToday && isPastTime(departure);
+	const runsToday = trip.status !== "Cancelled" && (days ? days[today] : true); // Cancelled = stopped every day
+	const change = dayChange(trip);
+	const departed = runsToday && isPastTime(departure, change.delay);
 	return {
+		...change,
 		id: trip.id,
 		raw: trip,
 		departure,
@@ -40,7 +43,7 @@ const toViewModel = (trip, nowMin, today) => {
 		days,
 		runsToday,
 		departed,
-		minutesTo: runsToday && !departed && depMin !== 9999 ? Math.max(depMin - nowMin, 0) : null,
+		minutesTo: runsToday && !departed && depMin !== 9999 ? Math.max(depMin + change.delay - nowMin, 0) : null,
 	};
 };
 
@@ -91,7 +94,7 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 			total: all.length,
 		};
 	}, [result.trips]);
-	const nextTrip = sections.upcoming[0];
+	const nextTrip = nextComing(sections.upcoming, (t) => t.cancelled, (t) => t.minutesTo);
 
 	// Rows, with an ad after every AD_EVERY trips when ads are on.
 	const renderList = (list, keyPrefix, start) => {

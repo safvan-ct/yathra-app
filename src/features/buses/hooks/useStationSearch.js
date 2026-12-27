@@ -64,7 +64,7 @@ export const useStationSearch = ({ perPage = 5 } = {}) => {
 					err.message === "canceled" ||
 					err.code === "ERR_CANCELED"
 				) {
-					console.log("Stale station search aborted.");
+					// a newer search replaced this one: nothing to report
 				} else {
 					console.error("Station search failed:", err);
 					setError(err.message || "Failed to locate stations.");

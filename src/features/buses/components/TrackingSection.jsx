@@ -3,6 +3,7 @@ import { tripService } from "../api/tripService";
 import { routeService } from "../api/routeService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import BusColor from "../../home/components/BusColor";
+import { dayChange } from "../../home/utils/dayChange";
 import { formatBusName, parseRunningDays } from "../../home/utils/format";
 import "../../home/styles/SearchResults.css";
 import "../styles/Tracking.css";
@@ -45,13 +46,13 @@ const pickTrip = (trips) => {
 	const today = now.getDay();
 	const runsToday = (t) => {
 		const days = parseRunningDays(t.days_of_week);
-		return days ? days[today] : true;
+		return t.status !== "Cancelled" && !dayChange(t).cancelled && (days ? days[today] : true);
 	};
 	const sorted = [...trips].sort(
 		(a, b) => parseTimeToMinutes(a.departure_time) - parseTimeToMinutes(b.departure_time),
 	);
 	return (
-		sorted.find((t) => runsToday(t) && parseTimeToMinutes(t.arrival_time) >= nowMin) ||
+		sorted.find((t) => runsToday(t) && parseTimeToMinutes(t.arrival_time) + dayChange(t).delay >= nowMin) ||
 		sorted[0]
 	);
 };
@@ -129,11 +130,16 @@ const TrackingSection = ({ bus, onBack }) => {
 	let currentSegmentMessage = "";
 
 	const tripDays = parseRunningDays(activeTrip?.days_of_week);
-	const runsToday = tripDays ? tripDays[currentTime.getDay()] : true;
+	const { cancelled, delay, replacement } = dayChange(activeTrip);
+	const runsToday =
+		!cancelled &&
+		activeTrip?.status !== "Cancelled" &&
+		(tripDays ? tripDays[currentTime.getDay()] : true);
 
 	if (activeTrip && nodes.length > 0) {
-		const depMin = parseTimeToMinutes(activeTrip.departure_time);
-		const arrMin = parseTimeToMinutes(activeTrip.arrival_time);
+		// A late trip moves as a whole by its delay.
+		const depMin = parseTimeToMinutes(activeTrip.departure_time) + delay;
+		const arrMin = parseTimeToMinutes(activeTrip.arrival_time) + delay;
 		totalDistance = nodes[nodes.length - 1].distance_from_origin || 1;
 		let totalDuration = arrMin - depMin;
 		if (totalDuration <= 0) {
@@ -176,8 +182,8 @@ const TrackingSection = ({ bus, onBack }) => {
 		if (!runsToday) {
 			busPositionPercent = 0;
 			activeNodeIndex = 0;
-			bottomStatusMessage = "This trip does not run today";
-			currentSegmentMessage = "Not running today";
+			bottomStatusMessage = cancelled ? "This trip is cancelled today" : "This trip does not run today";
+			currentSegmentMessage = cancelled ? "Cancelled today" : "Not running today";
 		} else if (currentMinutes <= tripStart) {
 			busPositionPercent = 0;
 			activeNodeIndex = 0;
@@ -285,9 +291,9 @@ const TrackingSection = ({ bus, onBack }) => {
 		processedNodes.length > 0 &&
 		activeNodeIndex === processedNodes.length - 1 &&
 		busPositionPercent >= 100;
-	const busName = activeTrip?.bus?.bus_name || bus?.bus_name || "Bus";
-	const busNumber = activeTrip?.bus?.bus_number || bus?.bus_number || "";
-	const busColor = activeTrip?.bus?.bus_color || bus?.bus_color || "";
+	const busName = replacement?.bus_name || activeTrip?.bus?.bus_name || bus?.bus_name || "Bus";
+	const busNumber = replacement?.bus_number || activeTrip?.bus?.bus_number || bus?.bus_number || "";
+	const busColor = replacement?.bus_color || activeTrip?.bus?.bus_color || bus?.bus_color || "";
 	const operatorName = activeTrip?.bus?.operator?.name || bus?.operator?.name || "";
 	const originName = activeTrip?.route?.origin?.name || "Origin";
 	const destName = activeTrip?.route?.destination?.name || "Destination";
@@ -330,6 +336,12 @@ const TrackingSection = ({ bus, onBack }) => {
 							? processedNodes[activeNodeIndex].station.name
 							: currentSegmentMessage}
 					</div>
+					{runsToday && delay > 0 && (
+						<div className="bus-row-note">Late by {delay} min. Times below include it.</div>
+					)}
+					{runsToday && replacement && (
+						<div className="bus-row-note">Replacement bus today</div>
+					)}
 					{isMoving && (
 						<div className="segment-progress-bar-container">
 							<div
@@ -392,7 +404,7 @@ const TrackingSection = ({ bus, onBack }) => {
 											{node.planArrivalStr}
 										</span>
 										<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
-											Scheduled
+											{delay > 0 ? "Expected" : "Scheduled"}
 										</span>
 									</div>
 

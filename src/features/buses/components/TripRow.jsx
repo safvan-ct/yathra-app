@@ -1,4 +1,5 @@
 import { Time, RunningDays } from "../../home/components/RowParts";
+import { changeStatus } from "../../home/utils/dayChange";
 import { formatDistance, formatIn, formatMinutes } from "../../home/utils/format";
 
 /**
@@ -10,14 +11,16 @@ import { formatDistance, formatIn, formatMinutes } from "../../home/utils/format
  * trip: a view model from BusTripsSection (times already "05:50 AM").
  */
 const TripRow = ({ trip, isNext, onClick }) => {
-	let status;
-	if (!trip.runsToday) status = { text: "Not running today", tone: "muted" };
+	let status = trip.runsToday ? changeStatus(trip, trip.departed) : null;
+	if (status) {
+		// changed by the owner for today
+	} else if (!trip.runsToday) status = { text: "Not running today", tone: "muted" };
 	else if (trip.departed) status = { text: "Departed", tone: "muted" };
 	else if (trip.minutesTo != null && trip.minutesTo <= 120)
 		status = { text: formatIn(trip.minutesTo), tone: "success" };
 	else status = { text: "Scheduled", tone: "success" };
 
-	const inactive = !trip.runsToday || trip.departed;
+	const inactive = !trip.runsToday || trip.departed || trip.cancelled;
 	const duration = formatMinutes(trip.durationMinutes);
 	const distance = formatDistance(trip.distance);
 
@@ -43,6 +46,7 @@ const TripRow = ({ trip, isNext, onClick }) => {
 					<i className="bi bi-arrow-right" aria-label="to"></i>
 					<span className="bus-row-name">{trip.to}</span>
 				</div>
+				{trip.replacement && <div className="bus-row-note">Today by another bus: {trip.replacement.bus_number}</div>}
 
 				<div className="bus-row-meta">
 					<span className={`bus-row-status tone-${status.tone}`}>

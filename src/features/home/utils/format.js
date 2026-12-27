@@ -1,3 +1,7 @@
+// Text from the API (stop names etc.) is user-supplied: escape it before it goes into any HTML string.
+const HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+export const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => HTML_ESCAPES[c]);
+
 // "FATHIMA" -> "Fathima"; mixed-case names and short acronyms ("KSRTC", "MRL") stay as they are.
 export const formatBusName = (name) => {
 	if (!name) return "Bus";

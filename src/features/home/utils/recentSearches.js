@@ -3,27 +3,41 @@
 // Station = { value, label, name, area }: label is the full Choices label (name + <small>area</small>),
 // kept so a restored select shows the area; same-named stops differ only by area.
 
+import { escapeHtml } from "./format";
+
 const RECENT_SEARCHES_KEY = "yathra_recent_searches";
 const MAX_RECENT = 8;
+
+// Parse label HTML into an inert document (DOMParser): unlike innerHTML on a div,
+// nothing in it runs or loads (no <img onerror>), so stored labels can't execute script.
+const parseHtml = (html) => new DOMParser().parseFromString(html, "text/html").body;
 
 // Station labels from Choices.js can contain HTML ("Name <small>…</small>"); keep the name only.
 export const stripHtml = (html) => {
 	if (typeof html !== "string" || !html) return "";
-	const tmp = document.createElement("div");
-	tmp.innerHTML = html.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, "");
-	return (tmp.textContent || "").trim();
+	const body = parseHtml(html.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, ""));
+	return (body.textContent || "").trim();
 };
 
 // "Name <small>(Area)</small>" -> { name: "Name", area: "(Area)" }
 export const splitStationLabel = (label) => {
 	if (typeof label !== "string" || !label) return { name: "", area: "" };
-	const tmp = document.createElement("div");
-	tmp.innerHTML = label;
-	const area = Array.from(tmp.querySelectorAll("small"))
+	const area = Array.from(parseHtml(label).querySelectorAll("small"))
 		.map((el) => (el.textContent || "").trim())
 		.filter(Boolean)
 		.join(" ");
 	return { name: stripHtml(label), area };
+};
+
+// The Choices label for a stop: name + area in <small>. Choices renders it as HTML
+// (allowHTML), so both parts are escaped; names come from user suggestions.
+export const stationLabel = (name, area) =>
+	`${escapeHtml(name)}${area ? ` <small class="choice-secondary-label">${escapeHtml(area)}</small>` : ""}`;
+
+// Rebuild a stored label (session/localStorage) from its text, so it is safe to hand to Choices.
+export const safeStationLabel = (label) => {
+	const { name, area } = splitStationLabel(label);
+	return stationLabel(name, area);
 };
 
 const toStation = (raw) => {

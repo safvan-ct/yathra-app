@@ -1,10 +1,13 @@
 const version = new URL(self.location.href).searchParams.get("v") || "1";
-const cacheName = `yathra-app-${version}-shell-v2`;
+const cacheName = `yathra-app-${version}-shell-v3`;
 const appShell = [
 	"/manifest.webmanifest",
+	"/favicon.svg",
+	"/favicon.ico",
 	"/pwa-icon.svg",
 	"/icons/yathra-192.png",
 	"/icons/yathra-512.png",
+	"/icons/yathra-maskable-512.png",
 	"/icons/apple-touch-icon.png",
 ];
 

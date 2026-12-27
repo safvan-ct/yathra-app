@@ -9,7 +9,9 @@ import { isSectionHidden } from "../../../shared/config/demoMode";
 import {
 	clearRecentSearches,
 	loadRecentSearches,
+	safeStationLabel,
 	saveRecentSearch,
+	stationLabel,
 } from "../utils/recentSearches";
 import "../styles/HomeSection.css";
 import "../styles/ListCard.css";
@@ -84,7 +86,7 @@ const HomeSection = () => {
 						[
 							{
 								value: String(station.id),
-								label: `${station.name}${station.display_name ? ` <small class="choice-secondary-label">${station.display_name}</small>` : ""}`,
+								label: stationLabel(station.name, station.display_name),
 								selected: true,
 							},
 						],
@@ -132,7 +134,7 @@ const HomeSection = () => {
 					[
 						{
 							value: String(saved[role].value),
-							label: saved[role].label,
+							label: safeStationLabel(saved[role].label),
 							selected: true,
 						},
 					],
@@ -170,7 +172,7 @@ const HomeSection = () => {
 
 		const formattedOptions = stationResults.map((r) => ({
 			value: String(r.id),
-			label: `${r.name}${r.display_name ? ` <small class="choice-secondary-label">${r.display_name}</small>` : ""}`,
+			label: stationLabel(r.name, r.display_name),
 		}));
 
 		Object.values(choicesInstances.current).forEach((instance) => {

@@ -44,7 +44,6 @@ const StopsSection = ({ onStopClick }) => {
 			console.error("Failed to save recent stop:", err);
 		}
 
-		console.log("Navigating to stop timings for:", stop);
 		if (onStopClick) {
 			onStopClick(stop);
 		} else {
