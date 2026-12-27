@@ -1,11 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import { stationService } from "../../contributions/api/stationService";
 import SponsoredAdCard from "./SponsoredAdCard";
-import { DEMO_MODE } from "../../../shared/config/demoMode";
+import { isSectionHidden } from "../../../shared/config/demoMode";
+import {
+	clearRecentSearches,
+	loadRecentSearches,
+	saveRecentSearch,
+} from "../utils/recentSearches";
 import "../styles/HomeSection.css";
 
 const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
@@ -16,15 +21,13 @@ const HomeSection = () => {
 	const desktopToRef = useRef(null);
 	const mobileFromRef = useRef(null);
 	const mobileToRef = useRef(null);
-	const datePickerRef = useRef(null);
-	const datePickerOpenRef = useRef(false);
 
 	const choicesInstances = useRef({});
 	const [validationError, setValidationError] = useState("");
-	const [selectedDate, setSelectedDate] = useState(() => {
-		const today = new Date();
-		return today.toISOString().split("T")[0];
-	});
+	const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
+	const [busQuery, setBusQuery] = useState("");
+	const [stopQuery, setStopQuery] = useState("");
+	const showStopSearch = !isSectionHidden("stops");
 
 	const {
 		searchStations,
@@ -36,24 +39,6 @@ const HomeSection = () => {
 	useEffect(() => {
 		searchStations("");
 	}, [searchStations]);
-
-	useEffect(() => {
-		const resetDatePickerState = (event) => {
-			if (!event.target?.closest?.(".home-date-field")) {
-				datePickerOpenRef.current = false;
-			}
-		};
-		const handleDatePickerEscape = (event) => {
-			if (event.key === "Escape") datePickerOpenRef.current = false;
-		};
-
-		document.addEventListener("pointerdown", resetDatePickerState);
-		document.addEventListener("keydown", handleDatePickerEscape);
-		return () => {
-			document.removeEventListener("pointerdown", resetDatePickerState);
-			document.removeEventListener("keydown", handleDatePickerEscape);
-		};
-	}, []);
 
 	useEffect(() => {
 		if (sessionStorage.getItem(SESSION_STATIONS_KEY) !== null) return;
@@ -217,42 +202,6 @@ const HomeSection = () => {
 		});
 	}, [stationResults]);
 
-	// Keep the journey date compact in the search control.
-	const formattedDateDisplay = useMemo(() => {
-		if (!selectedDate) return "Today";
-		const dateObj = new Date(selectedDate);
-		const todayObj = new Date();
-		const isToday =
-			dateObj.getDate() === todayObj.getDate() &&
-			dateObj.getMonth() === todayObj.getMonth() &&
-			dateObj.getFullYear() === todayObj.getFullYear();
-
-		const day = dateObj.getDate();
-		const month = dateObj.toLocaleString("default", { month: "short" });
-
-		return isToday ? "Today" : `${day} ${month}`;
-	}, [selectedDate]);
-
-	const openDatePicker = () => {
-		const input = datePickerRef.current;
-		if (!input) return;
-
-		if (datePickerOpenRef.current) {
-			datePickerOpenRef.current = false;
-			input.blur();
-			return;
-		}
-
-		if (typeof input.showPicker === "function") {
-			input.showPicker();
-			datePickerOpenRef.current = true;
-			return;
-		}
-
-		input.click();
-		datePickerOpenRef.current = true;
-	};
-
 	const handleBusSearch = () => {
 		const fromChoice =
 			choicesInstances.current["from-mobile"]?.getValue() ||
@@ -307,7 +256,46 @@ const HomeSection = () => {
 			);
 		} catch { /* best-effort: ignore failure */ }
 
+		if (fromChoice && toChoice) {
+			setRecentSearches(
+				saveRecentSearch({
+					from: { value: from, label: fromChoice.label },
+					to: { value: to, label: toChoice.label },
+				}),
+			);
+		}
+
+		openResults(from, to);
+	};
+
+	const openResults = (from, to) => {
 		navigate(`/search?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+	};
+
+	// History row: remember it as the current route (Home + results page names), then open it.
+	const handleRecentClick = (entry) => {
+		try {
+			sessionStorage.setItem(SESSION_STATIONS_KEY, JSON.stringify({ from: entry.from, to: entry.to }));
+		} catch { /* best-effort: ignore failure */ }
+		setRecentSearches(saveRecentSearch(entry));
+		openResults(entry.from.value, entry.to.value);
+	};
+
+	const handleClearHistory = () => {
+		clearRecentSearches();
+		setRecentSearches([]);
+	};
+
+	const handleBusQuerySubmit = (e) => {
+		e.preventDefault();
+		const q = busQuery.trim();
+		if (q) navigate(`/buses?q=${encodeURIComponent(q)}`);
+	};
+
+	const handleStopQuerySubmit = (e) => {
+		e.preventDefault();
+		const q = stopQuery.trim();
+		if (q) navigate(`/stops?q=${encodeURIComponent(q)}`);
 	};
 
 	const handleClear = (role) => {
@@ -427,188 +415,138 @@ const HomeSection = () => {
 
 	return (
 		<div id="section-home" className="app-section active home-page">
-			{/* Main Content Area */}
 			<div className="dashboard-container home-content">
-				{/* Search & Filter Card */}
-				<div className="search-card-wrapper home-search-wrapper">
-					<div className="card border-0 rounded-3 shadow-sm yathra-search-card bg-white">
-						{/* Validation error if any */}
-						{(stationsError || validationError) && (
-							<div
-								className={`alert home-search-alert small mb-0 rounded-3 d-flex align-items-center gap-2 ${
-									validationError ? "alert-warning" : "alert-danger"
-								}`}
-							>
-								<i
-									className={`bi ${
-										validationError
-											? "bi-exclamation-triangle-fill"
-											: "bi-x-circle-fill"
-									}`}
-								/>
-								{validationError || stationsError}
-							</div>
-						)}
+				{/* Route card: From / swap / To / Find buses */}
+				<section className="home-card route-card" aria-label="Find buses between two stops">
+					{(stationsError || validationError) && (
+						<div
+							className={`alert home-search-alert small mb-0 rounded-3 d-flex align-items-center gap-2 ${
+								validationError ? "alert-warning" : "alert-danger"
+							}`}
+						>
+							<i className={`bi ${validationError ? "bi-exclamation-triangle-fill" : "bi-x-circle-fill"}`} />
+							{validationError || stationsError}
+						</div>
+					)}
 
-						{/* Origin & Destination Inputs Full Width with Overlaid Floating Swap Button */}
-						<div className="search-inputs-container home-search-inputs position-relative w-100">
-							{/* Origin Input (Full Width) */}
-							<div className="home-route-field home-origin-field">
-								<div className="station-input-box from-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100 mb-1">
-									<div className="station-icon-dot blue-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
-										<i
-											className="bi bi-geo-alt-fill text-primary"
-											style={{ fontSize: "15px" }}
-										></i>
+					<div className="route-fields">
+						{/* dotted line joining the two dots */}
+						<span className="route-connector" aria-hidden="true">
+							<i className="bi bi-chevron-down"></i>
+						</span>
+
+						<div className="route-row">
+							<span className="route-dot is-from" aria-hidden="true"></span>
+								<div className="station-input-box route-select choices-wrapper">
+									<div className="d-none d-md-block">
+										<select id="from-desktop" className="choice-select" ref={desktopFromRef} aria-label="Starting stop"></select>
 									</div>
-									<div className="flex-grow-1 choices-wrapper">
-										<div className="d-none d-md-block">
-											<select
-												id="from-desktop"
-												className="choice-select"
-												ref={desktopFromRef}
-												aria-label="Starting stop"
-											></select>
-										</div>
-										<div className="d-block d-md-none">
-											<select
-												id="from-mobile"
-												className="choice-select"
-												ref={mobileFromRef}
-												aria-label="Starting stop"
-											></select>
-										</div>
+									<div className="d-block d-md-none">
+										<select id="from-mobile" className="choice-select" ref={mobileFromRef} aria-label="Starting stop"></select>
 									</div>
-									<button
-										type="button"
-										className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
-										onClick={() => handleClear("from")}
-										title="Clear origin"
-									>
-										<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
-									</button>
 								</div>
-							</div>
-
-							<div className="home-route-direction" aria-hidden="true">
-								<i className="bi bi-arrow-down"></i>
-							</div>
-
-							{/* Destination Input (Full Width) */}
-							<div className="home-route-field home-destination-field">
-								<div className="station-input-box to-station-box d-flex align-items-center rounded-3 px-1 py-0 bg-light w-100">
-									<div className="station-icon-dot green-pin flex-shrink-0 me-1 d-flex align-items-center justify-content-center">
-										<i
-											className="bi bi-geo-alt-fill text-success"
-											style={{ fontSize: "15px" }}
-										></i>
-									</div>
-									<div className="flex-grow-1 choices-wrapper">
-										<div className="d-none d-md-block">
-											<select
-												id="to-desktop"
-												className="choice-select"
-												ref={desktopToRef}
-												aria-label="Destination stop"
-											></select>
-										</div>
-										<div className="d-block d-md-none">
-											<select
-												id="to-mobile"
-												className="choice-select"
-												ref={mobileToRef}
-												aria-label="Destination stop"
-											></select>
-										</div>
-									</div>
-									<button
-										type="button"
-										className="btn btn-link text-muted p-0 ms-1 border-0 shadow-none clear-input-btn"
-										onClick={() => handleClear("to")}
-										title="Clear destination"
-									>
-										<i className="bi bi-x" style={{ fontSize: "15px" }}></i>
-									</button>
-								</div>
-							</div>
-
-							{/* Vertical Swap Button Overlaid over the search boxes on the right */}
-							<button
-								type="button"
-								className="btn yathra-swap-btn home-swap-button shadow-sm"
-								onClick={handleSwap}
-								title="Swap Origin and Destination"
-								aria-label="Swap origin and destination"
-							>
-								<i
-									className="bi bi-arrow-down-up text-primary"
-									style={{ fontSize: "14px" }}
-								></i>
+							<button type="button" className="route-clear" onClick={() => handleClear("from")} aria-label="Clear starting stop">
+								<i className="bi bi-x-lg"></i>
 							</button>
 						</div>
 
-						{/* Single Row: Date Picker Pill + Find Buses Button */}
-						<div className="d-flex align-items-center home-search-actions">
-							{/* Date Selector Pill */}
-							<div className="position-relative flex-grow-1 home-date-field">
-								<button
-									type="button"
-									className="btn btn-light rounded-3 px-2 py-2 border date-selector-btn d-flex align-items-center justify-content-between w-100"
-									onClick={openDatePicker}
-								>
-									<span
-										className="d-flex align-items-center gap-2 text-dark fw-semibold home-date-label"
-									>
-										<i
-											className="bi bi-calendar-event text-dark opacity-75"
-										></i>
-										<span className="text-truncate">
-											{formattedDateDisplay}
-										</span>
-									</span>
-									<i
-										className="bi bi-chevron-down text-muted"
-									></i>
-								</button>
-								<input
-									ref={datePickerRef}
-									type="date"
-									className="home-date-picker-input"
-									aria-label="Choose journey date"
-									tabIndex={-1}
-									value={selectedDate}
-									onChange={(event) => {
-										datePickerOpenRef.current = false;
-										setSelectedDate(event.target.value);
-									}}
-								/>
-							</div>
+						<div className="route-divider">
+							<button type="button" className="route-swap" onClick={handleSwap} aria-label="Swap starting stop and destination">
+								<i className="bi bi-arrow-down-up"></i>
+							</button>
+						</div>
 
-							{/* Find Buses Button */}
-							<div className="flex-grow-1 home-submit-field">
-								<button
-									type="button"
-									className="btn btn-primary rounded-3 px-3 py-2 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 w-100 btn-find-buses"
-									onClick={handleBusSearch}
-									disabled={stationsLoading}
-								>
-									<i className="bi bi-search" style={{ fontSize: "13px" }}></i>
-									<span>Find buses</span>
-								</button>
-							</div>
+						<div className="route-row">
+							<span className="route-dot is-to" aria-hidden="true"></span>
+								<div className="station-input-box route-select choices-wrapper">
+									<div className="d-none d-md-block">
+										<select id="to-desktop" className="choice-select" ref={desktopToRef} aria-label="Destination stop"></select>
+									</div>
+									<div className="d-block d-md-none">
+										<select id="to-mobile" className="choice-select" ref={mobileToRef} aria-label="Destination stop"></select>
+									</div>
+								</div>
+							<button type="button" className="route-clear" onClick={() => handleClear("to")} aria-label="Clear destination">
+								<i className="bi bi-x-lg"></i>
+							</button>
 						</div>
 					</div>
-				</div>
 
-				{/* Below the form: prompt + ad. Results open on their own page (/search). */}
-				<div className="results-list-container home-results pb-0 mb-0">
+					<button
+						type="button"
+						className="btn btn-primary route-find"
+						onClick={handleBusSearch}
+						disabled={stationsLoading}
+					>
+						Find buses
+					</button>
+				</section>
+
+				{/* Search a bus by name or number */}
+				<form className="home-card home-quick-search" onSubmit={handleBusQuerySubmit} role="search">
+					<i className="bi bi-bus-front home-quick-icon" aria-hidden="true"></i>
+					<input
+						type="search"
+						value={busQuery}
+						onChange={(e) => setBusQuery(e.target.value)}
+						placeholder="Bus name or number"
+						aria-label="Bus name or number"
+						enterKeyHint="search"
+					/>
+					<button type="submit" className="home-quick-btn" aria-label="Search buses">
+						<i className="bi bi-search"></i>
+					</button>
+				</form>
+
+				{/* Search a stop (hidden in the demo build, where Stops is hidden) */}
+				{showStopSearch && (
+					<form className="home-card home-quick-search" onSubmit={handleStopQuerySubmit} role="search">
+						<i className="bi bi-geo-alt home-quick-icon" aria-hidden="true"></i>
+						<input
+							type="search"
+							value={stopQuery}
+							onChange={(e) => setStopQuery(e.target.value)}
+							placeholder="Stop name"
+							aria-label="Stop name"
+							enterKeyHint="search"
+						/>
+						<button type="submit" className="home-quick-btn" aria-label="Search stops">
+							<i className="bi bi-search"></i>
+						</button>
+					</form>
+				)}
+
+				<SponsoredAdCard index={0} />
+
+				{/* Search history */}
+				{recentSearches.length > 0 ? (
+					<section className="home-card home-history" aria-labelledby="home-history-title">
+						<div className="home-history-head">
+							<h2 id="home-history-title">Search history</h2>
+							<button type="button" onClick={handleClearHistory}>Clear</button>
+						</div>
+						<ul>
+							{recentSearches.map((entry) => (
+								<li key={`${entry.from.value}-${entry.to.value}`}>
+									<button type="button" onClick={() => handleRecentClick(entry)}>
+										<span className="home-history-route">
+											<span>{entry.from.label}</span>
+											<i className="bi bi-arrow-right" aria-label="to"></i>
+											<span>{entry.to.label}</span>
+										</span>
+										<i className="bi bi-chevron-right home-history-chevron" aria-hidden="true"></i>
+									</button>
+								</li>
+							))}
+						</ul>
+					</section>
+				) : (
 					<div className="home-empty-prompt">
 						<i className="bi bi-bus-front" aria-hidden="true"></i>
 						<span>Choose stops to find buses</span>
 					</div>
+				)}
 
-					<SponsoredAdCard index={0} />
-				</div>
 			</div>
 		</div>
 	);

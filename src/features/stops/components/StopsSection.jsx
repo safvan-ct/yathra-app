@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useStationSearch } from "../../buses/hooks/useStationSearch";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import "../styles/Stops.css";
@@ -6,7 +7,10 @@ import "../styles/Stops.css";
 const StopsSection = ({ onStopClick }) => {
 	const { searchStations, stationResults, isSearching, error } =
 		useStationSearch();
-	const [searchQuery, setSearchQuery] = useState("");
+	const [searchParams] = useSearchParams();
+	// Home's "Stop name" box opens /stops?q=...
+	const [initialQuery] = useState(() => searchParams.get("q") || "");
+	const [searchQuery, setSearchQuery] = useState(initialQuery);
 	const [recentStops, setRecentStops] = useState(() => {
 		try {
 			const saved = localStorage.getItem("yathra_recent_stops");
@@ -17,9 +21,9 @@ const StopsSection = ({ onStopClick }) => {
 	});
 
 	useEffect(() => {
-		// Load default stations
-		searchStations("");
-	}, [searchStations]);
+		// Load default stations (or the search passed from Home)
+		searchStations(initialQuery);
+	}, [searchStations, initialQuery]);
 
 	const handleSearchChange = (e) => {
 		const val = e.target.value;

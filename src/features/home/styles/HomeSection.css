@@ -5,18 +5,6 @@
 /* ==========================================================================
    SEARCH & FILTER FLOATING CARD
    ========================================================================== */
-.yathra-search-card {
-    background: #ffffff;
-    border: 1px solid #eef2f6 !important;
-    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05) !important;
-    position: relative;
-    z-index: 20;
-}
-
-.search-inputs-container {
-    position: relative;
-    width: 100%;
-}
 
 .station-input-box {
     background: #f8fafc;
@@ -149,80 +137,11 @@
     font-size: 0.84rem !important;
 }
 
-.clear-input-btn {
-    opacity: 0.5;
-    transition: opacity 0.2s ease;
-}
-
-.clear-input-btn:hover {
-    opacity: 1;
-}
-
 /* Floating Vertical Swap Button Overlaid on Right Edge */
-.yathra-swap-btn {
-    position: absolute;
-    right: 8px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.12);
-    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.yathra-swap-btn:hover {
-    background: #eff6ff;
-    border-color: #bfdbfe;
-    transform: translateY(-50%) scale(1.08);
-}
-
-.yathra-swap-btn:active {
-    transform: translateY(-50%) scale(0.92) rotate(180deg);
-}
 
 /* Date Selector Button */
-.date-selector-btn {
-    background: #ffffff;
-    border: 1px solid #e2e8f0 !important;
-    min-height: 36px;
-    padding: 4px 10px !important;
-    transition: all 0.2s ease;
-}
-
-.date-selector-btn:hover {
-    background: #f8fafc;
-    border-color: #cbd5e1 !important;
-}
 
 /* Find Buses Button */
-.btn-find-buses {
-    background: #0066ff !important;
-    border: none;
-    min-height: 36px;
-    padding: 4px 14px !important;
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-    box-shadow: 0 3px 10px rgba(0, 102, 255, 0.25) !important;
-    transition: all 0.2s ease;
-}
-
-.btn-find-buses:hover {
-    background: #0052cc !important;
-    transform: translateY(-1px);
-    box-shadow: 0 5px 14px rgba(0, 102, 255, 0.35) !important;
-}
-
-.btn-find-buses:active {
-    transform: scale(0.98);
-}
 
 /* ==========================================================================
    RESULTS SECTION & BUS CARDS (COMPACT EXACT UI)
@@ -516,91 +435,10 @@
     padding: 12px var(--home-page-gutter) calc(76px + env(safe-area-inset-bottom));
 }
 
-.home-search-wrapper {
-    margin-bottom: 8px;
-}
-
-.home-page .yathra-search-card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: var(--home-card-padding) !important;
-    border: 1px solid #e8edf5 !important;
-    border-radius: var(--home-card-radius) !important;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.035) !important;
-}
-
 .home-search-alert {
     margin-bottom: 12px !important;
     padding: 10px 12px;
     font-size: 0.875rem;
-}
-
-.home-page .home-search-inputs {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 48px 12px 48px;
-    grid-template-areas:
-        "origin"
-        "direction"
-        "destination";
-    margin-bottom: 0 !important;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-}
-
-.home-page .home-search-inputs::before {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    left: 0;
-    border-top: 1px dashed #dbe5ef;
-    content: "";
-}
-
-.home-route-field {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    gap: 8px;
-}
-
-.home-origin-field {
-    grid-area: origin;
-}
-
-.home-destination-field {
-    grid-area: destination;
-}
-
-.home-route-direction {
-    position: relative;
-    grid-area: direction;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 16px;
-    color: #16876f;
-}
-
-.home-route-direction::before {
-    position: absolute;
-    top: -5px;
-    bottom: -5px;
-    left: 7px;
-    width: 1px;
-    background: #dbe5ef;
-    content: "";
-}
-
-.home-route-direction i {
-    position: relative;
-    z-index: 1;
-    padding: 1px 0;
-    background: #fff;
-    font-size: 0.8125rem;
 }
 
 .home-page .station-input-box {
@@ -620,76 +458,6 @@
 .home-page .station-input-box .choices__input,
 .home-page .station-input-box .choices__list--single .choices__item {
     font-size: 0.9375rem !important;
-}
-
-.home-page .yathra-swap-btn {
-    position: absolute;
-    top: 50%;
-    left: auto;
-    right: 0;
-    width: 32px;
-    height: 32px;
-    background: #fff;
-    border-color: #e2e8f0;
-    box-shadow: none;
-    transform: translateY(-50%);
-}
-
-.home-page .yathra-swap-btn:hover,
-.home-page .yathra-swap-btn:active {
-    transform: translateY(-50%) scale(1.05);
-}
-
-.home-search-actions {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
-    gap: 8px;
-    width: 100%;
-}
-
-.home-date-field,
-.home-submit-field {
-    min-width: 0;
-}
-
-.home-date-picker-input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    pointer-events: none;
-}
-
-.home-page .date-selector-btn,
-.home-page .btn-find-buses {
-    min-height: var(--home-control-height);
-    border-radius: 10px !important;
-}
-
-.home-page .date-selector-btn {
-    padding: 0 10px !important;
-}
-
-.home-date-label {
-    min-width: 0;
-    gap: 7px !important;
-    font-size: 0.8125rem;
-}
-
-.home-date-label .text-truncate {
-    min-width: 0;
-}
-
-.home-page .btn-find-buses {
-    font-size: 0.875rem;
-    box-shadow: none !important;
-}
-
-.home-results {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
 }
 
 .home-empty-prompt {
@@ -721,55 +489,8 @@
         padding-bottom: 56px;
     }
 
-    .home-search-wrapper {
-        margin-bottom: 16px;
-    }
-
-    .home-page .yathra-search-card {
-        gap: 12px;
-    }
-
-    .home-search-wrapper {
-        max-width: 960px;
-    }
-
-    .home-page .home-search-inputs {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: 52px 14px 52px;
-        grid-template-areas:
-            "origin"
-            "direction"
-            "destination";
-        padding: 4px 10px;
-    }
-
     .home-page .station-input-box {
         min-height: 50px;
-    }
-
-    .home-search-actions {
-        grid-template-columns: minmax(160px, 0.8fr) minmax(200px, 1fr);
-        gap: 12px;
-        justify-content: end;
-        margin-left: auto;
-        max-width: 560px;
-    }
-}
-
-@media (min-width: 992px) {
-    .home-results {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        gap: 16px;
-    }
-
-    .home-results .sponsored-ad-banner {
-        grid-column: 1 / -1;
-    }
-
-    .home-results {
-        gap: 12px;
     }
 }
 
@@ -777,19 +498,6 @@
     .home-page {
         --home-page-gutter: 12px;
         --home-card-padding: 12px;
-    }
-
-    .home-search-actions {
-        gap: 8px;
-    }
-
-    .home-page .date-selector-btn {
-        padding: 0 8px !important;
-    }
-
-    .home-date-label {
-        gap: 5px !important;
-        font-size: 0.75rem;
     }
 
     .sponsored-ad-banner {
@@ -803,9 +511,304 @@
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .home-page .btn-find-buses,
-    .home-page .yathra-swap-btn {
-        transition: none;
-    }
+/* ==========================================================================
+   HOME LAYOUT: route card, quick searches, search history
+   ========================================================================== */
+
+.home-page .home-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.home-card {
+    border: 1px solid #e6ebf2;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+/* ── Route card ─────────────────────────────────────────────────────── */
+
+.route-card {
+    position: relative;
+    z-index: 20; /* station dropdowns overlay the cards below */
+    padding: 6px 8px 12px 10px;
+}
+
+.route-card .home-search-alert {
+    margin: 6px 2px 4px !important;
+}
+
+.route-fields {
+    position: relative;
+}
+
+.route-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 40px;
+    align-items: center;
+    min-height: 58px;
+}
+
+.route-dot {
+    position: relative;
+    z-index: 1;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #1d72fe;
+    border-radius: 50%;
+    background: #fff;
+    justify-self: center;
+}
+
+.route-dot.is-to {
+    border-color: #16a34a;
+}
+
+/* dotted line from the From dot down to the To dot, ending in an arrowhead */
+.route-connector {
+    position: absolute;
+    top: 37px;
+    bottom: 37px;
+    left: 13px;
+    border-left: 1.5px dotted #94a3b8;
+    pointer-events: none;
+}
+
+.route-connector .bi {
+    position: absolute;
+    bottom: -5px;
+    left: -6.5px;
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1;
+}
+
+.route-divider {
+    position: relative;
+    height: 1px;
+    margin-left: 36px;
+    background: #e6ebf2;
+}
+
+.route-swap {
+    position: absolute;
+    top: 50%;
+    right: 44px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #dbe3ee;
+    border-radius: 50%;
+    background: #fff;
+    color: #1d72fe;
+    font-size: 1rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    transform: translateY(-50%);
+    transition: transform 0.15s ease;
+}
+
+.route-swap:active {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+.route-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+.route-clear:hover,
+.route-clear:focus-visible {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+/* the Choices.js select inside each row */
+.home-page .station-input-box.route-select {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding-right: 52px !important; /* keep text clear of the swap button */
+}
+
+.home-page .route-select > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.home-page .route-select .choices__inner,
+.home-page .route-select .choices__input,
+.home-page .route-select .choices__list--single .choices__item {
+    font-size: 1.0625rem !important;
+}
+
+.home-page .route-select .choices__list--single .choices__item {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.route-find {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 8px;
+    border-radius: 12px !important;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+/* ── Quick searches (bus, stop) ─────────────────────────────────────── */
+
+.home-quick-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 58px;
+    padding: 6px 6px 6px 14px;
+    transition: border-color 0.15s ease;
+}
+
+.home-quick-search:focus-within {
+    border-color: #93b8ff;
+}
+
+.home-quick-icon {
+    flex-shrink: 0;
+    color: #1d72fe;
+    font-size: 1.25rem;
+}
+
+.home-quick-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1rem;
+}
+
+.home-quick-search input::placeholder {
+    color: #94a3b8;
+}
+
+.home-quick-btn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 12px;
+    background: #1d72fe;
+    color: #fff;
+    font-size: 1.1rem;
+}
+
+.home-quick-btn:active {
+    background: #1559c9;
+}
+
+/* ── Search history ─────────────────────────────────────────────────── */
+
+.home-history {
+    overflow: hidden;
+}
+
+.home-history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 8px 4px 16px;
+}
+
+.home-history-head h2 {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.home-history-head button {
+    min-height: 36px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: #1d72fe;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.home-history ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.home-history li + li {
+    border-top: 1px solid #eef1f6;
+}
+
+.home-history li button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 54px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: #0f172a;
+    text-align: left;
+}
+
+.home-history li button:hover,
+.home-history li button:focus-visible {
+    background: #f8fafc;
+}
+
+.home-history-route {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.home-history-route span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-history-route .bi {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+.home-history-chevron {
+    flex-shrink: 0;
+    color: #1d72fe;
 }

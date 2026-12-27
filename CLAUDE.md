@@ -79,11 +79,12 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 
 ### Storage keys
 - localStorage: `token`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
+- localStorage also: `yathra_recent_searches`
 - sessionStorage: `yathra_bus_results_session`, `yathra_results_return`, plus `yathra_selected_stations_session` (HomeSection `SESSION_STATIONS_KEY`)
 - New keys use the `yathra_` prefix. Wrap JSON.parse and storage access in try/catch.
 
 ### Bus search (Home → results page → tracking)
-- Home (`HomeSection.jsx`) is only the search form. **Find buses** validates, saves the stations to `yathra_selected_stations_session`, and navigates to `/search?from=<id>&to=<id>`. Swap only swaps; it does not search.
+- Home (`HomeSection.jsx`), top to bottom: route card (From/To Choices.js selects with dots + dotted connector, × per row, swap on the divider, full-width **Find buses**; no date picker), "Bus name or number" box (opens `/buses?q=`), "Stop name" box (opens `/stops?q=`; hidden in demo), `SponsoredAdCard`, then Search history (`features/home/utils/recentSearches.js`, localStorage `yathra_recent_searches`, last 8; tap reopens results; empty shows the "Choose stops" prompt). **Find buses** validates, saves the route to history, saves the stations to `yathra_selected_stations_session`, and navigates to `/search?from=<id>&to=<id>`. Swap only swaps; it does not search.
 - `/search` renders `SearchResultsSection.jsx` (section `search-results`, public): a sticky top bar (back, From → To, "N buses · Today"; no title or sort, always departure order), then compact rows (`BusResultRow.jsx`) in one continuous list; only when ads are on is it split for a `SponsoredAdCard` after every 4 buses. Rows: dep ── duration ── arr, name + bus colour chip (`bus_color`; DB default is "Blue", so a wrong colour usually means missing data) + registration, status + days · km · fare. Order: upcoming buses first (the first gets a "Next bus" tag), then a "Departed earlier today" section (collapsed by default; open when returning from tracking), then "Not running today"; each in departure order. Buses within 2 h show "In 25 min"; with no upcoming buses a "No more buses today" note shows. It fetches from the URL params, so refresh and shared links work. AppHeader, DesktopNav and BottomNav are hidden there.
 - Back goes to `/` (stations stay filled from session). A row opens tracking with `previousSection = search?from=..&to=..`, so tracking Back returns to the results; `yathra_results_return` scrolls to the tapped row.
 - Time and sort helpers: `features/home/utils/busTime.js` (`parseTimeToMinutes`, `isPastTime`, `sortBuses`; Fastest sorts by `time_taken_raw`).

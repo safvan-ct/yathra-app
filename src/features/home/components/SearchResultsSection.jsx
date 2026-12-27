@@ -5,6 +5,7 @@ import useAds from "../../../shared/context/useAds";
 import BusResultRow from "./BusResultRow";
 import SponsoredAdCard from "./SponsoredAdCard";
 import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
+import { stripHtml } from "../utils/recentSearches";
 import "../styles/SearchResults.css";
 
 // Written by HomeSection when the user searches; holds { from, to } with { value, label }.
@@ -12,13 +13,6 @@ const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
 // Which row to scroll back to after returning from tracking.
 const RESULTS_RETURN_KEY = "yathra_results_return";
 const AD_EVERY = 4; // with ads on, an ad after every 4 buses
-
-const stripHtml = (html) => {
-	if (typeof html !== "string" || !html) return "";
-	const tmp = document.createElement("div");
-	tmp.innerHTML = html.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, "");
-	return (tmp.textContent || "").trim();
-};
 
 const readStationNames = (from, to) => {
 	try {
