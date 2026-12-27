@@ -39,6 +39,17 @@ export const AuthProvider = ({ children }) => {
 		initAuth();
 	}, [token]);
 
+	// api.js fires this when the backend says the login token expired (401).
+	useEffect(() => {
+		const onExpired = () => {
+			setUser(null);
+			setToken(null);
+		};
+
+		window.addEventListener("auth:expired", onExpired);
+		return () => window.removeEventListener("auth:expired", onExpired);
+	}, []);
+
 	const login = async (phone, pin) => {
 		try {
 			const res = await authService.login(phone, pin);

@@ -25,6 +25,7 @@ React 19, Vite 8, react-router-dom 7, axios, Bootstrap 5 + bootstrap-icons, choi
 Env (`.env`, see `.env.example`):
 - `VITE_API_BASE_URL`: falls back to `http://127.0.0.1:8000/api/v1`
 - `VITE_WHATSAPP_NUMBER`: contact link in ContributeSection
+- `VITE_API_APP_KEY`: optional, sent as `X-App-Key`; must match a backend `API_APP_KEYS` entry once the backend sets `API_APP_KEY_REQUIRED=true`. It is public in the bundle (bot filter, not a secret).
 
 ## Architecture
 
@@ -59,6 +60,8 @@ The features are auth, buses (search, trips, tracking), contributions, home, pro
 - The request interceptor adds `Authorization: Bearer <localStorage.token>`.
 - The response interceptor **returns `response.data`**, so callers get `{ status, message, data }` directly, not an axios response.
 - `status === false` is rejected as `{ message }`. HTTP errors are rejected as `new Error(message)`, so always read `err.message`.
+- A 401 on a request that carried a token (expired: user tokens last 30 days, or revoked) removes `token` and fires `window` event `auth:expired`; `AuthProvider` listens and clears `user`/`token`. A 401 without a token (wrong PIN) is a normal error.
+- 429 (rate limited) becomes "Too many requests. Please try again in N seconds." from `Retry-After`. Backend limits: public 60/min per IP, signed-in reads 120/min, writes 30/min, suggestions 10/hour, `per_page` max 100.
 - Hooks normalise list results with `Array.isArray(res) ? res : res.data || []`.
 
 ### Pattern: service, then hook, then component
