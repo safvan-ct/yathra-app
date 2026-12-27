@@ -91,9 +91,9 @@ const Dashboard = ({ navigateTo }) => {
 	// Protected routes redirect
 	useEffect(() => {
 		if (!PUBLIC_SECTIONS.has(activeSection) && !token) {
-			navigate("/");
+			navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
 		}
-	}, [activeSection, token, navigate]);
+	}, [activeSection, token, navigate, location.pathname, location.search]);
 
 	const handleTrackBus = (bus, fromSection) => {
 		setTrackedBus(bus);
@@ -103,7 +103,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	const handleSectionChange = (section) => {
 		if (!PUBLIC_SECTIONS.has(section) && !token) {
-			navigateTo("login");
+			navigateTo("login", section === "home" ? undefined : `/${section}`);
 			return;
 		}
 		navigate(section === "home" ? "/" : `/${section}`);
@@ -111,7 +111,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	// Full-screen pages have their own sticky top bar: no AppHeader and no DesktopNav.
 	// BottomNav (phones) shows on every page.
-	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking", "history"].includes(activeSection);
+	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking", "history", "contribute"].includes(activeSection);
 
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
@@ -198,7 +198,7 @@ const Dashboard = ({ navigateTo }) => {
 				/>
 			)}
 			{activeSection === "contribute" && (
-				<ContributeSection onOpenHistory={() => navigate("/history", { state: { from: "contribute" } })} />
+				<ContributeSection onBack={() => handleSectionChange("home")} onOpenHistory={() => navigate("/history", { state: { from: "contribute" } })} />
 			)}
 			{activeSection === "history" && (
 				<HistorySection

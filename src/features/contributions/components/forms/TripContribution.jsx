@@ -47,7 +47,7 @@ const TripContribution = ({ onSuccess }) => {
 	};
 
 	return (
-		<FormShell title="Add a trip timing" help="When a bus leaves and arrives on a route." error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
+		<FormShell error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
 			<SearchSelect label="Bus" value={bus} onChange={setBus} load={loadBuses} toOption={busOption} placeholder="Choose the bus" searchPlaceholder="Search by name or number" />
 			<SearchSelect label="Route" value={route} onChange={setRoute} load={loadRoutes} toOption={routeOption} placeholder="Choose the route" searchPlaceholder="Search by start or end stop" />
 

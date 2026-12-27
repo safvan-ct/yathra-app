@@ -35,7 +35,7 @@ const StationContribution = ({ onSuccess }) => {
 	};
 
 	return (
-		<FormShell title="Add a stop" help="A bus stop or stand that's missing." error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
+		<FormShell error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
 			<SearchSelect
 				label="State"
 				value={state}

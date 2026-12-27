@@ -1,8 +1,8 @@
 /**
- * Frame shared by every contribution form: title, one-line help, server error,
+ * Frame shared by every contribution form (title is in ContributeSection's top bar): server error,
  * fields, and a submit button that stays disabled until the form is valid.
  */
-const FormShell = ({ title, help, error, canSubmit, loading, onSubmit, children }) => {
+const FormShell = ({ error, canSubmit, loading, onSubmit, children }) => {
 	const handleSubmit = (e) => {
 		e.preventDefault();
 		if (canSubmit && !loading) onSubmit();
@@ -10,11 +10,6 @@ const FormShell = ({ title, help, error, canSubmit, loading, onSubmit, children 
 
 	return (
 		<form className="cf-form" onSubmit={handleSubmit} noValidate>
-			<header className="cf-head">
-				<h1 className="cf-title">{title}</h1>
-				{help && <p className="cf-help">{help}</p>}
-			</header>
-
 			{error && (
 				<div className="cf-alert" role="alert">
 					<i className="bi bi-exclamation-circle" aria-hidden="true"></i>

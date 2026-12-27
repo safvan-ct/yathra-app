@@ -52,7 +52,7 @@ const StopContribution = ({ onSuccess }) => {
 	};
 
 	return (
-		<FormShell title="Add a stop on a route" help="A stop the bus makes that isn't listed yet." error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
+		<FormShell error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
 			<SearchSelect
 				label="Route"
 				value={route}

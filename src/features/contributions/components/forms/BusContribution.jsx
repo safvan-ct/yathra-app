@@ -36,7 +36,7 @@ const BusContribution = ({ onSuccess }) => {
 	};
 
 	return (
-		<FormShell title="Add a bus" help="A bus that's missing from Yathra." error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
+		<FormShell error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
 			<TextField
 				label="Bus name"
 				value={form.bus_name}

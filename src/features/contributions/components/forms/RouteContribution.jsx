@@ -28,7 +28,7 @@ const RouteContribution = ({ onSuccess }) => {
 	};
 
 	return (
-		<FormShell title="Add a route" help="The way a bus goes between two stops." error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
+		<FormShell error={error} canSubmit={canSubmit} loading={submitLoading} onSubmit={submit}>
 			<SearchSelect label="From" value={origin} onChange={setOrigin} load={loadStations} toOption={stationOption} placeholder="Where the route starts" searchPlaceholder="Search stops" />
 			<SearchSelect
 				label="To"

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 import BusContribution from "./forms/BusContribution";
 import StationContribution from "./forms/StationContribution";
@@ -9,18 +9,19 @@ import SuccessPopup from "./forms/SuccessPopup";
 import { useProfile } from "../../profile/hooks/useProfile";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import { whatsappLink } from "../../auth/support";
+import "../../home/styles/SearchResults.css";
 import "../../home/styles/ListCard.css";
 import "../styles/ContributeSection.css";
 
 const CONTRIBUTION_TYPES = [
-	{ type: "bus", icon: "bi-bus-front", tone: "blue", title: "Bus", desc: "A bus name, number or type" },
-	{ type: "station", icon: "bi-geo-alt", tone: "green", title: "Stop", desc: "A bus stand or stop that's missing" },
-	{ type: "route", icon: "bi-signpost-2", tone: "purple", title: "Route", desc: "The way between two places" },
-	{ type: "stop", icon: "bi-pin-map", tone: "orange", title: "Stop on a route", desc: "Add a stop along a route" },
-	{ type: "trip", icon: "bi-clock", tone: "red", title: "Trip timing", desc: "When a bus leaves and arrives" },
+	{ type: "bus", icon: "bi-bus-front", tone: "blue", title: "Bus", desc: "A bus name, number or type", formTitle: "Add a bus", formHelp: "A bus that's missing from Yathra" },
+	{ type: "station", icon: "bi-geo-alt", tone: "green", title: "Stop", desc: "A bus stand or stop that's missing", formTitle: "Add a stop", formHelp: "A bus stop or stand that's missing" },
+	{ type: "route", icon: "bi-signpost-2", tone: "purple", title: "Route", desc: "The way between two places", formTitle: "Add a route", formHelp: "The way a bus goes between two stops" },
+	{ type: "stop", icon: "bi-pin-map", tone: "orange", title: "Stop on a route", desc: "Add a stop along a route", formTitle: "Add a stop on a route", formHelp: "A stop the bus makes that isn't listed" },
+	{ type: "trip", icon: "bi-clock", tone: "red", title: "Trip timing", desc: "When a bus leaves and arrives", formTitle: "Add a trip timing", formHelp: "When a bus leaves and arrives" },
 ];
 
-const ContributeSection = ({ onOpenHistory }) => {
+const ContributeSection = ({ onBack, onOpenHistory }) => {
 	const [type, setType] = useState(null);
 	const [popup, setPopup] = useState(null);
 
@@ -33,12 +34,15 @@ const ContributeSection = ({ onOpenHistory }) => {
 
 	const switchContribution = (selectedType) => {
 		setType(selectedType);
-		window.scrollTo({ top: 0, behavior: "smooth" });
+		window.scrollTo({ top: 0 });
 	};
 
 	const goBackToMenu = () => {
 		setType(null);
+		window.scrollTo({ top: 0 });
 	};
+
+	const current = CONTRIBUTION_TYPES.find((item) => item.type === type);
 
 	const onSuccess = (contributionType) => {
 		setPopup(contributionType);
@@ -149,7 +153,7 @@ const ContributeSection = ({ onOpenHistory }) => {
 	};
 
 	return (
-		<div id="section-contribute" className="app-section active">
+		<div id="section-contribute" className="sr-page">
 			{popup && (
 				<SuccessPopup
 					type={popup}
@@ -160,26 +164,25 @@ const ContributeSection = ({ onOpenHistory }) => {
 				/>
 			)}
 
-			<div className="contrib-page">
-				{!type && (
-					<header className="contrib-header">
-						<h1>Contribute</h1>
-						<p>Help other travellers find the right bus.</p>
-					</header>
-				)}
+			<header className="sr-topbar">
+				<button
+					type="button"
+					className="sr-back"
+					onClick={current ? goBackToMenu : onBack}
+					aria-label={current ? "Back to all suggestions" : "Back"}
+				>
+					<i className="bi bi-arrow-left"></i>
+				</button>
+				<div className="sr-route">
+					<h1 className="sr-route-names">
+						<span className="sr-route-name">{current ? current.formTitle : "Contribute"}</span>
+					</h1>
+					<div className="sr-route-count">{current ? current.formHelp : "Help other travellers find the right bus"}</div>
+				</div>
+			</header>
 
-				{!type ? (
-					renderMenu()
-				) : (
-					<div id="form-container" className="section-fade active">
-						<button type="button" className="contrib-back" onClick={goBackToMenu}>
-							<i className="bi bi-arrow-left" aria-hidden="true"></i>
-							All suggestions
-						</button>
-
-						{renderForm()}
-					</div>
-				)}
+			<div className="sr-body contrib-body">
+				{current ? <div className="section-fade active">{renderForm()}</div> : renderMenu()}
 			</div>
 		</div>
 	);

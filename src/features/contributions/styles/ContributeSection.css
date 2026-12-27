@@ -3,33 +3,8 @@
    WhatsApp card, "How it works". Forms keep their own styles (Forms.css).
    ========================================================================== */
 
-.contrib-page {
+.contrib-body {
 	max-width: 640px;
-	margin: 0 auto;
-	padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
-}
-
-@media (min-width: 768px) {
-	.contrib-page {
-		padding-bottom: 32px;
-	}
-}
-
-.contrib-header {
-	margin-bottom: 16px;
-}
-
-.contrib-header h1 {
-	margin: 0 0 2px;
-	color: #0f172a;
-	font-size: 1.375rem;
-	font-weight: 700;
-}
-
-.contrib-header p {
-	margin: 0;
-	color: #64748b;
-	font-size: 0.875rem;
 }
 
 .contrib-menu {
@@ -157,25 +132,6 @@
 }
 
 /* form view */
-.contrib-back {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	min-height: 40px;
-	margin-bottom: 12px;
-	padding: 0 14px 0 10px;
-	border: 1px solid #e2e8f0;
-	border-radius: 999px;
-	background: #fff;
-	color: #0f172a;
-	font-size: 0.875rem;
-	font-weight: 600;
-}
-
-.contrib-back:hover {
-	background: #f8fafc;
-}
-
 /* My contributions (opens /history) */
 .contrib-mine {
 	display: flex;

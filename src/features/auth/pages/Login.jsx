@@ -18,8 +18,8 @@ const Login = ({ navigateTo }) => {
 		setLoading(true);
 		setError("");
 		try {
+			// The /login route sends the user on once the token is set (App.jsx afterLogin).
 			await login(phone, pin);
-			navigateTo("dashboard");
 		} catch (err) {
 			setError(err.message || "Could not sign in. Check your number and PIN.");
 		} finally {

@@ -1,5 +1,5 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AuthProvider } from "./shared/context/AuthContext";
 import { useAuth } from "./shared/context/useAuth";
 import AdsProvider from "./shared/context/AdsProvider";
@@ -9,31 +9,34 @@ import ForgotPin from "./features/auth/pages/ForgotPin";
 import ResetPin from "./features/auth/pages/ResetPin";
 import Dashboard from "./pages/Dashboard";
 
+const AUTH_PATHS = ["/login", "/register", "/forgot-pin", "/reset-pin"];
+const AUTH_SCREENS = { login: "/login", register: "/register", forgotPin: "/forgot-pin", resetPin: "/reset-pin" };
+
+// Where to go after login: an in-app path only (no "//host", no auth page), else Home.
+const safeFrom = (value) => {
+	if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return "/";
+	const path = value.split(/[?#]/)[0];
+	return AUTH_PATHS.includes(path) ? "/" : value;
+};
+
 const AppContent = () => {
 	const { token, loading } = useAuth();
 	const navigate = useNavigate();
+	const location = useLocation();
 
-	const navigateTo = (screen) => {
-		switch (screen) {
-			case "dashboard":
-				navigate("/");
-				break;
-			case "login":
-				navigate("/login");
-				break;
-			case "register":
-				navigate("/register");
-				break;
-			case "forgotPin":
-				navigate("/forgot-pin");
-				break;
-			case "resetPin":
-				navigate("/reset-pin");
-				break;
-			default:
-				navigate("/");
+	// navigateTo("login", "/contribute") opens Login and returns to /contribute after it.
+	// Moving between auth pages keeps the page that asked for login.
+	const navigateTo = (screen, from) => {
+		const path = AUTH_SCREENS[screen];
+		if (!path) {
+			navigate("/");
+			return;
 		}
+		const keep = from ?? (AUTH_PATHS.includes(location.pathname) ? location.state?.from : undefined);
+		navigate(path, keep ? { state: { from: keep } } : undefined);
 	};
+
+	const afterLogin = safeFrom(location.state?.from);
 
 	if (loading) {
 		return (
@@ -68,7 +71,7 @@ const AppContent = () => {
 				path="/login"
 				element={
 					token ? (
-						<Navigate to="/" replace />
+						<Navigate to={afterLogin} replace />
 					) : (
 						<div className="auth-container">
 							<Login navigateTo={navigateTo} />
@@ -80,7 +83,7 @@ const AppContent = () => {
 				path="/register"
 				element={
 					token ? (
-						<Navigate to="/" replace />
+						<Navigate to={afterLogin} replace />
 					) : (
 						<div className="auth-container">
 							<Register navigateTo={navigateTo} />
@@ -92,7 +95,7 @@ const AppContent = () => {
 				path="/forgot-pin"
 				element={
 					token ? (
-						<Navigate to="/" replace />
+						<Navigate to={afterLogin} replace />
 					) : (
 						<div className="auth-container">
 							<ForgotPin navigateTo={navigateTo} />
@@ -104,7 +107,7 @@ const AppContent = () => {
 				path="/reset-pin"
 				element={
 					token ? (
-						<Navigate to="/" replace />
+						<Navigate to={afterLogin} replace />
 					) : (
 						<div className="auth-container">
 							<ResetPin navigateTo={navigateTo} />
