@@ -110,7 +110,7 @@ const Dashboard = ({ navigateTo }) => {
 	};
 
 	// Full-screen pages with their own top bar: no bottom/desktop nav.
-	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings"].includes(activeSection);
+	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking"].includes(activeSection);
 	const hideNav = activeSection === "tracking" || fullScreen;
 
 	if (isSectionHidden(activeSection)) {

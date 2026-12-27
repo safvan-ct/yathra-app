@@ -1,7 +1,7 @@
 .tracking-container {
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 68px);
+    min-height: 100vh;
     background: #f5f7fb;
     color: #172033;
     font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -9,73 +9,8 @@
 
 @supports (height: 100dvh) {
     .tracking-container {
-        min-height: calc(100dvh - 68px);
+        min-height: 100dvh;
     }
-}
-
-.tracking-header {
-    background: #ffffff;
-    color: #172033;
-    border-bottom: 1px solid #e7ebf2;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-}
-
-.tracking-header-inner {
-    min-height: 64px;
-    padding: 8px 16px;
-}
-
-.tracking-header .btn-back-tracking {
-    display: inline-flex;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #f1f5f9;
-    color: #334155;
-    font-size: 1rem;
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-.tracking-header .btn-back-tracking:hover {
-    background: #e8eef6;
-    transform: translateX(-2px);
-}
-
-.tracking-header-copy {
-    min-width: 0;
-}
-
-.tracking-bus-title {
-    color: #172033;
-    font-size: 0.96rem;
-    font-weight: 750;
-    line-height: 1.2;
-}
-
-.tracking-bus-number {
-    flex-shrink: 0;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: #f1f5f9;
-    color: #475569;
-    font-size: 0.64rem;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-}
-
-.tracking-title-meta {
-    display: block;
-    overflow: hidden;
-    color: #64748b;
-    font-size: 0.73rem;
-    font-weight: 500;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* Overall metrics card */
@@ -416,19 +351,7 @@
     display: none;
 }
 
-.tracking-header .dashboard-container {
-    max-width: 1000px;
-}
-
 @media (max-width: 575.98px) {
-    .tracking-header-inner {
-        min-height: 60px;
-        padding: 8px 14px;
-    }
-
-    .tracking-bus-title {
-        font-size: 0.9rem;
-    }
 
     .tracking-content {
         padding: 6px 12px 8px;
@@ -451,4 +374,37 @@
         padding-left: 6px !important;
         padding-bottom: 7px !important;
     }
+}
+
+/* Sticky bar (shared sr-topbar look): name + colour, route, reg · operator */
+.trk-topbar {
+    min-height: 72px;
+}
+
+.trk-topbar .sr-route {
+    padding: 8px 0;
+}
+
+.trk-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin-top: 1px;
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 500;
+}
+
+.trk-sub span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trk-sub .bi {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 0.75rem;
 }

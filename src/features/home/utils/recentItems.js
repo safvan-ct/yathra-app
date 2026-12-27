@@ -3,12 +3,15 @@
 
 export const RECENT_BUSES_KEY = "yathra_recent_buses";
 export const RECENT_STOPS_KEY = "yathra_recent_stops";
-const MAX_RECENT = 8;
+const MAX_RECENT = 5;
 
 export const loadRecent = (key) => {
 	try {
 		const parsed = JSON.parse(localStorage.getItem(key));
-		return Array.isArray(parsed) ? parsed.filter((item) => item?.id != null) : [];
+		// slice: lists saved before the limit was 5 (or by StopsSection) may be longer
+		return Array.isArray(parsed)
+			? parsed.filter((item) => item?.id != null).slice(0, MAX_RECENT)
+			: [];
 	} catch {
 		return [];
 	}

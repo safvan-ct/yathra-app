@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { tripService } from "../api/tripService";
 import { routeService } from "../api/routeService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
-import { parseRunningDays } from "../../home/utils/format";
+import BusColor from "../../home/components/BusColor";
+import { formatBusName, parseRunningDays } from "../../home/utils/format";
+import "../../home/styles/SearchResults.css";
 import "../styles/Tracking.css";
 
 // The API returns { data: ... } (lists sometimes nested once more).
@@ -285,33 +287,34 @@ const TrackingSection = ({ bus, onBack }) => {
 		busPositionPercent >= 100;
 	const busName = activeTrip?.bus?.bus_name || bus?.bus_name || "Bus";
 	const busNumber = activeTrip?.bus?.bus_number || bus?.bus_number || "";
+	const busColor = activeTrip?.bus?.bus_color || bus?.bus_color || "";
+	const operatorName = activeTrip?.bus?.operator?.name || bus?.operator?.name || "";
 	const originName = activeTrip?.route?.origin?.name || "Origin";
 	const destName = activeTrip?.route?.destination?.name || "Destination";
 
 	return (
 		<div className="tracking-container section-fade">
-			<div className="tracking-header">
-				<div className="dashboard-container tracking-header-inner d-flex align-items-center gap-3">
-					<button
-						className="btn btn-back-tracking p-0 border-0"
-						onClick={onBack}
-						aria-label="Go Back"
-					>
-						<i className="bi bi-arrow-left"></i>
-					</button>
-					<div className="tracking-header-copy">
-						<div className="d-flex align-items-center gap-2">
-							<h1 className="tracking-bus-title mb-0 text-truncate">
-								{busName}
-							</h1>
-							{busNumber && <span className="tracking-bus-number">{busNumber}</span>}
-						</div>
-						<span className="tracking-title-meta text-truncate">
-							{originName} <i className="bi bi-arrow-right mx-1"></i> {destName}
-						</span>
+			<header className="sr-topbar trk-topbar">
+				<button type="button" className="sr-back" onClick={onBack} aria-label="Back">
+					<i className="bi bi-arrow-left"></i>
+				</button>
+				<div className="sr-route">
+					<h1 className="sr-route-names">
+						<span className="sr-route-name">{formatBusName(busName)}</span>
+						{busColor && <BusColor value={busColor} />}
+					</h1>
+					<div className="trk-sub">
+						<span>{originName}</span>
+						<i className="bi bi-arrow-right" aria-label="to"></i>
+						<span>{destName}</span>
 					</div>
+					{(busNumber || operatorName) && (
+						<div className="sr-route-count">
+							{[busNumber, operatorName].filter(Boolean).join(" · ")}
+						</div>
+					)}
 				</div>
-			</div>
+			</header>
 
 			<div className="dashboard-container tracking-content px-1 px-sm-1">
 				{/* 1. Active Segment Info Banner */}
