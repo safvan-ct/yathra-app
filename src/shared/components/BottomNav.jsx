@@ -1,3 +1,4 @@
+import { isSectionHidden } from "../config/demoMode";
 import "../styles/Navigation.css";
 
 const BottomNav = ({ activeSection, setActiveSection }) => {
@@ -36,7 +37,7 @@ const BottomNav = ({ activeSection, setActiveSection }) => {
 
 	return (
 		<nav className="bottom-nav-dashboard d-md-none">
-			{navItems.map((item) => {
+			{navItems.filter((item) => !isSectionHidden(item.id)).map((item) => {
 				const isActive =
 					activeSection === item.id ||
 					(item.id === "buses" && activeSection === "bus-trips") ||
