@@ -1,60 +1,441 @@
-.contribution-card {
-    background: #fff;
-    border-radius: 0.5rem;
-    padding: 1rem;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+/* ==========================================================================
+   Contribution forms (cf-*): FormShell, TextField, SearchSelect, ChipGroup.
+   Tokens: ink #0f172a · label #334155 · muted #64748b · line #e2e8f0
+           primary #1d72fe · danger #be123c
+   ========================================================================== */
+
+.cf-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 }
 
-.form-floating>.form-control:focus~label,
-.form-floating>.form-control:not(:placeholder-shown)~label,
-.form-floating>.form-select~label {
-    color: #0d6efd;
-    opacity: 0.8;
+.cf-head {
+	padding: 0 2px;
 }
 
-.form-textarea-md {
-    height: 80px;
+.cf-title {
+	margin: 0 0 2px;
+	color: #0f172a;
+	font-size: 1.375rem;
+	font-weight: 700;
 }
 
-.spinner-xs {
-    width: 0.7rem;
-    height: 0.7rem;
-    vertical-align: middle;
+.cf-help {
+	margin: 0;
+	color: #64748b;
+	font-size: 0.875rem;
 }
 
-.text-xs {
-    font-size: 0.7rem;
+.cf-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	padding: 12px 14px;
+	border: 1px solid #fecdd3;
+	border-radius: 12px;
+	background: #fff1f2;
+	color: #be123c;
+	font-size: 0.875rem;
 }
 
-.day-selector-btn {
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    border-radius: 6px;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.15s;
-    background: #fff;
-    border: 1.5px solid #dee2e6;
-    color: #6c757d;
+.cf-alert i {
+	margin-top: 1px;
 }
 
-.day-selector-btn.active {
-    background: #0d6efd;
-    border-color: #0d6efd;
-    color: #fff;
+.cf-card {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 16px;
+	border: 1px solid #e6ebf2;
+	border-radius: 16px;
+	background: #fff;
 }
 
-.day-selector-btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
+/* field basics */
+.cf-field {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
 }
 
-/* Success Popup Styles */
+.cf-label {
+	color: #334155;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.cf-hint {
+	color: #64748b;
+	font-size: 0.8125rem;
+}
+
+.cf-error-text {
+	color: #be123c;
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.cf-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+/* text input */
+.cf-input-wrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.cf-input {
+	width: 100%;
+	min-height: 48px;
+	padding: 0 14px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #fff;
+	color: #0f172a;
+	font-size: 1rem;
+}
+
+.cf-input::placeholder {
+	color: #94a3b8;
+}
+
+.cf-input:focus,
+.cf-select:focus-visible,
+.cf-picker-input:focus {
+	border-color: #1d72fe;
+	outline: none !important;
+	box-shadow: 0 0 0 3px rgba(29, 114, 254, 0.18) !important;
+}
+
+.has-error .cf-input,
+.has-error .cf-select {
+	border-color: #be123c;
+}
+
+.cf-input-wrap:has(.cf-suffix) .cf-input {
+	padding-right: 48px;
+}
+
+.cf-suffix {
+	position: absolute;
+	right: 14px;
+	color: #64748b;
+	font-size: 0.875rem;
+	pointer-events: none;
+}
+
+/* search select: closed */
+.cf-select-row {
+	position: relative;
+}
+
+.cf-select {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 48px;
+	padding: 6px 14px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #fff;
+	color: #0f172a;
+	text-align: left;
+}
+
+.cf-select.has-value {
+	padding-right: 48px;
+}
+
+.cf-select:disabled {
+	background: #f8fafc;
+	cursor: not-allowed;
+}
+
+.cf-select-text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.cf-select-value {
+	overflow: hidden;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cf-select-sub {
+	overflow: hidden;
+	color: #64748b;
+	font-size: 0.8125rem;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cf-select-placeholder {
+	color: #94a3b8;
+	font-size: 1rem;
+}
+
+.cf-select-chevron {
+	color: #64748b;
+}
+
+.cf-select-clear {
+	position: absolute;
+	top: 50%;
+	right: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 40px;
+	height: 40px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #64748b;
+	transform: translateY(-50%);
+}
+
+.cf-select-clear:hover {
+	background: #f1f5f9;
+}
+
+/* search select: open */
+.cf-picker {
+	overflow: hidden;
+	border: 1px solid #1d72fe;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 0 0 3px rgba(29, 114, 254, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.cf-picker-search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding-left: 14px;
+	border-bottom: 1px solid #eef1f6;
+	color: #64748b;
+}
+
+.cf-picker-input {
+	flex: 1;
+	min-width: 0;
+	min-height: 48px;
+	border: 0;
+	background: transparent;
+	color: #0f172a;
+	font-size: 1rem;
+}
+
+.cf-picker-input:focus {
+	box-shadow: none !important;
+}
+
+.cf-picker-input::-webkit-search-cancel-button {
+	display: none;
+}
+
+.cf-picker-close {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	background: transparent;
+	color: #64748b;
+}
+
+.cf-picker-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cf-picker-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 52px;
+	padding: 6px 14px;
+	color: #0f172a;
+	cursor: pointer;
+}
+
+.cf-picker-option + .cf-picker-option {
+	border-top: 1px solid #f1f5f9;
+}
+
+.cf-picker-option.is-active {
+	background: #f1f6ff;
+}
+
+.cf-picker-option.is-selected i {
+	color: #1d72fe;
+}
+
+.cf-picker-state {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	min-height: 56px;
+	padding: 10px 14px;
+	color: #64748b;
+	font-size: 0.875rem;
+	text-align: center;
+}
+
+.cf-picker-state button {
+	padding: 4px 12px;
+	border: 1px solid #1d72fe;
+	border-radius: 999px;
+	background: transparent;
+	color: #1d72fe;
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+/* chips */
+.cf-chips,
+.cf-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.cf-chip,
+.cf-preset {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 40px;
+	padding: 0 14px;
+	border: 1px solid #e2e8f0;
+	border-radius: 999px;
+	background: #fff;
+	color: #334155;
+	font-size: 0.875rem;
+	font-weight: 500;
+}
+
+.cf-chip:hover,
+.cf-preset:hover {
+	border-color: #cbd5e1;
+}
+
+.cf-chip.is-on {
+	border-color: #1d72fe;
+	background: #1d72fe;
+	color: #fff;
+	font-weight: 600;
+}
+
+.cf-swatch {
+	width: 14px;
+	height: 14px;
+	border: 1px solid rgba(15, 23, 42, 0.2);
+	border-radius: 50%;
+}
+
+.cf-chip.is-on .cf-swatch {
+	border-color: rgba(255, 255, 255, 0.9);
+}
+
+.cf-preset {
+	min-height: 34px;
+	padding: 0 12px;
+	color: #1d4ed8;
+	font-size: 0.8125rem;
+}
+
+.cf-preset.is-on {
+	border-color: #bfd3ff;
+	background: #eef4ff;
+	font-weight: 600;
+}
+
+/* days */
+.cf-days {
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 6px;
+	margin-bottom: 4px;
+}
+
+.cf-day {
+	aspect-ratio: 1;
+	max-height: 44px;
+	border: 1px solid #e2e8f0;
+	border-radius: 50%;
+	background: #fff;
+	color: #64748b;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.cf-day.is-on {
+	border-color: #1d72fe;
+	background: #1d72fe;
+	color: #fff;
+}
+
+/* submit: stays in view above the floating bottom menu on phones */
+.cf-submit-bar {
+	position: sticky;
+	bottom: calc(84px + env(safe-area-inset-bottom));
+	z-index: 5;
+	margin: 0 -4px;
+	padding: 12px 4px 4px;
+	background: linear-gradient(to bottom, rgba(240, 242, 246, 0), #f0f2f6 14px);
+}
+
+@media (min-width: 768px) {
+	.cf-submit-bar {
+		bottom: 16px;
+	}
+}
+
+.cf-submit {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 52px;
+	border: 0;
+	border-radius: 14px;
+	background: #1d72fe;
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 600;
+	box-shadow: 0 6px 16px rgba(29, 114, 254, 0.25);
+}
+
+.cf-submit:disabled {
+	background: #cbd5e1;
+	box-shadow: none;
+	cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Success popup (SuccessPopup.jsx)
+   ========================================================================== */
+
 .sp-overlay {
     position: fixed;
     inset: 0;

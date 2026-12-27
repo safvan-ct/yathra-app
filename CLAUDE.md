@@ -20,7 +20,7 @@ Verify changes with `npm run lint` and `npm run build`. There are no tests.
 
 ## Stack
 
-React 19, Vite 8, react-router-dom 7, axios, Bootstrap 5 + bootstrap-icons, choices.js (searchable selects).
+React 19, Vite 8, react-router-dom 7, axios, Bootstrap 5 + bootstrap-icons, choices.js (searchable selects on Home and Stops only; the contribution forms use their own `SearchSelect`).
 
 Env (`.env`, see `.env.example`):
 - `VITE_API_BASE_URL`: falls back to `http://127.0.0.1:8000/api/v1`
@@ -73,7 +73,7 @@ The features are auth, buses (search, trips, tracking), contributions, home, pro
 export const xService = { list: async (params = {}) => await api.get("/x", { params }) };
 // features/x/hooks/useX.js: useState for data/loading/error, useCallback fetchers, try/catch/finally
 ```
-See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation. Components never import `shared/api/api` directly. Existing services: `busService`, `tripService`, `routeService` (buses); `stopService` (stops); `contributionService`, `stationService`, `locationService` (states/districts/cities) (contributions). Search calls accept an abort `signal` (`stationService.getStations` and `routeService.*` take `{ params, signal }`; `busService.getAllBuses(params, signal)`) so searchable selects can cancel requests.
+See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation. Components never import `shared/api/api` directly. Existing services: `busService`, `tripService`, `routeService` (buses); `stopService` (stops); `contributionService`, `stationService`, `locationService` (states/districts/cities, `getX(params, signal)`) (contributions). Search calls accept an abort `signal` (`stationService.getStations` and `routeService.*` take `{ params, signal }`; `busService.getAllBuses(params, signal)`) so searchable selects can cancel requests.
 
 ### Auth
 `AuthProvider` in `AuthContext.jsx`; import the hook from `shared/context/useAuth` (`useAuth()`). Context files export only components (Vite fast refresh), so the context object and hooks live in their own files. Values: `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset by support: `ForgotPin.jsx` links to WhatsApp. The OTP reset (`ResetPin.jsx`, `sendOtp`, `verifyOtp`, `resetPin`) is kept but unused until the backend can send SMS (its API returns 503). The profile comes from `GET /user/me`. Auth pages (Login, Register, Forgot PIN) share `components/AuthLayout.jsx` (clean white, full screen on phones, centred card from 576px; back arrow, brand, title/subtitle, WhatsApp help footer) and `components/AuthFields.jsx` (`PhoneField` +91 with 10 digits, `PinField` 4–8 digits with show/hide to match backend `UserLoginRequest`, `TextField`, `AuthError`, `SubmitButton`, disabled until the fields are valid). The support WhatsApp number/link comes from `features/auth/support.js`. ResetPin (unused) still uses the old `.login-card`/`.btn-otp` styles.
@@ -98,13 +98,20 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 - `GET /trips/buses` returns `days_of_week` as a JSON string, Sun..Sat (`[1,1,1,1,1,1,1]`); rows hide the days if it is missing.
 
 ### Contributions
-`POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`. The menu (`ContributeSection.jsx`, list from `CONTRIBUTION_TYPES`) uses the ListCard style, then a WhatsApp card (`whatsappLink` from `features/auth/support.js`), `SponsoredAdCard`, and a "How it works" box; its CSS classes are `contrib-*`.
+`POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`. The menu (`ContributeSection.jsx`, list from `CONTRIBUTION_TYPES`) uses the ListCard style, then a WhatsApp card (`whatsappLink` from `features/auth/support.js`), `SponsoredAdCard`, and a "How it works" box; its CSS classes are `contrib-*`. A "My contributions" card on top (count + points from `useProfile` = `GET /user/me`) opens `/history`.
+- Forms (Bus, Stop = station, Route, Stop on a route, Trip) are built from `components/fields/`: `FormShell` (title, help, error box, sticky "Send suggestion" button above the BottomNav, disabled until the form is valid), `TextField` (label above, hint, error, unit suffix), `ChipGroup` (radio pills for fixed choices, optional colour swatch) and `SearchSelect` (inline combobox: tap opens a search box with **at most 5 API results**, 300 ms debounce, abort on new query, ↑/↓/Enter/Esc, disabled with a hint until the field it depends on is picked).
+- `fields/options.js` holds `PICKER_LIMIT = 5`, the loaders (`loadStations`, `loadRoutes`, `loadBuses`, `loadStates`, `loadDistricts(stateId)`, `loadCities(districtId)`, all `(query, signal)` with `per_page: 5`), `getRouteStops(routeId)` (cached per route, filtered in the browser), and option builders `{ id, label, sub }` (stop sub = area; route sub = "Via Koomanchira" from `path_signature`, or "Direct").
+- Payload keys match `../yathra-backend/app/Http/Requests/StoreSuggestionRequest.php` (trip times `H:i`, `days_of_week` 7 flags Sun..Sat). Styles: `styles/Forms.css` (`cf-*`; `sp-*` = `SuccessPopup`).
+
+### Account (profile + history)
+- `/profile` (`ProfileSection.jsx`, tab "Account"): initials avatar, name, phone `+91 98765 43210`, trust pill (icon + word), 3 stat tiles (contributions, points, trust score) from `GET /user/me`, then ListCard rows: My contributions, Show ads switch (not in demo), Help on WhatsApp, Log out.
+- `/history` (`HistorySection.jsx`, full-screen, `GET /suggestions` 10 per page, next page loads when the end scrolls into view): the shared `sr-topbar` ("My contributions", "N sent · M points"), one ListCard of rows (type icon tile, title, "Bus · 5m ago", status pill icon + word: In review / Approved / Not approved / Flagged, "+10 points" when approved), then `SponsoredAdCard`. A row opens a bottom sheet (`hist-*` classes, z-index above BottomNav, Esc closes) with the status message, the admin review note, and the proposed fields in plain words per type. Opened with `navigate("/history", { state: { from } })`; Back returns to `contribute` or `profile` (default).
 
 ## Conventions
 - Tabs for indentation, double quotes, semicolons.
 - Components are `.jsx` arrow functions with a default export. Services and hooks are `.js` with named exports.
 - Prefer Bootstrap utility classes and `bi bi-*` icons. Put custom CSS in the feature's `styles/` file. Shared animations and theme live in `shared/styles/theme.css`.
-- Design mobile-first: `BottomNav` is the primary nav (Home, Contribute, Tickets; Buses and Stops are reached from Home's find boxes; Contribute sends guests to login) and `DesktopNav` is used on wide screens. **BottomNav shows on every page.** Home is highlighted on the search-flow pages (`HOME_FLOW` in BottomNav). The full-screen pages (search-results, find-bus, find-stop, bus-trips, stop-timings, tracking; `fullScreen` in Dashboard) hide AppHeader and DesktopNav and keep 88px of bottom padding on phones so the floating menu covers nothing.
+- Design mobile-first: `BottomNav` is the primary nav (Home, Contribute, Tickets, Account; Buses and Stops are reached from Home's find boxes; Contribute and Account send guests to login) and `DesktopNav` is used on wide screens. **BottomNav shows on every page.** Home is highlighted on the search-flow pages (`HOME_FLOW` in BottomNav), Account on profile and history (`ACCOUNT_FLOW`). The full-screen pages (search-results, find-bus, find-stop, bus-trips, stop-timings, tracking, history; `fullScreen` in Dashboard) hide AppHeader and DesktopNav and keep 88px of bottom padding on phones so the floating menu covers nothing.
 - Show user-facing errors from `err.message`.
 
 ## Checklist: adding a new section

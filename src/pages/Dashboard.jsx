@@ -111,7 +111,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	// Full-screen pages have their own sticky top bar: no AppHeader and no DesktopNav.
 	// BottomNav (phones) shows on every page.
-	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking"].includes(activeSection);
+	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking", "history"].includes(activeSection);
 
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
@@ -197,12 +197,20 @@ const Dashboard = ({ navigateTo }) => {
 					onBack={() => navigate(previousSection === "home" ? "/" : `/${previousSection}`)}
 				/>
 			)}
-			{activeSection === "contribute" && <ContributeSection />}
+			{activeSection === "contribute" && (
+				<ContributeSection onOpenHistory={() => navigate("/history", { state: { from: "contribute" } })} />
+			)}
 			{activeSection === "history" && (
-				<HistorySection setActiveSection={handleSectionChange} />
+				<HistorySection
+					setActiveSection={handleSectionChange}
+					onBack={() => handleSectionChange(location.state?.from === "contribute" ? "contribute" : "profile")}
+				/>
 			)}
 			{activeSection === "profile" && (
-				<ProfileSection navigateTo={navigateTo} />
+				<ProfileSection
+					navigateTo={navigateTo}
+					onOpenHistory={() => navigate("/history", { state: { from: "profile" } })}
+				/>
 			)}
 
 			<BottomNav

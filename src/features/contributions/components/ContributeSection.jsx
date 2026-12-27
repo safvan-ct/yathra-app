@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useStations } from "../hooks/useStations";
-import { useBuses } from "../../buses/hooks/useBuses";
 
 import BusContribution from "./forms/BusContribution";
 import StationContribution from "./forms/StationContribution";
@@ -8,6 +6,7 @@ import RouteContribution from "./forms/RouteContribution";
 import StopContribution from "./forms/StopContribution";
 import TripContribution from "./forms/TripContribution";
 import SuccessPopup from "./forms/SuccessPopup";
+import { useProfile } from "../../profile/hooks/useProfile";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import { whatsappLink } from "../../auth/support";
 import "../../home/styles/ListCard.css";
@@ -21,18 +20,16 @@ const CONTRIBUTION_TYPES = [
 	{ type: "trip", icon: "bi-clock", tone: "red", title: "Trip timing", desc: "When a bus leaves and arrives" },
 ];
 
-const ContributeSection = () => {
+const ContributeSection = ({ onOpenHistory }) => {
 	const [type, setType] = useState(null);
 	const [popup, setPopup] = useState(null);
 
-	useStations();
-	const { getAllBuses } = useBuses();
+	const { profile, fetchProfile } = useProfile();
 
 	useEffect(() => {
-		if (type === "stop" || type === "trip") {
-			getAllBuses();
-		}
-	}, [type, getAllBuses]);
+		if (!type) fetchProfile();
+	}, [type, fetchProfile]);
+
 
 	const switchContribution = (selectedType) => {
 		setType(selectedType);
@@ -47,8 +44,25 @@ const ContributeSection = () => {
 		setPopup(contributionType);
 	};
 
+	const mineSummary = profile
+		? `${profile.contribution_count ?? 0} sent · ${profile.total_points ?? 0} points`
+		: "Your suggestions and points";
+
 	const renderMenu = () => (
 		<div className="contrib-menu section-fade active">
+			{onOpenHistory && (
+				<button type="button" className="contrib-mine" onClick={onOpenHistory}>
+					<span className="contrib-icon contrib-icon-mine" aria-hidden="true">
+						<i className="bi bi-star-fill"></i>
+					</span>
+					<span className="contrib-text">
+						<span className="contrib-title">My contributions</span>
+						<span className="contrib-desc">{mineSummary}</span>
+					</span>
+					<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
+				</button>
+			)}
+
 			<section className="list-card" aria-labelledby="contrib-add-title">
 				<div className="list-card-head">
 					<h2 id="contrib-add-title">What do you want to add?</h2>

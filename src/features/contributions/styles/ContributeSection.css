@@ -175,3 +175,28 @@
 .contrib-back:hover {
 	background: #f8fafc;
 }
+
+/* My contributions (opens /history) */
+.contrib-mine {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	min-height: 68px;
+	padding: 10px 16px;
+	border: 1px solid #cfe0ff;
+	border-radius: 16px;
+	background: #f5f9ff;
+	color: #0f172a;
+	text-align: left;
+}
+
+.contrib-mine:hover,
+.contrib-mine:focus-visible {
+	background: #e8f0ff;
+}
+
+.contrib-icon-mine {
+	background: #1d72fe;
+	color: #fff;
+}
