@@ -50,6 +50,7 @@ const AppContent = () => {
 			{/* Dashboard sub-sections as routes */}
 			<Route path="/" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/home" element={<Dashboard navigateTo={navigateTo} />} />
+			<Route path="/search" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/buses" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/buses/:busId/trips" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/stops" element={<Dashboard navigateTo={navigateTo} />} />

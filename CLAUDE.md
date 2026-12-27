@@ -25,12 +25,14 @@ React 19, Vite 8, react-router-dom 7, axios, Bootstrap 5 + bootstrap-icons, choi
 Env (`.env`, see `.env.example`):
 - `VITE_API_BASE_URL`: falls back to `http://127.0.0.1:8000/api/v1`
 - `VITE_WHATSAPP_NUMBER`: contact link in ContributeSection
+- A **CORS error** in dev means the backend does not allow the page origin: `../yathra-backend/.env` needs `CORS_ALLOWED_ORIGINS` with the exact dev origin (e.g. `http://localhost:5173`; add `5174` etc. if Vite picks another port). The backend sends no CORS headers when the list is empty.
+- **Random "Something went wrong on our side" (500) in dev**: the local backend (Laragon, Apache + php-cgi) sometimes fails to read `.env` under concurrent requests and falls back to defaults (production + missing sqlite). Fix: `php artisan config:cache` in `../yathra-backend` (done 2026-12-27). **Re-run it after every backend `.env` change** (or `config:clear` to undo).
 - `VITE_API_APP_KEY`: optional, sent as `X-App-Key`; must match a backend `API_APP_KEYS` entry once the backend sets `API_APP_KEY_REQUIRED=true`. It is public in the bundle (bot filter, not a secret).
 
 ## Architecture
 
 ### Routing: one Dashboard, many sections
-- `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
+- `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/search`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
 - `src/pages/Dashboard.jsx`: `getActiveSection()` maps the pathname to a section key and renders exactly one section component. It also:
   - gates sections behind login with one allowlist, `PUBLIC_SECTIONS` (top of the file), used by both the redirect `useEffect` and `handleSectionChange`.
   - keeps the tracked bus (`trackedBus`) and the section to return to (`previousSection`) for `TrackingSection`.
@@ -77,8 +79,15 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 
 ### Storage keys
 - localStorage: `token`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
-- sessionStorage: `yathra_bus_results_session`, plus HomeSection keys (`SESSION_STATIONS_KEY`, `HOME_RETURN_KEY`)
+- sessionStorage: `yathra_bus_results_session`, `yathra_results_return`, plus `yathra_selected_stations_session` (HomeSection `SESSION_STATIONS_KEY`)
 - New keys use the `yathra_` prefix. Wrap JSON.parse and storage access in try/catch.
+
+### Bus search (Home → results page → tracking)
+- Home (`HomeSection.jsx`) is only the search form. **Find buses** validates, saves the stations to `yathra_selected_stations_session`, and navigates to `/search?from=<id>&to=<id>`. Swap only swaps; it does not search.
+- `/search` renders `SearchResultsSection.jsx` (section `search-results`, public): a sticky top bar (back, From → To, "N buses · Today"; no title or sort, always departure order), then compact rows (`BusResultRow.jsx`) in one continuous list; only when ads are on is it split for a `SponsoredAdCard` after every 4 buses. Rows: dep ── duration ── arr, name + bus colour chip (`bus_color`; DB default is "Blue", so a wrong colour usually means missing data) + registration, status + days · km · fare. Order: upcoming buses first (the first gets a "Next bus" tag), then a "Departed earlier today" section (collapsed by default; open when returning from tracking), then "Not running today"; each in departure order. Buses within 2 h show "In 25 min"; with no upcoming buses a "No more buses today" note shows. It fetches from the URL params, so refresh and shared links work. AppHeader, DesktopNav and BottomNav are hidden there.
+- Back goes to `/` (stations stay filled from session). A row opens tracking with `previousSection = search?from=..&to=..`, so tracking Back returns to the results; `yathra_results_return` scrolls to the tapped row.
+- Time and sort helpers: `features/home/utils/busTime.js` (`parseTimeToMinutes`, `isPastTime`, `sortBuses`; Fastest sorts by `time_taken_raw`).
+- `GET /trips/buses` returns `days_of_week` as a JSON string, Sun..Sat (`[1,1,1,1,1,1,1]`); rows hide the days if it is missing.
 
 ### Contributions
 `POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`.

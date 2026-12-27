@@ -1,0 +1,274 @@
+import { useEffect, useMemo, useState } from "react";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { useBuses } from "../../buses/hooks/useBuses";
+import useAds from "../../../shared/context/useAds";
+import BusResultRow from "./BusResultRow";
+import SponsoredAdCard from "./SponsoredAdCard";
+import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
+import "../styles/SearchResults.css";
+
+// Written by HomeSection when the user searches; holds { from, to } with { value, label }.
+const SESSION_STATIONS_KEY = "yathra_selected_stations_session";
+// Which row to scroll back to after returning from tracking.
+const RESULTS_RETURN_KEY = "yathra_results_return";
+const AD_EVERY = 4; // with ads on, an ad after every 4 buses
+
+const stripHtml = (html) => {
+	if (typeof html !== "string" || !html) return "";
+	const tmp = document.createElement("div");
+	tmp.innerHTML = html.replace(/<small\b[^>]*>[\s\S]*?<\/small>/gi, "");
+	return (tmp.textContent || "").trim();
+};
+
+const readStationNames = (from, to) => {
+	try {
+		const saved = JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
+		return {
+			from: String(saved.from?.value) === String(from) ? stripHtml(saved.from?.label) : "",
+			to: String(saved.to?.value) === String(to) ? stripHtml(saved.to?.label) : "",
+		};
+	} catch {
+		return { from: "", to: "" };
+	}
+};
+
+const isRunningToday = (bus) =>
+	bus.is_running_today == 1 || bus.is_running_today === undefined;
+
+const busKey = (bus) => String(bus.id ?? bus.trip_id ?? bus.bus_number ?? "");
+
+const SearchResultsSection = ({ onBack, onBusClick }) => {
+	const [searchParams] = useSearchParams();
+	const from = searchParams.get("from") || "";
+	const to = searchParams.get("to") || "";
+	const routeKey = `${from}|${to}`;
+
+	const { adsEnabled } = useAds();
+	// The route the current results belong to; until it matches, show the spinner
+	// (useBuses starts with the last cached search, which may be another route).
+	const [loadedKey, setLoadedKey] = useState(null);
+	// Departed buses start collapsed, except when returning from tracking
+	// (the bus to scroll back to may be in that section).
+	const [showDeparted, setShowDeparted] = useState(() => {
+		try {
+			return Boolean(sessionStorage.getItem(RESULTS_RETURN_KEY));
+		} catch {
+			return false;
+		}
+	});
+	const { buses, loading, error, searchBuses } = useBuses();
+
+	const names = useMemo(() => readStationNames(from, to), [from, to]);
+
+	const runSearch = () => {
+		searchBuses(from, to).then(() => setLoadedKey(routeKey));
+	};
+
+	useEffect(() => {
+		if (!from || !to) return;
+		searchBuses(from, to).then(() => setLoadedKey(`${from}|${to}`));
+	}, [from, to, searchBuses]);
+
+	const ready = loadedKey === routeKey && !loading;
+	const sortedBuses = useMemo(
+		() => (ready ? sortBuses(buses, "departure_time") : []),
+		[ready, buses],
+	);
+
+	// Split into upcoming / departed / not running today (each in departure order).
+	// The first upcoming bus is the "next bus".
+	const sections = useMemo(() => {
+		const now = new Date();
+		const nowMin = now.getHours() * 60 + now.getMinutes();
+		const info = new Map();
+		const upcoming = [];
+		const departed = [];
+		const notRunning = [];
+		for (const bus of sortedBuses) {
+			if (!isRunningToday(bus)) {
+				notRunning.push(bus);
+				info.set(bus, { departed: false, minutesTo: null });
+			} else if (isPastTime(bus.departure_time)) {
+				departed.push(bus);
+				info.set(bus, { departed: true, minutesTo: null });
+			} else {
+				upcoming.push(bus);
+				const depMin = parseTimeToMinutes(bus.departure_time);
+				info.set(bus, {
+					departed: false,
+					minutesTo: depMin === 9999 ? null : Math.max(depMin - nowMin, 0),
+				});
+			}
+		}
+		return { info, upcoming, departed, notRunning, nextBus: upcoming[0] ?? null };
+	}, [sortedBuses]);
+
+	// Back from tracking: scroll to the bus that was opened.
+	useEffect(() => {
+		if (!ready) return;
+		let saved = null;
+		try {
+			const raw = sessionStorage.getItem(RESULTS_RETURN_KEY);
+			if (raw) saved = JSON.parse(raw);
+		} catch { /* ignore a broken value */ }
+		if (!saved) return;
+
+		const frameId = window.requestAnimationFrame(() => {
+			const row = Array.from(
+				document.querySelectorAll("#section-search-results [data-home-bus-id]"),
+			).find((el) => el.dataset.homeBusId === String(saved.busId));
+			if (row) {
+				row.scrollIntoView({ behavior: "smooth", block: "center" });
+			} else if (Number.isFinite(saved.scrollY)) {
+				window.scrollTo({ top: saved.scrollY, behavior: "smooth" });
+			}
+			try {
+				sessionStorage.removeItem(RESULTS_RETURN_KEY);
+			} catch { /* best-effort: ignore failure */ }
+		});
+		return () => window.cancelAnimationFrame(frameId);
+	}, [ready, sortedBuses]);
+
+	const handleBusClick = (bus) => {
+		try {
+			sessionStorage.setItem(
+				RESULTS_RETURN_KEY,
+				JSON.stringify({ busId: busKey(bus), scrollY: window.scrollY }),
+			);
+		} catch { /* best-effort: ignore failure */ }
+		onBusClick?.(bus);
+	};
+
+	if (!from || !to) return <Navigate to="/" replace />;
+
+	// Renders one section's cards. With ads on, the cards are split so an ad sits
+	// after every AD_EVERY buses (counted across the whole page).
+	// start = how many buses come before this section (for ad placement).
+	const renderSection = (list, keyPrefix, start) => {
+		if (list.length === 0) return null;
+		const out = [];
+		let group = [];
+		const flush = () => {
+			if (group.length) out.push(<div key={`${keyPrefix}-g${out.length}`} className="bus-row-group">{group}</div>);
+			group = [];
+		};
+		list.forEach((bus, i) => {
+			const position = start + i + 1; // 1-based across the page
+			const t = sections.info.get(bus);
+			group.push(
+				<BusResultRow
+					key={busKey(bus) || `${keyPrefix}-${position}`}
+					bus={bus}
+					isDeparted={t?.departed}
+					isNext={bus === sections.nextBus}
+					minutesToDeparture={t?.minutesTo}
+					onClick={() => handleBusClick(bus)}
+				/>,
+			);
+			if (adsEnabled && position % AD_EVERY === 0) {
+				flush();
+				out.push(<SponsoredAdCard key={`${keyPrefix}-ad${position}`} index={position / AD_EVERY - 1} />);
+			}
+		});
+		flush();
+		return out;
+	};
+
+	return (
+		<div id="section-search-results" className="app-section active sr-page">
+			{/* Sticky top bar: back + route + count */}
+			<header className="sr-topbar">
+				<button
+					type="button"
+					className="sr-back"
+					onClick={onBack}
+					aria-label="Back to search"
+				>
+					<i className="bi bi-arrow-left"></i>
+				</button>
+				<div className="sr-route">
+					<h1 className="sr-route-names">
+						<span className="sr-route-name">{names.from || "From"}</span>
+						<i className="bi bi-arrow-right" aria-label="to"></i>
+						<span className="sr-route-name">{names.to || "To"}</span>
+					</h1>
+					<div className="sr-route-count">
+						{ready && !error
+							? `${sortedBuses.length} ${sortedBuses.length === 1 ? "bus" : "buses"} · Today`
+							: "Today"}
+					</div>
+				</div>
+			</header>
+
+			<div className="sr-body">
+				{!ready && (
+					<div className="sr-state">
+						<div className="spinner-border text-primary" role="status">
+							<span className="visually-hidden">Loading...</span>
+						</div>
+						<p>Searching bus schedules...</p>
+					</div>
+				)}
+
+				{ready && error && (
+					<div className="sr-state">
+						<i className="bi bi-wifi-off sr-state-icon"></i>
+						<p>{error}</p>
+						<button type="button" className="btn btn-primary btn-sm" onClick={runSearch}>
+							Retry
+						</button>
+					</div>
+				)}
+
+				{ready && !error && sortedBuses.length === 0 && (
+					<>
+						<div className="sr-state">
+							<i className="bi bi-bus-front sr-state-icon"></i>
+							<h2>No buses found</h2>
+							<p>Try another stop or go back and change your search.</p>
+						</div>
+						<SponsoredAdCard index={0} />
+					</>
+				)}
+
+				{ready && !error && sortedBuses.length > 0 && (
+					<>
+						{sections.upcoming.length === 0 && (
+							<p className="sr-note">No more buses today on this route.</p>
+						)}
+						{renderSection(sections.upcoming, "up", 0)}
+
+						{sections.departed.length > 0 && (
+							<h2 className="sr-section-heading">
+								<button
+									type="button"
+									className="sr-section-label sr-section-toggle"
+									aria-expanded={showDeparted}
+									aria-controls="sr-departed-list"
+									onClick={() => setShowDeparted((v) => !v)}
+								>
+									Departed earlier today <span>{sections.departed.length}</span>
+									<i className="bi bi-chevron-down" aria-hidden="true"></i>
+								</button>
+							</h2>
+						)}
+						{showDeparted && sections.departed.length > 0 && (
+							<div id="sr-departed-list">
+								{renderSection(sections.departed, "dep", sections.upcoming.length)}
+							</div>
+						)}
+
+						{sections.notRunning.length > 0 && (
+							<h2 className="sr-section-label">
+								Not running today <span>{sections.notRunning.length}</span>
+							</h2>
+						)}
+						{renderSection(sections.notRunning, "off", sections.upcoming.length + sections.departed.length)}
+					</>
+				)}
+			</div>
+		</div>
+	);
+};
+
+export default SearchResultsSection;

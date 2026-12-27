@@ -9,6 +9,7 @@ import DesktopNav from "../shared/components/DesktopNav";
 import BottomNav from "../shared/components/BottomNav";
 
 import HomeSection from "../features/home/components/HomeSection";
+import SearchResultsSection from "../features/home/components/SearchResultsSection";
 import BusesSection from "../features/buses/components/BusesSection";
 import ContributeSection from "../features/contributions/components/ContributeSection";
 import HistorySection from "../features/profile/components/HistorySection";
@@ -23,6 +24,7 @@ import StopTimingsSection from "../features/stops/components/StopTimingsSection"
 // Used by both the redirect effect and handleSectionChange.
 const PUBLIC_SECTIONS = new Set([
 	"home",
+	"search-results",
 	"stops",
 	"buses",
 	"tracking",
@@ -41,6 +43,7 @@ const Dashboard = ({ navigateTo }) => {
 	const getActiveSection = () => {
 		const path = location.pathname;
 		if (path === "/" || path === "/home") return "home";
+		if (path.startsWith("/search")) return "search-results";
 		if (path.startsWith("/buses/") && path.endsWith("/trips")) return "bus-trips";
 		if (path.startsWith("/buses")) return "buses";
 		if (path.startsWith("/stops/") && path.endsWith("/timings")) return "stop-timings";
@@ -101,13 +104,16 @@ const Dashboard = ({ navigateTo }) => {
 		navigate(section === "home" ? "/" : `/${section}`);
 	};
 
+	// Full-screen pages with their own top bar: no bottom/desktop nav.
+	const hideNav = activeSection === "tracking" || activeSection === "search-results";
+
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
 	}
 
 	return (
 		<>
-			{activeSection !== "tracking" && (
+			{!hideNav && (
 				<DesktopNav
 					activeSection={activeSection}
 					setActiveSection={handleSectionChange}
@@ -115,10 +121,16 @@ const Dashboard = ({ navigateTo }) => {
 				/>
 			)}
 
-			<AppHeader />
+			{activeSection !== "search-results" && <AppHeader />}
 
 			{activeSection === "home" && (
-				<HomeSection onBusClick={(bus) => handleTrackBus(bus, "home")} />
+				<HomeSection />
+			)}
+			{activeSection === "search-results" && (
+				<SearchResultsSection
+					onBack={() => navigate("/")}
+					onBusClick={(bus) => handleTrackBus(bus, `search${location.search}`)}
+				/>
 			)}
 			{activeSection === "buses" && (
 				<BusesSection
@@ -169,7 +181,7 @@ const Dashboard = ({ navigateTo }) => {
 				<ProfileSection navigateTo={navigateTo} />
 			)}
 
-			{activeSection !== "tracking" && (
+			{!hideNav && (
 				<BottomNav
 					activeSection={activeSection}
 					setActiveSection={handleSectionChange}
