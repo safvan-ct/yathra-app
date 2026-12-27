@@ -1,19 +1,357 @@
 /* ─────────────────────────────────────────────────────────────
-   AUTHENTICATION STYLES
+   AUTH PAGES (Login, Register, Forgot PIN): clean white layout
+   Full screen on phones; a centred card from 576px.
+   Tokens: ink #0f172a · text #334155 · muted #64748b · line #e2e8f0 · primary #1d72fe
 ───────────────────────────────────────────────────────────── */
 
-.auth-input-group-text {
-    border-radius: 12px 0 0 12px !important;
+.auth-page {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: #fff;
+    color: #0f172a;
 }
 
-.auth-input-group-input {
-    border-radius: 0 12px 12px 0 !important;
+.auth-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: calc(16px + env(safe-area-inset-top)) 24px calc(20px + env(safe-area-inset-bottom));
 }
 
-.auth-footer-copyright {
-    font-size: 0.7rem;
-    letter-spacing: 0.5px;
+@media (min-width: 576px) {
+    .auth-page {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        background: #f2f4f8;
+    }
+
+    .auth-card {
+        min-height: 0;
+        padding: 28px 32px 24px;
+        border: 1px solid #e6ebf2;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
 }
+
+/* Back arrow */
+.auth-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0 0 8px -10px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1.25rem;
+}
+
+.auth-back:hover,
+.auth-back:focus-visible {
+    background: #f1f5f9;
+}
+
+/* Brand */
+.auth-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0 28px;
+}
+
+.auth-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #1d72fe;
+    color: #fff;
+    font-size: 1.3rem;
+    box-shadow: 0 6px 16px rgba(29, 114, 254, 0.3);
+}
+
+.auth-brand-name {
+    color: #1d4ed8;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+/* Title */
+.auth-title {
+    margin: 0 0 6px;
+    color: #0f172a;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.auth-subtitle {
+    margin: 0 0 24px;
+    color: #64748b;
+    font-size: 0.95rem;
+}
+
+.auth-body {
+    flex: 1;
+}
+
+/* Fields */
+.auth-field {
+    margin-bottom: 18px;
+}
+
+.auth-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.auth-label {
+    margin: 0;
+    color: #334155;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.auth-input-wrap {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.auth-input-wrap:focus-within {
+    border-color: #1d72fe;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(29, 114, 254, 0.12);
+}
+
+.auth-prefix {
+    display: inline-flex;
+    align-items: center;
+    height: 60%;
+    padding: 0 12px 0 16px;
+    border-right: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.auth-input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0 16px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+}
+
+.auth-input::placeholder {
+    color: #94a3b8;
+    letter-spacing: 0;
+}
+
+/* the wrapper shows focus; drop the global input focus ring */
+.auth-input:focus,
+.auth-input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.auth-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-right: 4px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #64748b;
+    font-size: 1.1rem;
+}
+
+.auth-toggle:hover,
+.auth-toggle:focus-visible {
+    background: #eef2f7;
+    color: #0f172a;
+}
+
+/* Text-style buttons ("Forgot PIN?", "Create account") */
+.auth-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1d72fe;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+/* Primary action */
+.auth-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    height: 52px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #1d72fe;
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(29, 114, 254, 0.25);
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.auth-submit:hover {
+    background: #1662e0;
+    color: #fff;
+}
+
+.auth-submit:active {
+    transform: scale(0.98);
+}
+
+.auth-submit:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.auth-submit.is-whatsapp {
+    background: #16a34a;
+    box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+}
+
+.auth-submit.is-whatsapp:hover {
+    background: #15803d;
+}
+
+.auth-submit .bi {
+    font-size: 1.15rem;
+}
+
+/* Error / success message */
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 18px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.auth-alert.is-error {
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.auth-alert.is-success {
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+}
+
+.auth-alert .bi {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+/* Info box (Forgot PIN) */
+.auth-info {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.auth-info .bi {
+    flex-shrink: 0;
+    color: #1d72fe;
+}
+
+.auth-info p {
+    margin: 0;
+}
+
+/* "New to Yathra? Create account" */
+.auth-switch {
+    margin: 22px 0 0;
+    color: #64748b;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.auth-switch .auth-link {
+    font-size: 0.9rem;
+}
+
+/* Footer */
+.auth-footer {
+    margin-top: 32px;
+    color: #64748b;
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+.auth-footer p {
+    margin: 0 0 4px;
+}
+
+.auth-footer a {
+    color: #16a34a;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.auth-footer small {
+    color: #94a3b8;
+    font-size: 0.75rem;
+}
+
+/* ── Legacy (ResetPin page, unused until SMS OTP is available) ── */
 
 /* OTP Input Field Styles */
 .otp-input-container {
