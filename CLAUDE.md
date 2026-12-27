@@ -98,7 +98,7 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 - `GET /trips/buses` returns `days_of_week` as a JSON string, Sun..Sat (`[1,1,1,1,1,1,1]`); rows hide the days if it is missing.
 
 ### Contributions
-`POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`.
+`POST /suggestions` with `{ suggestable_type, proposed_data }` (`contributionService.submitContribution`). There is one form component per type in `features/contributions/components/forms/`. The menu (`ContributeSection.jsx`, list from `CONTRIBUTION_TYPES`) uses the ListCard style, then a WhatsApp card (`whatsappLink` from `features/auth/support.js`), `SponsoredAdCard`, and a "How it works" box; its CSS classes are `contrib-*`.
 
 ## Conventions
 - Tabs for indentation, double quotes, semicolons.

@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import useAds from "../../../shared/context/useAds";
 import { useStations } from "../hooks/useStations";
 import { useBuses } from "../../buses/hooks/useBuses";
 
@@ -9,10 +8,20 @@ import RouteContribution from "./forms/RouteContribution";
 import StopContribution from "./forms/StopContribution";
 import TripContribution from "./forms/TripContribution";
 import SuccessPopup from "./forms/SuccessPopup";
+import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import { whatsappLink } from "../../auth/support";
+import "../../home/styles/ListCard.css";
 import "../styles/ContributeSection.css";
 
+const CONTRIBUTION_TYPES = [
+	{ type: "bus", icon: "bi-bus-front", tone: "blue", title: "Bus", desc: "A bus name, number or type" },
+	{ type: "station", icon: "bi-geo-alt", tone: "green", title: "Stop", desc: "A bus stand or stop that's missing" },
+	{ type: "route", icon: "bi-signpost-2", tone: "purple", title: "Route", desc: "The way between two places" },
+	{ type: "stop", icon: "bi-pin-map", tone: "orange", title: "Stop on a route", desc: "Add a stop along a route" },
+	{ type: "trip", icon: "bi-clock", tone: "red", title: "Trip timing", desc: "When a bus leaves and arrives" },
+];
+
 const ContributeSection = () => {
-	const { adsEnabled } = useAds();
 	const [type, setType] = useState(null);
 	const [popup, setPopup] = useState(null);
 
@@ -39,163 +48,68 @@ const ContributeSection = () => {
 	};
 
 	const renderMenu = () => (
-		<div id="contribution-menu" className="section-fade active mt-3">
-			<div className="row g-3">
-				<div className="col-6 col-md-4">
-					<div
-						className="card menu-item-card p-3 rounded-4 shadow-sm h-100"
-						onClick={() => switchContribution("bus")}
-					>
-						<div className="icon-box accent-blue">
-							<i className="bi bi-bus-front"></i>
-						</div>
-						<h6 className="fw-bold mb-1">Suggest Bus</h6>
-						<p className="text-muted small mb-0">Add bus names or types</p>
-					</div>
+		<div className="contrib-menu section-fade active">
+			<section className="list-card" aria-labelledby="contrib-add-title">
+				<div className="list-card-head">
+					<h2 id="contrib-add-title">What do you want to add?</h2>
 				</div>
-				<div className="col-6 col-md-4">
-					<div
-						className="card menu-item-card p-3 rounded-4 shadow-sm h-100"
-						onClick={() => switchContribution("station")}
-					>
-						<div className="icon-box accent-green">
-							<i className="bi bi-geo-alt"></i>
-						</div>
-						<h6 className="fw-bold mb-1">Suggest Stop</h6>
-						<p className="text-muted small mb-0">Main hubs or terminals</p>
-					</div>
-				</div>
-				<div className="col-6 col-md-4">
-					<div
-						className="card menu-item-card p-3 rounded-4 shadow-sm h-100"
-						onClick={() => switchContribution("route")}
-					>
-						<div className="icon-box accent-purple">
-							<i className="bi bi-signpost"></i>
-						</div>
-						<h6 className="fw-bold mb-1">Suggest Route</h6>
-						<p className="text-muted small mb-0">Path between cities</p>
-					</div>
-				</div>
-				<div className="col-6 col-md-4">
-					<div
-						className="card menu-item-card p-3 rounded-4 shadow-sm h-100"
-						onClick={() => switchContribution("trip")}
-					>
-						<div className="icon-box accent-red">
-							<i className="bi bi-calendar-event"></i>
-						</div>
-						<h6 className="fw-bold mb-1">Suggest Trip</h6>
-						<p className="text-muted small mb-0">Timing & schedules</p>
-					</div>
-				</div>
-				<div className="col-6 col-md-4">
-					<div
-						className="card menu-item-card p-3 rounded-4 shadow-sm h-100"
-						onClick={() => switchContribution("stop")}
-					>
-						<div className="icon-box accent-orange">
-							<i className="bi bi-dot"></i>
-						</div>
-						<h6 className="fw-bold mb-1">Route Stop</h6>
-						<p className="text-muted small mb-0">Intermediate stops of route</p>
-					</div>
-				</div>
+				<ul>
+					{CONTRIBUTION_TYPES.map((item) => (
+						<li key={item.type}>
+							<button
+								type="button"
+								className="list-card-row contrib-row"
+								onClick={() => switchContribution(item.type)}
+							>
+								<span className={`contrib-icon contrib-icon-${item.tone}`} aria-hidden="true">
+									<i className={`bi ${item.icon}`}></i>
+								</span>
+								<span className="contrib-text">
+									<span className="contrib-title">{item.title}</span>
+									<span className="contrib-desc">{item.desc}</span>
+								</span>
+								<i className="bi bi-chevron-right list-card-chevron" aria-hidden="true"></i>
+							</button>
+						</li>
+					))}
+				</ul>
+			</section>
 
-				<div className="col-6 col-md-4">
-					<a
-						href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_NUMBER || "917560838394"}`}
-						target="_blank"
-						rel="noopener noreferrer"
-						className="text-decoration-none"
-					>
-						<div className="card menu-item-card p-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center text-center whatsapp-contact-card">
-							<div className="icon-box mb-2 whatsapp-icon-box">
-								<i className="bi bi-whatsapp"></i>
-							</div>
-							<h6 className="fw-bold mb-1 whatsapp-title">
-								Other Suggestions?
-							</h6>
-							<p className="small mb-0 whatsapp-subtitle">
-								Contact us on WhatsApp
-							</p>
-						</div>
-					</a>
-				</div>
+			<a
+				href={whatsappLink("Hi, I have a suggestion for Yathra: ")}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="contrib-whatsapp"
+			>
+				<span className="contrib-icon contrib-icon-whatsapp" aria-hidden="true">
+					<i className="bi bi-whatsapp"></i>
+				</span>
+				<span className="contrib-text">
+					<span className="contrib-title">Something else?</span>
+					<span className="contrib-desc">Chat with us on WhatsApp</span>
+				</span>
+				<i className="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+			</a>
 
-				{adsEnabled && (
-					<div className="col-12">
-						<div className="card rounded-4 border-0 shadow-sm overflow-hidden position-relative premium-ad-card">
-							<div className="premium-accent-bar" />
+			<SponsoredAdCard index={1} />
 
-							<div className="premium-bg-circle" />
-
-							<div className="card-body ps-4 pe-3 py-3 d-flex align-items-center gap-3 position-relative">
-								<div className="premium-icon-box">
-									<i className="bi bi-megaphone-fill" />
-								</div>
-
-								<div className="flex-grow-1">
-									<div className="d-flex align-items-center gap-2 mb-1">
-										<h6
-											className="fw-bold mb-0 text-dark"
-											style={{ fontSize: "0.9rem" }}
-										>
-											Yathra Premium
-										</h6>
-										<span className="badge text-uppercase fw-bold sponsored-pill">
-											Sponsored
-										</span>
-									</div>
-									<p className="mb-0 text-muted" style={{ fontSize: "0.78rem" }}>
-										Go ad-free and unlock priority contributions. Upgrade now.
-									</p>
-								</div>
-
-								<button
-									className="btn btn-warning btn-sm fw-bold flex-shrink-0 rounded-pill shadow-sm px-3"
-									style={{ fontSize: "0.75rem", whiteSpace: "nowrap" }}
-								>
-									Get Now
-								</button>
-							</div>
-						</div>
-					</div>
-				)}
-
-				<div className="col-12">
-					<div className="card rounded-4 border-0 shadow-sm overflow-hidden position-relative contribution-cta-banner">
-						<div className="cta-banner-circle-lg" />
-						<div className="cta-banner-circle-sm" />
-
-						<div className="card-body p-4 d-flex align-items-center gap-3 position-relative h-100">
-							<div className="d-flex gap-2 flex-shrink-0">
-								{["bi-bus-front", "bi-signpost", "bi-geo-alt"].map((icon) => (
-									<div key={icon} className="cta-banner-icon">
-										<i className={`bi ${icon}`} />
-									</div>
-								))}
-							</div>
-
-							<div className="flex-grow-1">
-								<h6
-									className="fw-bold text-white mb-1"
-									style={{ fontSize: "0.95rem" }}
-								>
-									Every contribution matters 🚌
-								</h6>
-								<p
-									className="text-white mb-0 opacity-75"
-									style={{ fontSize: "0.78rem" }}
-								>
-									Help make Yathra better for everyone — add buses, stops,
-									routes &amp; more.
-								</p>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
+			<section className="contrib-steps" aria-labelledby="contrib-steps-title">
+				<h2 id="contrib-steps-title">How it works</h2>
+				<ol>
+					<li>
+						<span className="contrib-step-num">1</span>
+						<span>You send a suggestion</span>
+					</li>
+					<li>
+						<span className="contrib-step-num">2</span>
+						<span>Our team checks it</span>
+					</li>
+					<li>
+						<span className="contrib-step-num">3</span>
+						<span>It goes live and you earn points</span>
+					</li>
+				</ol>
+			</section>
 		</div>
 	);
 
@@ -232,31 +146,21 @@ const ContributeSection = () => {
 				/>
 			)}
 
-			<div className="dashboard-container px-1 px-sm-3 mt-1">
-				<div className="d-flex justify-content-between align-items-center mb-2 px-1">
-					<div>
-						<h6
-							className="fw-bold mb-0 text-dark"
-							style={{ fontSize: "0.95rem" }}
-						>
-							Contribute Hub
-						</h6>
-						<p className="text-muted mb-0" style={{ fontSize: "0.72rem" }}>
-							Select a category to share information
-						</p>
-					</div>
-				</div>
+			<div className="contrib-page">
+				{!type && (
+					<header className="contrib-header">
+						<h1>Contribute</h1>
+						<p>Help other travellers find the right bus.</p>
+					</header>
+				)}
 
 				{!type ? (
 					renderMenu()
 				) : (
 					<div id="form-container" className="section-fade active">
-						<button
-							className="btn btn-light rounded-pill border shadow-sm text-dark fw-bold mb-2 px-3 py-1"
-							style={{ fontSize: "0.78rem" }}
-							onClick={goBackToMenu}
-						>
-							<i className="bi bi-arrow-left me-1"></i>Back to options
+						<button type="button" className="contrib-back" onClick={goBackToMenu}>
+							<i className="bi bi-arrow-left" aria-hidden="true"></i>
+							All suggestions
 						</button>
 
 						{renderForm()}

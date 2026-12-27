@@ -1,4 +1,4 @@
-// Support contact for the auth pages (WhatsApp). Number from VITE_WHATSAPP_NUMBER.
+// Support contact (WhatsApp), used by the auth pages and Contribute. Number from VITE_WHATSAPP_NUMBER.
 export const WHATSAPP_NUMBER = import.meta.env.VITE_WHATSAPP_NUMBER || "917560838394";
 
 export const whatsappLink = (text = "") =>
