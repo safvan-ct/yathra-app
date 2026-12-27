@@ -111,7 +111,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	// Full-screen pages have their own sticky top bar instead of AppHeader (phones).
 	// DesktopNav (768px+) and BottomNav (phones) show on every page.
-	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking", "history", "contribute"].includes(activeSection);
+	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings", "tracking", "history", "contribute", "tickets"].includes(activeSection);
 
 	if (isSectionHidden(activeSection)) {
 		return <Navigate to="/" replace />;
@@ -186,9 +186,7 @@ const Dashboard = ({ navigateTo }) => {
 				/>
 			)}
 			{activeSection === "tickets" && (
-				<TicketsSection
-					onTrackBus={(busObj) => handleTrackBus(busObj, "tickets")}
-				/>
+				<TicketsSection />
 			)}
 			{activeSection === "tracking" && (
 				<TrackingSection

@@ -1,8 +1,10 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
+import { Time } from "../../home/components/RowParts";
+import "../../home/styles/SearchResults.css";
 import "../styles/TicketsSection.css";
 
+// Sample tickets: booking is not live yet (the page says so, and it is hidden in the demo build).
 const initialTickets = [
 	{
 		id: "YTR-890214",
@@ -26,8 +28,6 @@ const initialTickets = [
 		fare: "₹480.00",
 		status: "active",
 		statusText: "Boarding in 45m",
-		statusBadgeClass:
-			"bg-success bg-opacity-10 text-success border-success border-opacity-25",
 		amenities: ["AC", "Charging Point", "Water Bottle", "Live GPS"],
 	},
 	{
@@ -52,8 +52,6 @@ const initialTickets = [
 		fare: "₹260.00",
 		status: "active",
 		statusText: "Confirmed",
-		statusBadgeClass:
-			"bg-primary bg-opacity-10 text-primary border-primary border-opacity-25",
 		amenities: ["Pushback Seats", "Live GPS", "Reading Light"],
 	},
 	{
@@ -78,8 +76,6 @@ const initialTickets = [
 		fare: "₹180.00",
 		status: "completed",
 		statusText: "Trip Completed",
-		statusBadgeClass:
-			"bg-secondary bg-opacity-10 text-secondary border-secondary border-opacity-25",
 		amenities: ["Fast Express", "Live GPS"],
 	},
 	{
@@ -104,666 +100,370 @@ const initialTickets = [
 		fare: "₹140.00",
 		status: "completed",
 		statusText: "Trip Completed",
-		statusBadgeClass:
-			"bg-secondary bg-opacity-10 text-secondary border-secondary border-opacity-25",
 		amenities: ["AC Low Floor", "Wide Legroom"],
 	},
 ];
 
-const TicketsSection = ({ onTrackBus }) => {
-	const navigate = useNavigate();
-	const [activeTab, setActiveTab] = useState("active");
-	const [selectedTicketForModal, setSelectedTicketForModal] = useState(null);
-	const [toastMessage, setToastMessage] = useState("");
-	const [searchQuery, setSearchQuery] = useState("");
+const TABS = [
+	{ id: "active", label: "Upcoming" },
+	{ id: "completed", label: "Past" },
+];
 
-	const showToast = (msg) => {
-		setToastMessage(msg);
-		setTimeout(() => {
-			setToastMessage("");
-		}, 2800);
+// statusText -> pill tone + icon (always icon + word)
+const statusOf = (t) => {
+	if (t.status === "completed") return { tone: "neutral", icon: "bi-check2-all" };
+	if (/boarding/i.test(t.statusText)) return { tone: "good", icon: "bi-clock" };
+	return { tone: "info", icon: "bi-check-circle" };
+};
+
+// "Ernakulam (Vytila Hub)" -> { name: "Ernakulam", sub: "Vytila Hub" }
+const splitStation = (value) => {
+	const m = String(value).match(/^(.*?)\s*\((.+)\)$/);
+	return m ? { name: m[1], sub: m[2] } : { name: value, sub: "" };
+};
+
+const shortDate = (date) => date.replace(/\s\d{4}$/, ""); // "Today, 19 Sep 2026" -> "Today, 19 Sep"
+const shortFare = (fare) => fare.replace(/\.00$/, ""); // "₹480.00" -> "₹480"
+
+const matches = (t, query) => {
+	const q = query.trim().toLowerCase();
+	if (!q) return true;
+	return [t.id, t.pnr, t.from, t.to, t.busName, t.busNumber].some((v) => v.toLowerCase().includes(q));
+};
+
+const Station = ({ value, end = false }) => {
+	const { name, sub } = splitStation(value);
+	return (
+		<span className={`tk-stn${end ? " is-end" : ""}`}>
+			{name}
+			{sub && <small>{sub}</small>}
+		</span>
+	);
+};
+
+const TicketCard = ({ ticket, onOpen }) => {
+	const past = ticket.status === "completed";
+	const status = statusOf(ticket);
+	return (
+		<button type="button" className={`tk-card${past ? " is-past" : ""}`} onClick={() => onOpen(ticket)}>
+			<span className="tk-card-top">
+				<span className="tk-date">{shortDate(ticket.date)}</span>
+				<span className={`tk-status tk-status-${status.tone}`}>
+					<i className={`bi ${status.icon}`} aria-hidden="true"></i>
+					{ticket.statusText}
+				</span>
+			</span>
+
+			<span className="tk-times">
+				<Time value={ticket.departureTime} />
+				<span className="tk-dur">{ticket.duration}</span>
+				<Time value={ticket.arrivalTime} />
+			</span>
+
+			<span className="tk-stations">
+				<Station value={ticket.from} />
+				<Station value={ticket.to} end />
+			</span>
+
+			<span className="tk-perf" aria-hidden="true"></span>
+
+			<span className="tk-foot">
+				<span className="tk-bus">
+					<span className="tk-dot" style={{ background: ticket.busColor }} aria-hidden="true"></span>
+					{ticket.busName}
+				</span>
+				<span className="tk-foot-row">
+					<span className="tk-meta">
+						Seat {ticket.seat.replace(/\s*\(.*\)$/, "")} · {shortFare(ticket.fare)}
+					</span>
+					{!past && (
+						<span className="tk-show">
+							Show pass <i className="bi bi-chevron-right" aria-hidden="true"></i>
+						</span>
+					)}
+				</span>
+			</span>
+		</button>
+	);
+};
+
+// A QR-style picture for the sample pass: 21×21 modules with the three corner
+// squares, the rest drawn from the PNR so each ticket looks different.
+// Not a real, scannable code.
+const QR_SIZE = 21;
+const inFinder = (x, y) => {
+	const corner = (cx, cy) => x >= cx && x < cx + 7 && y >= cy && y < cy + 7;
+	return corner(0, 0) || corner(QR_SIZE - 7, 0) || corner(0, QR_SIZE - 7);
+};
+const finderOn = (x, y) => {
+	const lx = x % (QR_SIZE - 7) === x ? x : x - (QR_SIZE - 7);
+	const ly = y % (QR_SIZE - 7) === y ? y : y - (QR_SIZE - 7);
+	const ring = lx === 0 || lx === 6 || ly === 0 || ly === 6;
+	const core = lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4;
+	return ring || core;
+};
+const qrPath = (seed) => {
+	let h = 2166136261;
+	for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+	const next = () => {
+		h ^= h << 13;
+		h ^= h >>> 17;
+		h ^= h << 5;
+		return (h >>> 0) / 4294967296;
 	};
+	let d = "";
+	for (let y = 0; y < QR_SIZE; y++) {
+		for (let x = 0; x < QR_SIZE; x++) {
+			const nearFinder =
+				(x < 8 && y < 8) || (x > QR_SIZE - 9 && y < 8) || (x < 8 && y > QR_SIZE - 9);
+			const on = inFinder(x, y) ? finderOn(x, y) : !nearFinder && next() < 0.48;
+			if (on) d += `M${x} ${y}h1v1h-1z`;
+		}
+	}
+	return d;
+};
 
-	const filteredTickets = initialTickets
-		.filter((t) => (activeTab === "all" ? true : t.status === activeTab))
-		.filter((t) => {
-			if (!searchQuery.trim()) return true;
-			const q = searchQuery.toLowerCase();
-			return (
-				t.id.toLowerCase().includes(q) ||
-				t.pnr.toLowerCase().includes(q) ||
-				t.from.toLowerCase().includes(q) ||
-				t.to.toLowerCase().includes(q) ||
-				t.busName.toLowerCase().includes(q) ||
-				t.busNumber.toLowerCase().includes(q)
-			);
-		});
+const QrMark = ({ seed }) => (
+	<svg width="148" height="148" viewBox={`-1 -1 ${QR_SIZE + 2} ${QR_SIZE + 2}`} shapeRendering="crispEdges" aria-hidden="true">
+		<path d={qrPath(seed)} fill="currentColor" />
+	</svg>
+);
 
-	const activeCount = initialTickets.filter(
-		(t) => t.status === "active",
-	).length;
-	const completedCount = initialTickets.filter(
-		(t) => t.status === "completed",
-	).length;
+const TicketSheet = ({ ticket, onClose, onCopy, onDownload }) => {
+	const sheetRef = useRef(null);
+	const past = ticket.status === "completed";
 
-	const handleTrackTicketBus = (ticket) => {
-		const mockBus = {
-			id: ticket.id,
-			bus_name: ticket.busName,
-			bus_number: ticket.busNumber,
-			bus_color: ticket.busColor,
-			category: ticket.category,
-			origin_station: ticket.from,
-			destination_station: ticket.to,
-			departure_time: ticket.departureTime,
-			arrival_time: ticket.arrivalTime,
-			is_running_today: 1,
-		};
-		onTrackBus?.(mockBus);
-	};
+	useEffect(() => {
+		sheetRef.current?.focus();
+		const onKey = (e) => e.key === "Escape" && onClose();
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [onClose]);
 
-	const handleCopyPNR = (pnr, e) => {
-		e?.stopPropagation();
-		navigator.clipboard?.writeText(pnr);
-		showToast(`PNR ${pnr} copied to clipboard!`);
-	};
-
-	const handleDownloadTicket = (ticket, e) => {
-		e?.stopPropagation();
-		showToast(`Downloading Ticket ${ticket.pnr} as PDF...`);
-	};
+	const rows = [
+		["Date", ticket.date],
+		["From", `${ticket.departureTime} · ${ticket.from}`],
+		["To", `${ticket.arrivalTime} · ${ticket.to}`],
+		["Platform", ticket.platform],
+		["Seat", ticket.seat],
+		["Passenger", ticket.passenger],
+		["Fare", shortFare(ticket.fare)],
+		["On board", ticket.amenities.join(", ")],
+	];
 
 	return (
-		<div id="section-tickets" className="app-section active tickets-container">
-			{/* Toast Notification */}
-			{toastMessage && (
-				<div className="ticket-toast-alert d-flex align-items-center gap-2">
-					<i className="bi bi-check-circle-fill text-success fs-6"></i>
-					<span>{toastMessage}</span>
-				</div>
-			)}
-
-			<div className="dashboard-container px-3 px-md-4 mt-0">
-				{/* Search & Navigation Tabs */}
-				<div className="d-flex flex-column gap-2 mb-2">
-					{/* Search input if multiple tickets */}
-					<div className="card tickets-search-card border-0 rounded-3 shadow-sm bg-white p-2">
-						<div className="position-relative tickets-search-field">
-							<i
-								className="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-primary opacity-75"
-								style={{ fontSize: "13px" }}
-							></i>
-							<input
-								type="text"
-								className="form-control bg-light border-0 rounded-3 shadow-none tickets-search-input"
-								placeholder="Search by PNR, City, Bus Name or Number..."
-								value={searchQuery}
-								onChange={(e) => setSearchQuery(e.target.value)}
-							/>
-							{searchQuery && (
-								<button
-									className="btn position-absolute top-50 end-0 translate-middle-y border-0 text-muted p-1 tickets-search-clear-btn"
-									aria-label="Clear search"
-									onClick={() => setSearchQuery("")}
-								>
-									<i className="bi bi-x-circle-fill opacity-50"></i>
-								</button>
-							)}
-						</div>
+		<div className="tk-overlay" onClick={onClose}>
+			<div
+				ref={sheetRef}
+				tabIndex={-1}
+				className="tk-sheet"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="tk-sheet-title"
+				onClick={(e) => e.stopPropagation()}
+			>
+				<div className="tk-sheet-head">
+					<span className="tk-sheet-icon" aria-hidden="true">
+						<i className="bi bi-bus-front"></i>
+					</span>
+					<div className="tk-sheet-who">
+						<h2 id="tk-sheet-title">{ticket.busName}</h2>
+						<span>
+							{ticket.busNumber} · {ticket.operator.name}
+						</span>
 					</div>
-
-					{/* Navigation Tabs */}
-					<div className="ticket-nav-tabs d-flex">
-						<button
-							className={`ticket-tab-btn flex-fill ${activeTab === "active" ? "active" : ""}`}
-							onClick={() => setActiveTab("active")}
-						>
-							<i className="bi bi-clock-history"></i>
-							Active
-							<span className="ticket-tab-badge">{activeCount}</span>
-						</button>
-						<button
-							className={`ticket-tab-btn flex-fill ${activeTab === "completed" ? "active" : ""}`}
-							onClick={() => setActiveTab("completed")}
-						>
-							<i className="bi bi-check2-circle"></i>
-							Completed
-							<span className="ticket-tab-badge">{completedCount}</span>
-						</button>
-						<button
-							className={`ticket-tab-btn flex-fill ${activeTab === "all" ? "active" : ""}`}
-							onClick={() => setActiveTab("all")}
-						>
-							<i className="bi bi-collection"></i>
-							All
-							<span className="ticket-tab-badge">{initialTickets.length}</span>
-						</button>
-					</div>
+					<button type="button" className="sr-back" onClick={onClose} aria-label="Close">
+						<i className="bi bi-x-lg"></i>
+					</button>
 				</div>
 
-				{/* Ticket Cards List */}
-				<div className="ticket-cards-list d-flex flex-column mb-1">
-					{filteredTickets.length > 0 ? (
-						filteredTickets.map((t, idx) => {
-							const elements = [];
+				{!past && (
+					<div className="tk-pass-box">
+						<QrMark seed={ticket.pnr} />
+						<strong>Show this to the conductor</strong>
+						<span>Sample pass, not valid for travel</span>
+					</div>
+				)}
 
-							elements.push(
-								<div
-									key={t.id}
-									className="card yathra-ticket-card"
-									onClick={() => setSelectedTicketForModal(t)}
-								>
-									{/* Top Header: Bus Name, Number, PNR & Status */}
-									<div className="ticket-card-header d-flex align-items-center justify-content-between">
-										<div className="d-flex align-items-center gap-2">
-											<div
-												className="ticket-brand-icon-box"
-												style={{
-													backgroundColor: "rgba(13, 110, 253, 0.1)",
-													color: t.busColor || "#0d6efd",
-												}}
-											>
-												<i className="bi bi-bus-front"></i>
-											</div>
-											<div>
-												<h6 className="ticket-title-text mb-0">{t.busName}</h6>
-												<span className="ticket-sub-text">
-													{t.busNumber} • {t.operator?.name || "KSRTC"}
-												</span>
-											</div>
-										</div>
-
-										<div className="d-flex align-items-center gap-1">
-											<span
-												className={`badge rounded-pill px-2 py-1 border fw-semibold ${t.statusBadgeClass}`}
-												style={{ fontSize: "0.7rem" }}
-											>
-												● {t.statusText}
-											</span>
-										</div>
-									</div>
-
-									{/* Journey Route & Timings */}
-									<div className="ticket-journey-row d-flex align-items-center justify-content-between">
-										{/* Origin */}
-										<div className="text-start">
-											<span className="ticket-time-bold d-block">
-												{t.departureTime}
-											</span>
-											<span className="ticket-station-name d-block text-truncate">
-												{t.from}
-											</span>
-											<span className="ticket-station-sub d-block">
-												{t.platform}
-											</span>
-										</div>
-
-										{/* Connecting Journey Line */}
-										<div className="flex-grow-1 px-3 d-flex flex-column align-items-center justify-content-center">
-											<span className="ticket-duration-pill mb-1">
-												{t.duration}
-											</span>
-											<div className="d-flex align-items-center w-100 position-relative justify-content-center">
-												<div className="ticket-track-dot"></div>
-												<div className="ticket-track-line"></div>
-												<div
-													className="ticket-track-bus-marker mx-1"
-													style={{ color: t.busColor || "#0d6efd" }}
-												>
-													<i className="bi bi-bus-front"></i>
-												</div>
-												<div className="ticket-track-line"></div>
-												<div className="ticket-track-dot"></div>
-											</div>
-											<small
-												className="text-muted mt-1"
-												style={{ fontSize: "0.65rem" }}
-											>
-												{t.date}
-											</small>
-										</div>
-
-										{/* Destination */}
-										<div className="text-end">
-											<span className="ticket-time-bold d-block">
-												{t.arrivalTime}
-											</span>
-											<span className="ticket-station-name d-block text-truncate">
-												{t.to}
-											</span>
-											<span className="ticket-station-sub d-block">
-												Arrival Station
-											</span>
-										</div>
-									</div>
-
-									{/* Perforated Divider with realistic cutouts */}
-									<div className="ticket-perforation">
-										<div className="ticket-cutout-left"></div>
-										<div className="ticket-cutout-right"></div>
-									</div>
-
-									{/* Metadata: Passenger, Seats, Fare & PNR */}
-									<div className="ticket-meta-grid">
-										<div className="row g-2">
-											<div className="col-4">
-												<div className="ticket-meta-label">Passenger</div>
-												<div className="ticket-meta-value text-truncate">
-													{t.passenger}
-												</div>
-											</div>
-											<div className="col-4 text-center">
-												<div className="ticket-meta-label">Seat Assigned</div>
-												<span className="ticket-seat-badge">{t.seat}</span>
-											</div>
-											<div className="col-4 text-end">
-												<div className="ticket-meta-label">Fare Paid</div>
-												<div className="ticket-meta-value text-primary">
-													{t.fare}
-												</div>
-											</div>
-										</div>
-
-										{/* Amenities Pills */}
-										<div className="d-flex align-items-center gap-1 flex-wrap mt-1 pt-1 border-top border-light-subtle">
-											<span
-												className="badge bg-light text-secondary border rounded-pill px-2 py-0.5"
-												style={{ fontSize: "0.62rem" }}
-											>
-												PNR: {t.pnr}
-											</span>
-											{t.amenities?.map((amenity, aIdx) => (
-												<span
-													key={aIdx}
-													className="badge bg-light text-muted border rounded-pill px-1 py-0.5"
-													style={{ fontSize: "0.6rem" }}
-												>
-													<i className="bi bi-check2 text-success me-0.5"></i>
-													{amenity}
-												</span>
-											))}
-										</div>
-									</div>
-
-									{/* Action Buttons Row */}
-									<div className="ticket-card-actions">
-										<div className="d-flex align-items-center gap-1">
-											<button
-												type="button"
-												className="btn-ticket-outline"
-												onClick={(e) => handleCopyPNR(t.pnr, e)}
-												title="Copy PNR Code"
-											>
-												<i className="bi bi-copy me-1"></i> PNR
-											</button>
-											<button
-												type="button"
-												className="btn-ticket-outline"
-												onClick={(e) => handleDownloadTicket(t, e)}
-												title="Download PDF"
-											>
-												<i className="bi bi-download me-1"></i> PDF
-											</button>
-										</div>
-
-										<div className="d-flex align-items-center gap-1">
-											{t.status === "active" && (
-												<button
-													type="button"
-													className="btn btn-outline-primary btn-sm rounded-pill px-2.5 py-1 fw-bold"
-													style={{ fontSize: "11px" }}
-													onClick={(e) => {
-														e.stopPropagation();
-														handleTrackTicketBus(t);
-													}}
-												>
-													<i className="bi bi-geo-alt-fill me-1"></i> Track
-												</button>
-											)}
-											<button
-												type="button"
-												className="btn-ticket-primary"
-												onClick={(e) => {
-													e.stopPropagation();
-													setSelectedTicketForModal(t);
-												}}
-											>
-												<i className="bi bi-qr-code-scan me-1"></i> Digital Pass
-											</button>
-										</div>
-									</div>
-								</div>,
-							);
-
-							// Insert Sponsored Ad Card after every 2 ticket cards
-							if ((idx + 1) % 1 === 0) {
-								const adIndex = Math.floor(idx / 1);
-								elements.push(
-									<SponsoredAdCard
-										key={`sponsored-ad-${idx}`}
-										index={adIndex}
-									/>,
-								);
-							}
-
-							return elements;
-						})
-					) : (
-						<div className="text-center py-5 card border-0 rounded-4 shadow-sm bg-white p-4">
-							<div
-								className="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3"
-								style={{ width: "60px", height: "60px" }}
-							>
-								<i className="bi bi-ticket-perforated fs-2"></i>
-							</div>
-							<h6 className="fw-bold text-secondary mb-1">No Tickets Found</h6>
-							<p className="text-muted small mb-3">
-								{searchQuery
-									? `No bookings match "${searchQuery}".`
-									: `You don't have any ${activeTab} tickets right now.`}
-							</p>
-							<button
-								className="btn btn-primary rounded-pill px-4 py-2 fw-bold small mx-auto shadow-sm"
-								onClick={() => navigate("/home")}
-							>
-								<i className="bi bi-search me-1"></i> Find & Book Bus
-							</button>
-						</div>
-					)}
+				<div className="tk-pnr">
+					<span className="tk-pnr-label">PNR</span>
+					<strong>{ticket.pnr}</strong>
+					<button type="button" onClick={() => onCopy(ticket.pnr)}>
+						<i className="bi bi-copy" aria-hidden="true"></i> Copy
+					</button>
 				</div>
 
-				{/* Yathra Smart Commuter Pass Banner */}
-				{/* <div className="card border-0 rounded-4 p-3 mb-3 shadow-sm text-white" style={{ background: "linear-gradient(135deg, #1e293b 0%, #0f172a 100%)" }}>
-					<div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
-						<div className="d-flex align-items-center gap-2.5">
-							<div
-								className="rounded-3 bg-warning bg-opacity-20 text-warning d-flex align-items-center justify-content-center flex-shrink-0"
-								style={{ width: "40px", height: "40px" }}
-							>
-								<i className="bi bi-stars fs-5"></i>
-							</div>
-							<div>
-								<h6 className="fw-bold mb-0 text-white" style={{ fontSize: "0.88rem" }}>
-									Yathra Commuter Pass
-								</h6>
-								<small className="text-white-50" style={{ fontSize: "0.72rem" }}>
-									Save 30% with monthly travel passes on daily routes
-								</small>
-							</div>
+				<dl className="tk-rows">
+					{rows.map(([label, value]) => (
+						<div key={label} className="tk-row">
+							<dt>{label}</dt>
+							<dd>{value}</dd>
 						</div>
-						<button
-							className="btn btn-warning btn-sm rounded-pill px-3 py-1 fw-bold text-dark shadow-sm"
-							style={{ fontSize: "0.75rem" }}
-							onClick={() => showToast("Monthly Pass portal launching this week!")}
-						>
-							Explore Passes
-						</button>
-					</div>
-				</div> */}
+					))}
+				</dl>
+
+				<button type="button" className="tk-action" onClick={() => onDownload(ticket)}>
+					<i className="bi bi-download" aria-hidden="true"></i>
+					Download PDF
+				</button>
 			</div>
-
-			{/* ==========================================================================
-			   Digital Boarding Pass Modal
-			   ========================================================================== */}
-			{selectedTicketForModal && (
-				<div
-					className="ticket-modal-overlay"
-					onClick={() => setSelectedTicketForModal(null)}
-				>
-					<div
-						className="ticket-pass-modal"
-						onClick={(e) => e.stopPropagation()}
-					>
-						{/* Modal Header */}
-						<div className="modal-pass-header d-flex align-items-center justify-content-between">
-							<div className="d-flex align-items-center gap-2">
-								<div
-									className="rounded-circle bg-white bg-opacity-20 d-flex align-items-center justify-content-center"
-									style={{ width: "36px", height: "36px" }}
-								>
-									<i className="bi bi-qr-code text-white fs-5"></i>
-								</div>
-								<div>
-									<h6
-										className="fw-bold mb-0 text-white"
-										style={{ fontSize: "0.95rem" }}
-									>
-										Boarding Pass
-									</h6>
-									<span
-										className="opacity-75 small"
-										style={{ fontSize: "0.7rem" }}
-									>
-										PNR: {selectedTicketForModal.pnr}
-									</span>
-								</div>
-							</div>
-							<button
-								type="button"
-								className="btn btn-light btn-sm rounded-circle d-flex align-items-center justify-content-center"
-								style={{ width: "28px", height: "28px" }}
-								onClick={() => setSelectedTicketForModal(null)}
-								aria-label="Close"
-							>
-								<i
-									className="bi bi-x-lg text-dark"
-									style={{ fontSize: "11px" }}
-								></i>
-							</button>
-						</div>
-
-						{/* Modal Body */}
-						<div className="p-3">
-							{/* Bus & Route Summary */}
-							<div className="bg-light p-3 rounded-3 border mb-3">
-								<div className="d-flex justify-content-between align-items-center mb-2">
-									<span className="fw-bold text-dark fs-7">
-										{selectedTicketForModal.busName}
-									</span>
-									<span
-										className="badge bg-primary rounded-pill px-2 py-0.5"
-										style={{ fontSize: "0.68rem" }}
-									>
-										{selectedTicketForModal.busNumber}
-									</span>
-								</div>
-
-								<div className="d-flex justify-content-between align-items-center my-2">
-									<div>
-										<span className="fw-bold text-dark d-block fs-6">
-											{selectedTicketForModal.departureTime}
-										</span>
-										<small
-											className="text-muted d-block text-truncate"
-											style={{ maxWidth: "120px", fontSize: "0.72rem" }}
-										>
-											{selectedTicketForModal.from}
-										</small>
-										<span
-											className="badge bg-light text-secondary border mt-1"
-											style={{ fontSize: "0.62rem" }}
-										>
-											{selectedTicketForModal.platform}
-										</span>
-									</div>
-
-									<div className="text-center px-2">
-										<i className="bi bi-arrow-right text-primary fs-5"></i>
-										<small
-											className="text-muted d-block"
-											style={{ fontSize: "0.65rem" }}
-										>
-											{selectedTicketForModal.duration}
-										</small>
-									</div>
-
-									<div className="text-end">
-										<span className="fw-bold text-dark d-block fs-6">
-											{selectedTicketForModal.arrivalTime}
-										</span>
-										<small
-											className="text-muted d-block text-truncate"
-											style={{ maxWidth: "120px", fontSize: "0.72rem" }}
-										>
-											{selectedTicketForModal.to}
-										</small>
-										<span
-											className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 mt-1"
-											style={{ fontSize: "0.62rem" }}
-										>
-											Destination
-										</span>
-									</div>
-								</div>
-							</div>
-
-							{/* High Resolution Interactive QR Code Section */}
-							<div className="text-center mb-3">
-								<div className="ticket-qr-scanner-box">
-									<svg
-										width="130"
-										height="130"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="1.8"
-										className="text-dark"
-									>
-										<rect x="2" y="2" width="6" height="6" rx="1" />
-										<rect x="2" y="16" width="6" height="6" rx="1" />
-										<rect x="16" y="2" width="6" height="6" rx="1" />
-										<rect
-											x="4"
-											y="4"
-											width="2"
-											height="2"
-											fill="currentColor"
-										/>
-										<rect
-											x="4"
-											y="18"
-											width="2"
-											height="2"
-											fill="currentColor"
-										/>
-										<rect
-											x="18"
-											y="4"
-											width="2"
-											height="2"
-											fill="currentColor"
-										/>
-										<rect
-											x="18"
-											y="18"
-											width="4"
-											height="4"
-											fill="currentColor"
-										/>
-										<rect
-											x="14"
-											y="14"
-											width="2"
-											height="2"
-											fill="currentColor"
-										/>
-										<path d="M10 2h4M14 6h2M10 10h4M14 14h2M18 10h4M10 14h4M10 18h4M2 10h4M16 10h2M16 16h2" />
-									</svg>
-									<span className="fw-bold text-dark small mt-2 d-block">
-										Scan for Gate Boarding
-									</span>
-									<small className="text-muted" style={{ fontSize: "0.68rem" }}>
-										Valid for entry at conductor validator machine
-									</small>
-								</div>
-							</div>
-
-							{/* Passenger & Fare breakdown table */}
-							<div className="border rounded-3 p-2.5 mb-3 bg-white">
-								<div className="row g-2 text-start">
-									<div className="col-6">
-										<small
-											className="text-muted d-block"
-											style={{ fontSize: "0.65rem" }}
-										>
-											PASSENGER NAME
-										</small>
-										<span className="fw-bold text-dark fs-7">
-											{selectedTicketForModal.passenger}
-										</span>
-									</div>
-									<div className="col-6 text-end">
-										<small
-											className="text-muted d-block"
-											style={{ fontSize: "0.65rem" }}
-										>
-											SEAT NUMBER
-										</small>
-										<span className="badge bg-primary rounded-pill px-2.5 py-0.5">
-											{selectedTicketForModal.seat}
-										</span>
-									</div>
-									<div className="col-6">
-										<small
-											className="text-muted d-block"
-											style={{ fontSize: "0.65rem" }}
-										>
-											JOURNEY DATE
-										</small>
-										<span className="fw-semibold text-dark fs-7">
-											{selectedTicketForModal.date}
-										</span>
-									</div>
-									<div className="col-6 text-end">
-										<small
-											className="text-muted d-block"
-											style={{ fontSize: "0.65rem" }}
-										>
-											AMOUNT PAID
-										</small>
-										<span className="fw-bold text-success fs-7">
-											{selectedTicketForModal.fare}
-										</span>
-									</div>
-								</div>
-							</div>
-
-							{/* Barcode Strip */}
-							<div className="mb-3 px-2 text-center">
-								<div className="barcode-strip mb-1"></div>
-								<small
-									className="text-muted"
-									style={{ fontSize: "0.65rem", letterSpacing: "2px" }}
-								>
-									{selectedTicketForModal.pnr}
-								</small>
-							</div>
-
-							{/* Modal Actions */}
-							<div className="d-flex gap-2">
-								<button
-									className="btn btn-outline-secondary btn-sm flex-fill rounded-pill fw-semibold py-2"
-									style={{ fontSize: "0.78rem" }}
-									onClick={(e) => handleCopyPNR(selectedTicketForModal.pnr, e)}
-								>
-									<i className="bi bi-share me-1"></i> Share
-								</button>
-								<button
-									className="btn btn-primary btn-sm flex-fill rounded-pill fw-bold py-2 shadow-sm"
-									style={{ fontSize: "0.78rem" }}
-									onClick={(e) =>
-										handleDownloadTicket(selectedTicketForModal, e)
-									}
-								>
-									<i className="bi bi-download me-1"></i> Save PDF
-								</button>
-							</div>
-						</div>
-					</div>
-				</div>
-			)}
 		</div>
 	);
 };
+
+const TicketsSection = () => {
+	const [tab, setTab] = useState("active");
+	const [searchOpen, setSearchOpen] = useState(false);
+	const [query, setQuery] = useState("");
+	const [selected, setSelected] = useState(null);
+	const [toast, setToast] = useState("");
+	const toastTimer = useRef(null);
+	const tabRefs = useRef([]);
+
+	useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+	const showToast = (message) => {
+		setToast(message);
+		clearTimeout(toastTimer.current);
+		toastTimer.current = setTimeout(() => setToast(""), 2600);
+	};
+
+	const closeSheet = useCallback(() => setSelected(null), []);
+
+	const counts = {
+		active: initialTickets.filter((t) => t.status === "active").length,
+		completed: initialTickets.filter((t) => t.status === "completed").length,
+	};
+	const tickets = initialTickets.filter((t) => t.status === tab && matches(t, query));
+
+	const copyPnr = (pnr) => {
+		navigator.clipboard?.writeText(pnr).catch(() => {});
+		showToast(`PNR ${pnr} copied`);
+	};
+	const download = (ticket) => showToast(`Downloading ticket ${ticket.pnr}…`);
+
+	const toggleSearch = () => {
+		if (searchOpen) setQuery("");
+		setSearchOpen(!searchOpen);
+	};
+
+	// ← / → move between the two tabs
+	const onTabKey = (e, index) => {
+		if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+		e.preventDefault();
+		const next = (index + (e.key === "ArrowRight" ? 1 : -1) + TABS.length) % TABS.length;
+		setTab(TABS[next].id);
+		tabRefs.current[next]?.focus();
+	};
+
+	return (
+		<div id="section-tickets" className="sr-page tk-page">
+			<header className="sr-topbar tk-topbar">
+				<div className="sr-route">
+					<h1 className="sr-route-names">
+						<span className="sr-route-name">My tickets</span>
+					</h1>
+					<div className="sr-route-count">{counts.active} upcoming</div>
+				</div>
+				<button
+					type="button"
+					className="sr-back tk-search-toggle"
+					onClick={toggleSearch}
+					aria-expanded={searchOpen}
+					aria-controls="tk-search"
+					aria-label={searchOpen ? "Close search" : "Search tickets"}
+				>
+					<i className={`bi ${searchOpen ? "bi-x-lg" : "bi-search"}`}></i>
+				</button>
+			</header>
+
+			<div className="sr-body tk-body">
+				{searchOpen && (
+					<div className="tk-search" id="tk-search">
+						<i className="bi bi-search" aria-hidden="true"></i>
+						<input
+							type="search"
+							value={query}
+							onChange={(e) => setQuery(e.target.value)}
+							placeholder="PNR, stop or bus"
+							aria-label="Search tickets by PNR, stop or bus"
+							autoFocus
+						/>
+						{query && (
+							<button type="button" onClick={() => setQuery("")} aria-label="Clear search">
+								<i className="bi bi-x-circle-fill"></i>
+							</button>
+						)}
+					</div>
+				)}
+
+				<div className="tk-tabs" role="tablist" aria-label="Tickets">
+					{TABS.map((t, i) => (
+						<button
+							key={t.id}
+							ref={(el) => (tabRefs.current[i] = el)}
+							type="button"
+							role="tab"
+							id={`tk-tab-${t.id}`}
+							aria-selected={tab === t.id}
+							aria-controls="tk-panel"
+							tabIndex={tab === t.id ? 0 : -1}
+							className={`tk-tab${tab === t.id ? " is-on" : ""}`}
+							onClick={() => setTab(t.id)}
+							onKeyDown={(e) => onTabKey(e, i)}
+						>
+							{t.label}
+							<span className="tk-tab-count">{counts[t.id]}</span>
+						</button>
+					))}
+				</div>
+
+				<p className="tk-note">
+					<i className="bi bi-info-circle" aria-hidden="true"></i>
+					Sample tickets. Booking is coming soon.
+				</p>
+
+				<div id="tk-panel" role="tabpanel" aria-labelledby={`tk-tab-${tab}`}>
+					{tickets.length > 0 ? (
+						<div className="tk-list">
+							{tickets.map((t, i) => (
+								<TicketCardSlot key={t.id} ticket={t} withAd={i === 0} onOpen={setSelected} />
+							))}
+						</div>
+					) : (
+						<div className="tk-empty">
+							<i className="bi bi-ticket-perforated" aria-hidden="true"></i>
+							<strong>{query.trim() ? `No tickets match “${query.trim()}”` : tab === "active" ? "No upcoming tickets" : "No past tickets"}</strong>
+							<span>{query.trim() ? "Try a PNR, a stop or a bus name." : "Your tickets will show up here."}</span>
+						</div>
+					)}
+				</div>
+			</div>
+
+			{selected && <TicketSheet ticket={selected} onClose={closeSheet} onCopy={copyPnr} onDownload={download} />}
+
+			<div className="tk-toast-wrap" role="status" aria-live="polite">
+				{toast && (
+					<div className="tk-toast">
+						<i className="bi bi-check-circle-fill" aria-hidden="true"></i>
+						{toast}
+					</div>
+				)}
+			</div>
+		</div>
+	);
+};
+
+// A ticket, plus the one sponsored card after the first ticket.
+const TicketCardSlot = ({ ticket, withAd, onOpen }) => (
+	<>
+		<TicketCard ticket={ticket} onOpen={onOpen} />
+		{withAd && (
+			<div className="tk-ad">
+				<SponsoredAdCard index={0} />
+			</div>
+		)}
+	</>
+);
 
 export default TicketsSection;

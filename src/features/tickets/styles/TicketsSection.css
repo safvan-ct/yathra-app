@@ -1,469 +1,649 @@
 /* ==========================================================================
-   Yathra Tickets Screen - Creative & Modern UI Styles
+   Tickets page (/tickets): sample tickets, boarding-pass cards, detail sheet.
+   Shares .sr-page / .sr-topbar / .sr-body with the other full-screen pages.
+   Tokens: ink #0f172a · text #334155 · muted #64748b · line #e6ebf2
+           primary #1d72fe · good #15803d · info #1d4ed8
    ========================================================================== */
 
-.tickets-container {
-    padding-bottom: 4rem;
-    animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    --tickets-page-gutter: 16px;
-    --ticket-cutout-background: #f0f2f5;
+/* the top bar has no back arrow here (main tab) */
+.tk-topbar {
+	padding-left: 16px;
 }
 
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(6px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.tk-search-toggle {
+	font-size: 1.125rem;
 }
 
-.tickets-search-card {
-    width: calc(100% + var(--tickets-page-gutter) + var(--tickets-page-gutter));
-    margin-left: calc(0px - var(--tickets-page-gutter));
+.tk-body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
-.tickets-search-input {
-    min-height: 36px;
-    padding-left: 2.4rem;
-    padding-right: 2.2rem;
-    font-size: 0.85rem;
+/* search (opened from the top bar) */
+.tk-search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 48px;
+	padding: 0 6px 0 14px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #fff;
+	color: #64748b;
 }
 
-.tickets-search-clear-btn {
-    margin-right: 0.25rem;
+.tk-search:focus-within {
+	border-color: #1d72fe;
+	box-shadow: 0 0 0 3px rgba(29, 114, 254, 0.15);
 }
 
-.ticket-cards-list {
-    gap: 8px;
+.tk-search input {
+	flex: 1;
+	min-width: 0;
+	height: 46px;
+	border: 0;
+	background: transparent;
+	color: #0f172a;
+	font-size: 1rem;
 }
 
-@media (min-width: 992px) {
-    .ticket-cards-list {
-        gap: 12px;
-    }
+.tk-search input:focus,
+.tk-search input:focus-visible {
+	outline: none !important;
+	box-shadow: none !important;
 }
 
-/* --- Quick Route Booking / Search Banner --- */
-.ticket-quick-book-card {
-    background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 100%);
-    border: 1px solid rgba(13, 110, 253, 0.18) !important;
-    border-radius: 18px;
-    box-shadow: 0 4px 18px rgba(13, 110, 253, 0.06);
-    position: relative;
-    overflow: hidden;
+.tk-search input::-webkit-search-cancel-button {
+	display: none;
 }
 
-.ticket-quick-book-card::before {
-    content: "";
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 120px;
-    height: 120px;
-    background: radial-gradient(circle, rgba(13, 110, 253, 0.12) 0%, rgba(13, 110, 253, 0) 70%);
-    border-radius: 50%;
-    pointer-events: none;
+.tk-search button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #94a3b8;
 }
 
-/* --- Navigation & Filter Pills --- */
-.ticket-nav-tabs {
-    background: #ffffff;
-    border: 1px solid #eef2f6;
-    padding: 4px;
-    border-radius: 14px;
-    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+/* Upcoming / Past */
+.tk-tabs {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 12px;
+	background: #e9edf3;
 }
 
-.ticket-tab-btn {
-    border: none;
-    background: transparent;
-    padding: 6px 14px;
-    border-radius: 10px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #64748b;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+.tk-tab {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 40px;
+	border: 0;
+	border-radius: 9px;
+	background: transparent;
+	color: #475569;
+	font-size: 0.9375rem;
+	font-weight: 600;
 }
 
-.ticket-tab-btn.active {
-    background: #0d6efd;
-    color: #ffffff;
-    box-shadow: 0 3px 10px rgba(13, 110, 253, 0.25);
+.tk-tab.is-on {
+	background: #fff;
+	color: #0f172a;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
-.ticket-tab-badge {
-    font-size: 0.68rem;
-    padding: 1px 6px;
-    border-radius: 10px;
-    background: rgba(100, 116, 139, 0.15);
-    color: inherit;
-    font-weight: 700;
+.tk-tab-count {
+	min-width: 22px;
+	padding: 1px 7px;
+	border-radius: 999px;
+	background: rgba(100, 116, 139, 0.14);
+	color: #475569;
+	font-size: 0.75rem;
+	font-weight: 700;
 }
 
-.ticket-tab-btn.active .ticket-tab-badge {
-    background: rgba(255, 255, 255, 0.28);
-    color: #ffffff;
+.tk-tab.is-on .tk-tab-count {
+	background: #e0ecff;
+	color: #1d4ed8;
 }
 
-/* --- Perforated Digital Ticket Card --- */
-.yathra-ticket-card {
-    background: #ffffff !important;
-    border: 0 !important;
-    border-radius: 14px !important;
-    position: relative;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden;
+.tk-tab:focus-visible {
+	outline: 2px solid #1d72fe;
+	outline-offset: 2px;
 }
 
-.yathra-ticket-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: 1px solid #0052cc;
-    border-radius: inherit;
-    pointer-events: none;
-    z-index: 1;
+.tk-note {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: 0 2px;
+	color: #64748b;
+	font-size: 0.8125rem;
 }
 
-.yathra-ticket-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(13, 110, 253, 0.08) !important;
+/* list */
+.tk-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
-/* Card Top Section */
-.ticket-card-header {
-    padding: 8px 12px 6px;
-    position: relative;
+.tk-ad:empty {
+	display: none;
 }
 
-.ticket-brand-icon-box {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
+.tk-ad .sponsored-ad-banner {
+	margin: 0;
 }
 
-.ticket-title-text {
-    font-size: 0.84rem;
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.15;
+/* boarding-pass card (the whole card is one button) */
+.tk-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	width: 100%;
+	padding: 14px 16px;
+	border: 1px solid #e6ebf2;
+	border-radius: 16px;
+	background: #fff;
+	color: #0f172a;
+	text-align: left;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.ticket-sub-text {
-    font-size: 0.68rem;
-    color: #64748b;
-    font-weight: 500;
+.tk-card:hover {
+	border-color: #cbd5e1;
+	box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
 }
 
-/* Journey Route Row */
-.ticket-journey-row {
-    padding: 6px 12px;
-    position: relative;
+.tk-card:focus-visible {
+	outline: 2px solid #1d72fe;
+	outline-offset: 2px;
 }
 
-.ticket-time-bold {
-    font-size: 0.96rem;
-    font-weight: 800;
-    color: #0f172a;
-    letter-spacing: -0.2px;
-    line-height: 1.1;
+.tk-card > span {
+	display: flex;
 }
 
-.ticket-station-name {
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #475569;
-    max-width: 115px;
-    line-height: 1.15;
+.tk-card-top {
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
 
-.ticket-station-sub {
-    font-size: 0.62rem;
-    color: #94a3b8;
-    line-height: 1.1;
+.tk-date {
+	color: #334155;
+	font-size: 0.8125rem;
+	font-weight: 600;
 }
 
-/* Central Journey Track */
-.ticket-track-line {
-    height: 2px;
-    background: #cbd5e1;
-    flex: 1;
-    position: relative;
+.tk-status {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
-.ticket-track-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #0d6efd;
-    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+.tk-status-good { background: #dcfce7; color: #166534; }
+.tk-status-info { background: #e0ecff; color: #1d4ed8; }
+.tk-status-neutral { background: #f1f5f9; color: #475569; }
+
+.tk-times {
+	align-items: center;
+	gap: 10px;
 }
 
-.ticket-track-bus-marker {
-    background: #f8fafc;
-    border: 1px solid #cbd5e1;
-    border-radius: 50%;
-    width: 22px;
-    height: 22px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.72rem;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+.tk-dur {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 8px;
+	color: #64748b;
+	font-size: 0.75rem;
+	font-weight: 600;
+	white-space: nowrap;
 }
 
-.ticket-duration-pill {
-    font-size: 0.62rem;
-    font-weight: 700;
-    color: #64748b;
-    background: #f1f5f9;
-    padding: 1px 6px;
-    border-radius: 10px;
-    white-space: nowrap;
+.tk-dur::before,
+.tk-dur::after {
+	content: "";
+	flex: 1;
+	border-top: 1px dashed #cbd5e1;
 }
 
-/* Perforation Divider with Notch Cutouts */
-.ticket-perforation {
-    position: relative;
-    height: 1px;
-    background: #ffffff !important;
-    border-top: 1px dashed #cbd5e1;
-    margin: 0;
-    z-index: 2;
+.tk-stations {
+	justify-content: space-between;
+	gap: 16px;
 }
 
-.ticket-cutout-left {
-    position: absolute;
-    top: 50%;
-    left: -8px;
-    transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
-    background: var(--ticket-cutout-background) !important;
-    border: 1px solid #0052cc;
-    border-radius: 50%;
-    z-index: 3;
+.tk-stn {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	color: #0f172a;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.3;
 }
 
-.ticket-cutout-right {
-    position: absolute;
-    top: 50%;
-    right: -8px;
-    transform: translateY(-50%);
-    width: 16px;
-    height: 16px;
-    background: var(--ticket-cutout-background) !important;
-    border: 1px solid #0052cc;
-    border-radius: 50%;
-    z-index: 3;
+.tk-stn small {
+	color: #64748b;
+	font-size: 0.75rem;
+	font-weight: 500;
 }
 
-/* Card Passenger & Meta Details */
-.ticket-meta-grid {
-    padding: 6px 12px;
-    background: #ffffff !important;
+.tk-stn.is-end {
+	align-items: flex-end;
+	text-align: right;
 }
 
-.ticket-meta-label {
-    font-size: 0.6rem;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    color: #94a3b8;
-    font-weight: 700;
-    margin-bottom: 1px;
+/* dashed tear line with side notches */
+.tk-perf {
+	position: relative;
+	height: 0;
+	margin: 4px -16px;
+	border-top: 1px dashed #dbe2ea;
 }
 
-.ticket-meta-value {
-    font-size: 0.76rem;
-    font-weight: 700;
-    color: #1e293b;
-    line-height: 1.15;
+.tk-perf::before,
+.tk-perf::after {
+	content: "";
+	position: absolute;
+	top: -8px;
+	width: 16px;
+	height: 16px;
+	border: 1px solid #e6ebf2;
+	border-radius: 50%;
+	background: #f2f4f8;
 }
 
-.ticket-seat-badge {
-    background: rgba(13, 110, 253, 0.1);
-    color: #0d6efd;
-    font-weight: 700;
-    font-size: 0.68rem;
-    padding: 1px 6px;
-    border-radius: 6px;
-    display: inline-block;
-    border: 1px solid rgba(13, 110, 253, 0.2);
+.tk-perf::before {
+	left: -9px;
+	clip-path: inset(0 0 0 50%);
 }
 
-/* Card Action Buttons */
-.ticket-card-actions {
-    padding: 6px 12px 8px;
-    border-top: 1px solid #f1f5f9;
-    background: #ffffff !important;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
+.tk-perf::after {
+	right: -9px;
+	clip-path: inset(0 50% 0 0);
 }
 
-.btn-ticket-primary {
-    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
-    color: #ffffff;
-    border: none;
-    font-weight: 700;
-    font-size: 0.72rem;
-    padding: 4px 12px;
-    border-radius: 16px;
-    box-shadow: 0 2px 6px rgba(13, 110, 253, 0.2);
-    transition: all 0.2s ease;
+.tk-foot {
+	flex-direction: column;
+	gap: 2px;
 }
 
-.btn-ticket-primary:hover {
-    box-shadow: 0 3px 10px rgba(13, 110, 253, 0.3);
-    transform: translateY(-1px);
-    color: #ffffff;
+.tk-bus {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 0.9375rem;
+	font-weight: 600;
 }
 
-.btn-ticket-outline {
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #334155;
-    font-weight: 600;
-    font-size: 0.7rem;
-    padding: 4px 10px;
-    border-radius: 16px;
-    transition: all 0.2s ease;
+.tk-dot {
+	flex-shrink: 0;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
 }
 
-.btn-ticket-outline:hover {
-    background: #f1f5f9;
-    color: #0f172a;
-    border-color: #94a3b8;
+.tk-foot-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
 
-/* --- Digital Boarding Pass Modal --- */
-.ticket-modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(15, 23, 42, 0.65);
-    backdrop-filter: blur(5px);
-    z-index: 10000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    animation: fadeIn 0.2s ease-out;
+.tk-meta {
+	color: #64748b;
+	font-size: 0.8125rem;
 }
 
-.ticket-pass-modal {
-    background: #ffffff;
-    border-radius: 24px;
-    max-width: 440px;
-    width: 100%;
-    max-height: 90vh;
-    overflow-y: auto;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    position: relative;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+.tk-show {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	color: #1d72fe;
+	font-size: 0.875rem;
+	font-weight: 600;
 }
 
-.modal-pass-header {
-    background: linear-gradient(135deg, #0d6efd 0%, #0043a8 100%);
-    padding: 20px;
-    color: #ffffff;
-    border-radius: 24px 24px 0 0;
-    position: relative;
+.tk-card.is-past .bus-row-time,
+.tk-card.is-past .tk-stn,
+.tk-card.is-past .tk-bus {
+	color: #475569;
 }
 
-.ticket-qr-scanner-box {
-    background: #ffffff;
-    padding: 16px;
-    border-radius: 16px;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-    position: relative;
+/* empty */
+.tk-empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: 40px 16px;
+	border: 1px dashed #cbd5e1;
+	border-radius: 16px;
+	color: #64748b;
+	font-size: 0.875rem;
+	text-align: center;
 }
 
-.barcode-strip {
-    height: 38px;
-    background: repeating-linear-gradient(90deg,
-            #1e293b,
-            #1e293b 2px,
-            transparent 2px,
-            transparent 4px,
-            #1e293b 4px,
-            #1e293b 7px,
-            transparent 7px,
-            transparent 9px,
-            #1e293b 9px,
-            #1e293b 12px,
-            transparent 12px,
-            transparent 14px);
-    width: 100%;
-    opacity: 0.85;
-    border-radius: 4px;
+.tk-empty i {
+	margin-bottom: 4px;
+	color: #94a3b8;
+	font-size: 1.75rem;
 }
 
-/* Toast Message */
-.ticket-toast-alert {
-    position: fixed;
-    bottom: 80px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10050;
-    background: rgba(15, 23, 42, 0.9);
-    color: white;
-    backdrop-filter: blur(8px);
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 8px 18px;
-    border-radius: 30px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    animation: toastPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.tk-empty strong {
+	color: #0f172a;
+	font-size: 1rem;
 }
+
+/* ── Detail sheet: bottom sheet on phones, dialog from 576px ─────────── */
+
+.tk-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 2100; /* above the bottom menu (2000) */
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
+	background: rgba(15, 23, 42, 0.45);
+}
+
+.tk-sheet {
+	width: 100%;
+	max-width: 480px;
+	max-height: 88vh;
+	overflow-y: auto;
+	padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+	border-radius: 20px 20px 0 0;
+	background: #fff;
+	animation: tk-sheet-in 0.2s ease-out;
+}
+
+.tk-sheet:focus {
+	outline: none;
+}
+
+@media (min-width: 576px) {
+	.tk-overlay {
+		align-items: center;
+		padding: 24px;
+	}
+
+	.tk-sheet {
+		padding-bottom: 20px;
+		border-radius: 20px;
+	}
+}
+
+@keyframes tk-sheet-in {
+	from { transform: translateY(24px); opacity: 0; }
+	to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tk-sheet { animation: none; }
+}
+
+.tk-sheet-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 8px 0 12px;
+}
+
+.tk-sheet-icon {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	background: #e0ecff;
+	color: #1d4ed8;
+	font-size: 1.25rem;
+}
+
+.tk-sheet-who {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.tk-sheet-who h2 {
+	margin: 0;
+	color: #0f172a;
+	font-size: 1.0625rem;
+	font-weight: 700;
+}
+
+.tk-sheet-who span {
+	color: #64748b;
+	font-size: 0.8125rem;
+}
+
+.tk-pass-box {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2px;
+	margin-bottom: 12px;
+	padding: 18px 16px 16px;
+	border: 1px solid #e6ebf2;
+	border-radius: 16px;
+	background: #f8fafc;
+	color: #0f172a;
+	text-align: center;
+}
+
+.tk-pass-box svg {
+	margin-bottom: 8px;
+	padding: 10px;
+	border-radius: 12px;
+	background: #fff;
+}
+
+.tk-pass-box strong {
+	font-size: 0.9375rem;
+}
+
+.tk-pass-box span {
+	color: #64748b;
+	font-size: 0.75rem;
+}
+
+.tk-pnr {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 12px;
+	padding: 10px 8px 10px 14px;
+	border-radius: 12px;
+	background: #eef4ff;
+}
+
+.tk-pnr-label {
+	color: #1d4ed8;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+}
+
+.tk-pnr strong {
+	flex: 1;
+	color: #0f172a;
+	font-size: 0.9375rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.tk-pnr button {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 999px;
+	background: #fff;
+	color: #1d4ed8;
+	font-size: 0.8125rem;
+	font-weight: 600;
+}
+
+.tk-rows {
+	margin: 0 0 16px;
+	border: 1px solid #e6ebf2;
+	border-radius: 14px;
+}
+
+.tk-row {
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 11px 14px;
+}
+
+.tk-row + .tk-row {
+	border-top: 1px solid #eef1f6;
+}
+
+.tk-row dt {
+	flex-shrink: 0;
+	color: #64748b;
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+
+.tk-row dd {
+	margin: 0;
+	color: #0f172a;
+	font-size: 0.875rem;
+	font-weight: 600;
+	text-align: right;
+}
+
+.tk-action {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	min-height: 48px;
+	border: 1px solid #dbe4f0;
+	border-radius: 12px;
+	background: #fff;
+	color: #0f172a;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+
+.tk-action:hover {
+	background: #f8fafc;
+}
+
+/* toast: small dark pill above the bottom menu */
+.tk-toast-wrap {
+	position: fixed;
+	right: 0;
+	bottom: calc(84px + env(safe-area-inset-bottom));
+	left: 0;
+	z-index: 2200;
+	display: flex;
+	justify-content: center;
+	pointer-events: none;
+}
+
+.tk-toast {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 16px;
+	border-radius: 999px;
+	background: #0f172a;
+	color: #fff;
+	font-size: 0.875rem;
+	font-weight: 500;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+}
+
+.tk-toast i {
+	color: #4ade80;
+}
+
+/* ── Tablet and desktop ─────────────────────────────────────────────── */
 
 @media (min-width: 768px) {
-    .tickets-container {
-        --tickets-page-gutter: 24px;
-    }
+	/* main tab: a plain page heading instead of the sticky bar (like Contribute) */
+	.tk-page .tk-topbar {
+		position: static;
+		min-height: 0;
+		padding: 32px calc(var(--hdr-pad) + 6px) 4px;
+		border-bottom: 0;
+		background: none;
+	}
+
+	.tk-page .sr-route {
+		padding: 0;
+	}
+
+	.tk-page .sr-route-names {
+		margin-bottom: 4px;
+		font-size: 1.75rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.tk-page .sr-route-count {
+		font-size: 1rem;
+	}
+
+	.tk-search-toggle {
+		border: 1px solid #e2e8f0 !important;
+		background: #fff !important;
+	}
+
+	.tk-tabs {
+		max-width: 360px;
+	}
+
+	.tk-toast-wrap {
+		bottom: 24px;
+	}
 }
 
-@media (max-width: 359.98px) {
-    .tickets-container {
-        --tickets-page-gutter: 12px;
-    }
-}
+@media (min-width: 1024px) {
+	.sr-page.tk-page {
+		--content-w: var(--page-max);
+	}
 
-@keyframes toastPop {
-    from {
-        opacity: 0;
-        transform: translate(-50%, 15px);
-    }
+	.tk-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 16px;
+	}
 
-    to {
-        opacity: 1;
-        transform: translate(-50%, 0);
-    }
-}
-/* Tablet and desktop: space under DesktopNav */
-@media (min-width: 768px) {
-    .tickets-container {
-        padding-top: 24px;
-    }
+	/* the ad goes below the tickets, across both columns */
+	.tk-ad {
+		grid-column: 1 / -1;
+		order: 1;
+	}
 }
