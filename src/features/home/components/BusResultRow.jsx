@@ -1,24 +1,7 @@
 import { DEMO_MODE } from "../../../shared/config/demoMode";
 import BusColor from "./BusColor";
-import { formatBusName } from "../utils/format";
-
-const DAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"]; // Sun..Sat
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-// days_of_week arrives as an array or a JSON string ("[1, 1, 0, ...]"), Sun..Sat.
-// Returns 7 booleans, or null when missing/invalid (then nothing is shown).
-const parseRunningDays = (raw) => {
-	let days = raw;
-	if (typeof days === "string") {
-		try {
-			days = JSON.parse(days);
-		} catch {
-			return null;
-		}
-	}
-	if (!Array.isArray(days) || days.length !== 7) return null;
-	return days.map((d) => d === true || d === 1 || d === "1" || d === "true");
-};
+import { Time, RunningDays } from "./RowParts";
+import { formatBusName, formatDistance, formatIn, parseRunningDays } from "../utils/format";
 
 const formatDuration = (timeStr, durationMinutes) => {
 	if (
@@ -75,45 +58,11 @@ const formatDuration = (timeStr, durationMinutes) => {
 	return m > 0 ? `${h}h ${m}m` : `${h}h`;
 };
 
-const formatDistance = (val) => {
-	if (val === undefined || val === null || val === "" || isNaN(val)) return "";
-	const num = parseFloat(val);
-	if (isNaN(num)) return "";
-	if (num % 1 === 0) return `${Math.round(num)} km`;
-	return `${parseFloat(num.toFixed(2))} km`;
-};
-
 const getFareString = (val) => {
 	const num = parseFloat(val);
 	if (isNaN(num)) return `₹ ${val}`;
 	const displayFare = num % 1 === 0 ? Math.round(num) : parseFloat(num.toFixed(2));
 	return `₹ ${displayFare}`;
-};
-
-// "06:30 AM" -> { clock: "06:30", period: "AM" } so AM/PM can be set smaller.
-const splitTime = (timeStr) => {
-	const m = String(timeStr || "").trim().match(/^(\d{1,2}:\d{2})\s*([AaPp][Mm])?$/);
-	if (!m) return { clock: timeStr || "--:--", period: "" };
-	return { clock: m[1], period: (m[2] || "").toUpperCase() };
-};
-
-const Time = ({ value }) => {
-	const { clock, period } = splitTime(value);
-	return (
-		<span className="bus-row-time">
-			{clock}
-			{period && <small>{period}</small>}
-		</span>
-	);
-};
-
-// "In 25 min" / "In 1h 10m"
-const formatIn = (mins) => {
-	if (mins < 1) return "Departing now";
-	if (mins < 60) return `In ${mins} min`;
-	const h = Math.floor(mins / 60);
-	const m = mins % 60;
-	return `In ${h}h${m ? ` ${m}m` : ""}`;
 };
 
 /**
@@ -126,8 +75,6 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 	const isRunningToday =
 		bus.is_running_today == 1 || bus.is_running_today === undefined;
 	const days = parseRunningDays(bus.days_of_week);
-	const runsDaily = days?.every(Boolean);
-	const today = new Date().getDay();
 
 	const durationStr = formatDuration(bus.time_taken, bus.duration_minutes);
 	const distanceStr = formatDistance(bus.trip_distance_km);
@@ -180,25 +127,7 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 						{status.text}
 					</span>
 					<span className="bus-row-extra">
-						{runsDaily ? (
-							<span className="bus-row-daily">Daily</span>
-						) : (
-							days && (
-								<span
-									className="bus-row-days"
-									aria-label={`Runs on ${DAY_NAMES.filter((_, i) => days[i]).join(", ")}`}
-								>
-									{DAY_LETTERS.map((letter, i) => (
-										<span
-											key={i}
-											className={`${days[i] ? "is-on" : ""} ${i === today ? "is-today" : ""}`}
-										>
-											{letter}
-										</span>
-									))}
-								</span>
-							)
-						)}
+						<RunningDays days={days} />
 						{metaStr && (
 							<>
 								{days && <span className="bus-row-sep" aria-hidden="true">·</span>}

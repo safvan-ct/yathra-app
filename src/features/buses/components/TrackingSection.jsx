@@ -1,235 +1,65 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { tripService } from "../api/tripService";
 import { routeService } from "../api/routeService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
-import { DEMO_MODE } from "../../../shared/config/demoMode";
+import { parseRunningDays } from "../../home/utils/format";
 import "../styles/Tracking.css";
 
-// Helper to provide mock trip data and nodes if API fails or for mock trip IDs
-const getMockTripAndNodes = (busObj) => {
-	const tripId = busObj.trip_id || "T-201";
-
-	const allMockTrips = {
-		"T-201": {
-			id: "T-201",
-			departure_time: "07:30 AM",
-			arrival_time: "01:00 PM",
-			speed_kmh: 60,
-			route_id: 101,
-			bus: {
-				bus_name: busObj.bus_name || "Yathra Premium",
-				bus_number: busObj.bus_number || "KL-07-Y-1001",
-				category: busObj.category || "AC Multi-Axle",
-				bus_color: busObj.bus_color || "#0d6efd",
-				operator: busObj.operator || { name: "KSRTC", type: "State" },
-			},
-			route: {
-				origin: { name: "Cochin (Vytila)" },
-				destination: { name: "Trivandrum Central" },
-			},
-			nodes: [
-				{
-					stop_sequence: 1,
-					distance_from_origin: 0,
-					station: { name: "Cochin (Vytila)" },
-				},
-				{
-					stop_sequence: 2,
-					distance_from_origin: 40,
-					station: { name: "Cherthala Bypass" },
-				},
-				{
-					stop_sequence: 3,
-					distance_from_origin: 80,
-					station: { name: "Alappuzha" },
-				},
-				{
-					stop_sequence: 4,
-					distance_from_origin: 130,
-					station: { name: "Kayamkulam" },
-				},
-				{
-					stop_sequence: 5,
-					distance_from_origin: 170,
-					station: { name: "Kollam" },
-				},
-				{
-					stop_sequence: 6,
-					distance_from_origin: 220,
-					station: { name: "Trivandrum Central" },
-				},
-			],
-		},
-		"T-202": {
-			id: "T-202",
-			departure_time: "02:15 PM",
-			arrival_time: "10:45 PM",
-			speed_kmh: 55,
-			route_id: 102,
-			bus: {
-				bus_name: busObj.bus_name || "Yathra Premium",
-				bus_number: busObj.bus_number || "KL-07-Y-1002",
-				category: busObj.category || "AC Multi-Axle",
-				bus_color: busObj.bus_color || "#0d6efd",
-				operator: busObj.operator || { name: "KSRTC", type: "State" },
-			},
-			route: {
-				origin: { name: "Trivandrum Central" },
-				destination: { name: "Kozhikode (Calicut)" },
-			},
-			nodes: [
-				{
-					stop_sequence: 1,
-					distance_from_origin: 0,
-					station: { name: "Trivandrum Central" },
-				},
-				{
-					stop_sequence: 2,
-					distance_from_origin: 70,
-					station: { name: "Kollam" },
-				},
-				{
-					stop_sequence: 3,
-					distance_from_origin: 140,
-					station: { name: "Alappuzha" },
-				},
-				{
-					stop_sequence: 4,
-					distance_from_origin: 210,
-					station: { name: "Ernakulam" },
-				},
-				{
-					stop_sequence: 5,
-					distance_from_origin: 290,
-					station: { name: "Thrissur" },
-				},
-				{
-					stop_sequence: 6,
-					distance_from_origin: 375,
-					station: { name: "Kozhikode (Calicut)" },
-				},
-			],
-		},
-		"T-203": {
-			id: "T-203",
-			departure_time: "08:30 PM",
-			arrival_time: "06:15 AM",
-			speed_kmh: 65,
-			route_id: 103,
-			bus: {
-				bus_name: busObj.bus_name || "Yathra Premium",
-				bus_number: busObj.bus_number || "KL-07-Y-1003",
-				category: busObj.category || "AC Multi-Axle",
-				bus_color: busObj.bus_color || "#0d6efd",
-				operator: busObj.operator || { name: "KSRTC", type: "State" },
-			},
-			route: {
-				origin: { name: "Cochin (Vytila)" },
-				destination: { name: "Bangalore (Kaladipal)" },
-			},
-			nodes: [
-				{
-					stop_sequence: 1,
-					distance_from_origin: 0,
-					station: { name: "Cochin (Vytila)" },
-				},
-				{
-					stop_sequence: 2,
-					distance_from_origin: 20,
-					station: { name: "Aluva Bypass" },
-				},
-				{
-					stop_sequence: 3,
-					distance_from_origin: 75,
-					station: { name: "Thrissur Bypass" },
-				},
-				{
-					stop_sequence: 4,
-					distance_from_origin: 145,
-					station: { name: "Palakkad" },
-				},
-				{
-					stop_sequence: 5,
-					distance_from_origin: 470,
-					station: { name: "Hosur" },
-				},
-				{
-					stop_sequence: 6,
-					distance_from_origin: 530,
-					station: { name: "Bangalore (Kaladipal)" },
-				},
-			],
-		},
-		"T-204": {
-			id: "T-204",
-			departure_time: "09:45 PM",
-			arrival_time: "07:30 AM",
-			speed_kmh: 65,
-			route_id: 104,
-			bus: {
-				bus_name: busObj.bus_name || "Yathra Premium",
-				bus_number: busObj.bus_number || "KL-07-Y-1004",
-				category: busObj.category || "AC Multi-Axle",
-				bus_color: busObj.bus_color || "#0d6efd",
-				operator: busObj.operator || { name: "KSRTC", type: "State" },
-			},
-			route: {
-				origin: { name: "Bangalore (Kaladipal)" },
-				destination: { name: "Cochin (Vytila)" },
-			},
-			nodes: [
-				{
-					stop_sequence: 1,
-					distance_from_origin: 0,
-					station: { name: "Bangalore (Kaladipal)" },
-				},
-				{
-					stop_sequence: 2,
-					distance_from_origin: 60,
-					station: { name: "Hosur" },
-				},
-				{
-					stop_sequence: 3,
-					distance_from_origin: 385,
-					station: { name: "Palakkad" },
-				},
-				{
-					stop_sequence: 4,
-					distance_from_origin: 455,
-					station: { name: "Thrissur Bypass" },
-				},
-				{
-					stop_sequence: 5,
-					distance_from_origin: 510,
-					station: { name: "Aluva Bypass" },
-				},
-				{
-					stop_sequence: 6,
-					distance_from_origin: 530,
-					station: { name: "Cochin (Vytila)" },
-				},
-			],
-		},
-	};
-
-	const matchedTrip = allMockTrips[tripId] || allMockTrips["T-201"];
-
-	return {
-		trip: {
-			...matchedTrip,
-			bus: {
-				...matchedTrip.bus,
-				bus_name: busObj.bus_name || matchedTrip.bus.bus_name,
-				bus_number: busObj.bus_number || matchedTrip.bus.bus_number,
-				bus_color: busObj.bus_color || matchedTrip.bus.bus_color,
-				category: busObj.category || matchedTrip.bus.category,
-				operator: busObj.operator || matchedTrip.bus.operator,
-			},
-		},
-		nodes: matchedTrip.nodes,
-	};
+// The API returns { data: ... } (lists sometimes nested once more).
+const unwrap = (res) => (res && typeof res === "object" && "data" in res ? res.data : res);
+const toList = (res) => {
+	const data = unwrap(res);
+	if (Array.isArray(data)) return data;
+	return Array.isArray(data?.data) ? data.data : [];
 };
 
+// "05:50:00", "05:50" or "05:50 AM" -> minutes from midnight
+const parseTimeToMinutes = (timeStr) => {
+	if (!timeStr) return 0;
+	const str = String(timeStr).trim().toUpperCase();
+	const m = str.match(/^(\d{1,2}):(\d{2})/);
+	if (!m) return 0;
+	let hours = parseInt(m[1], 10);
+	const minutes = parseInt(m[2], 10);
+	if (str.includes("PM") && hours < 12) hours += 12;
+	if (str.includes("AM") && hours === 12) hours = 0;
+	return hours * 60 + minutes;
+};
+
+// minutes from midnight -> "5:50 AM"
+const formatMinutesToTime = (minutes) => {
+	const hours = Math.floor(minutes / 60) % 24;
+	const mins = Math.floor(minutes % 60);
+	const ampm = hours >= 12 ? "PM" : "AM";
+	const displayHours = hours % 12 === 0 ? 12 : hours % 12;
+	return `${displayHours}:${mins.toString().padStart(2, "0")} ${ampm}`;
+};
+
+// Without a trip id: the bus's trip running now, else its next one today, else its first.
+const pickTrip = (trips) => {
+	if (trips.length === 0) return null;
+	const now = new Date();
+	const nowMin = now.getHours() * 60 + now.getMinutes();
+	const today = now.getDay();
+	const runsToday = (t) => {
+		const days = parseRunningDays(t.days_of_week);
+		return days ? days[today] : true;
+	};
+	const sorted = [...trips].sort(
+		(a, b) => parseTimeToMinutes(a.departure_time) - parseTimeToMinutes(b.departure_time),
+	);
+	return (
+		sorted.find((t) => runsToday(t) && parseTimeToMinutes(t.arrival_time) >= nowMin) ||
+		sorted[0]
+	);
+};
+
+/**
+ * Trip progress along its route, estimated from the schedule (no live GPS):
+ * the real trip (GET /trips/{id}) and its route stops (GET /routes/{id}/nodes).
+ * Time at each stop = departure + (distance / route length) x trip duration.
+ * Without a trip_id, the bus's current or next trip today is used.
+ */
 const TrackingSection = ({ bus, onBack }) => {
 	const [activeTrip, setActiveTrip] = useState(null);
 	const [nodes, setNodes] = useState([]);
@@ -243,130 +73,61 @@ const TrackingSection = ({ bus, onBack }) => {
 		return () => window.clearInterval(intervalId);
 	}, []);
 
-	// Parse HH:MM:SS to minutes from midnight
-	const parseTimeToMinutes = (timeStr) => {
-		if (!timeStr) return 0;
-		if (timeStr.includes("AM") || timeStr.includes("PM")) {
-			const [time, modifier] = timeStr.split(" ");
-			let [hours, minutes] = time.split(":");
-			hours = parseInt(hours, 10);
-			minutes = parseInt(minutes, 10);
-			if (hours === 12) {
-				hours = 0;
-			}
-			if (modifier === "PM") {
-				hours += 12;
-			}
-			return hours * 60 + minutes;
-		}
-
-		const parts = timeStr.split(":");
-		const hours = parseInt(parts[0], 10);
-		const minutes = parseInt(parts[1], 10);
-		return hours * 60 + minutes;
-	};
-
-	// Format minutes from midnight to 12-hour AM/PM format
-	const formatMinutesToTime = (minutes) => {
-		const hours = Math.floor(minutes / 60) % 24;
-		const mins = Math.floor(minutes % 60);
-		const ampm = hours >= 12 ? "PM" : "AM";
-		const displayHours = hours % 12 === 0 ? 12 : hours % 12;
-		return `${displayHours}:${mins.toString().padStart(2, "0")} ${ampm}`;
-	};
-
-	// Fetch Trip & Route nodes
+	// Fetch the trip and its route stops
 	useEffect(() => {
+		let cancelled = false;
 		const fetchTrackingData = async () => {
 			setLoading(true);
 			setError(null);
-
-			// Intercept mock trip IDs first to load instant mock tracking
-			if (!DEMO_MODE && bus && bus.trip_id && String(bus.trip_id).startsWith("T-")) {
-				try {
-					await new Promise((resolve) => setTimeout(resolve, 600)); // Simulated loading
-					const mockResult = getMockTripAndNodes(bus);
-					setActiveTrip(mockResult.trip);
-					setNodes(mockResult.nodes);
-					setLoading(false);
-					return;
-				} catch (mockErr) {
-					console.error("Failed to load mock tracking info:", mockErr);
-				}
-			}
-
 			try {
 				let trip = null;
-				if (bus.trip_id) {
-					const res = await tripService.getTrip(bus.trip_id);
-					trip = res.data || res;
-				} else if (bus.id) {
-					const res = await tripService.getTripsByBus(bus.id);
-					const tripsList = res.data || res || [];
-					if (tripsList.length > 0) {
-						const now = new Date();
-						const nowMin = now.getHours() * 60 + now.getMinutes();
-						const currentTrip =
-							DEMO_MODE &&
-							tripsList.find((t) => parseTimeToMinutes(t.arrival_time) >= nowMin);
-						trip = currentTrip || tripsList[0];
-					} else {
-						throw new Error(
-							`No active trips found for bus ${bus.bus_name || bus.bus_number}`,
-						);
-					}
-				} else {
-					throw new Error("Invalid bus details passed.");
+				if (bus?.trip_id) {
+					trip = unwrap(await tripService.getTrip(bus.trip_id));
+				} else if (bus?.id) {
+					trip = pickTrip(toList(await tripService.getTripsByBus(bus.id, { per_page: 100 })));
+				}
+				if (!trip?.route_id) {
+					throw new Error("Trip details are not available for this bus.");
 				}
 
+				const rawNodes = toList(await routeService.getRouteNodes(trip.route_id));
+				if (rawNodes.length === 0) {
+					throw new Error("This trip's route has no stops yet.");
+				}
+				if (cancelled) return;
 				setActiveTrip(trip);
-
-				const nodesRes = await routeService.getRouteNodes(trip.route_id);
-				const rawNodes = nodesRes.data || nodesRes || [];
-				const sortedNodes = rawNodes.sort(
-					(a, b) => a.stop_sequence - b.stop_sequence,
-				);
-				setNodes(sortedNodes);
+				setNodes([...rawNodes].sort((a, b) => a.stop_sequence - b.stop_sequence));
 			} catch (err) {
-				console.error("Failed to load tracking info:", err);
-				// Check for mock fallback in case of API failure
-				if (!DEMO_MODE && bus && (bus.trip_id || bus.id)) {
-					console.log("API failed, attempting mock tracking fallback...");
-					try {
-						const mockResult = getMockTripAndNodes(bus);
-						setActiveTrip(mockResult.trip);
-						setNodes(mockResult.nodes);
-						return;
-					} catch { /* best-effort: ignore failure */ }
-				}
-				setError(
-					DEMO_MODE
-						? "Trip details are not available for this bus."
-						: err.message || "Failed to load bus tracking page.",
-				);
+				if (cancelled) return;
+				setError(err.message || "Could not load this trip.");
 			} finally {
-				setLoading(false);
+				if (!cancelled) setLoading(false);
 			}
 		};
 
 		fetchTrackingData();
+		return () => {
+			cancelled = true;
+		};
 	}, [bus, refreshTrigger]);
 
 	// Perform Time Calculations & Position Bus
 	let processedNodes = [];
 	let busPositionPercent = 0;
 	let activeNodeIndex = 0;
-	let lastUpdatedTime = currentTime.toLocaleTimeString([], {
+	const lastUpdatedTime = currentTime.toLocaleTimeString([], {
 		hour: "2-digit",
 		minute: "2-digit",
 	});
 	let bottomStatusMessage = "Bus is at origin station";
-	let isDelayed = false;
-	let currentSpeed = 0;
+	let isMoving = false;
 	let distanceCovered = 0;
 	let totalDistance = 0;
 	let currentSegmentProgress = 0;
 	let currentSegmentMessage = "";
+
+	const tripDays = parseRunningDays(activeTrip?.days_of_week);
+	const runsToday = tripDays ? tripDays[currentTime.getDay()] : true;
 
 	if (activeTrip && nodes.length > 0) {
 		const depMin = parseTimeToMinutes(activeTrip.departure_time);
@@ -377,17 +138,10 @@ const TrackingSection = ({ bus, onBack }) => {
 			totalDuration += 1440;
 		}
 
-		// Read speed directly from trip / bus object (mock default if 0)
-		currentSpeed = parseInt(activeTrip.speed_kmh || bus.speed_kmh || "45", 10);
-
 		const currentMinutes =
 			currentTime.getHours() * 60 +
 			currentTime.getMinutes() +
 			currentTime.getSeconds() / 60;
-
-		// Delay calculation
-		const mockDelayMin = 12; // Standard delay mock
-		isDelayed = !DEMO_MODE && currentMinutes > depMin + 15; // Assume delayed if trip has progressed
 
 		processedNodes = nodes.map((node, i) => {
 			const ratio = (node.distance_from_origin || 0) / totalDistance;
@@ -395,12 +149,13 @@ const TrackingSection = ({ bus, onBack }) => {
 			const departureMin =
 				arrivalMin + (i === 0 || i === nodes.length - 1 ? 0 : 2);
 
-			const delay = isDelayed ? mockDelayMin : 0;
-			const actualArrivalMin = arrivalMin + delay;
-			const actualDepartureMin = departureMin + delay;
+			// No live data: the schedule is the best estimate.
+			const actualArrivalMin = arrivalMin;
+			const actualDepartureMin = departureMin;
 
 			return {
 				...node,
+				station: node.station || { name: "Stop" },
 				planArrivalStr: formatMinutesToTime(arrivalMin),
 				planDepartureStr: formatMinutesToTime(departureMin),
 				actualArrivalStr: formatMinutesToTime(actualArrivalMin),
@@ -409,8 +164,6 @@ const TrackingSection = ({ bus, onBack }) => {
 				departureMinutes: departureMin,
 				actualArrivalMinutes: actualArrivalMin,
 				actualDepartureMinutes: actualDepartureMin,
-				delayMins: delay,
-				platform: (node.stop_sequence % 3) + 1,
 			};
 		});
 
@@ -418,14 +171,18 @@ const TrackingSection = ({ bus, onBack }) => {
 		const tripEnd =
 			processedNodes[processedNodes.length - 1].actualArrivalMinutes;
 
-		if (currentMinutes <= tripStart) {
+		if (!runsToday) {
+			busPositionPercent = 0;
+			activeNodeIndex = 0;
+			bottomStatusMessage = "This trip does not run today";
+			currentSegmentMessage = "Not running today";
+		} else if (currentMinutes <= tripStart) {
 			busPositionPercent = 0;
 			activeNodeIndex = 0;
 			distanceCovered = 0;
 			bottomStatusMessage = `Departing from ${processedNodes[0].station.name} at ${processedNodes[0].planDepartureStr}`;
 			currentSegmentMessage = `At Origin: ${processedNodes[0].station.name}`;
 			currentSegmentProgress = 0;
-			currentSpeed = 0;
 		} else if (currentMinutes >= tripEnd) {
 			busPositionPercent = 100;
 			activeNodeIndex = processedNodes.length - 1;
@@ -433,8 +190,8 @@ const TrackingSection = ({ bus, onBack }) => {
 			bottomStatusMessage = `Arrived at ${processedNodes[processedNodes.length - 1].station.name}`;
 			currentSegmentMessage = `Trip completed at ${processedNodes[processedNodes.length - 1].station.name}`;
 			currentSegmentProgress = 100;
-			currentSpeed = 0;
 		} else {
+			isMoving = true;
 			// Find active index
 			activeNodeIndex = 0;
 			for (let i = 0; i < processedNodes.length; i++) {
@@ -494,9 +251,7 @@ const TrackingSection = ({ bus, onBack }) => {
 				<div className="text-center">
 					<div className="spinner-border text-primary mb-3" role="status" />
 					<div className="small text-muted fw-semibold">
-						{DEMO_MODE
-							? "Loading trip details..."
-							: "Locating bus live position..."}
+						Loading trip details...
 					</div>
 				</div>
 			</div>
@@ -509,7 +264,7 @@ const TrackingSection = ({ bus, onBack }) => {
 				<div className="text-center card border-0 p-4 rounded-4 shadow-sm w-100 max-width-400 bg-white premium-shadow">
 					<i className="bi bi-exclamation-triangle-fill text-warning fs-1 mb-2"></i>
 					<h5 className="fw-bold text-dark mb-2">
-						{DEMO_MODE ? "Trip Not Available" : "Tracking Offline"}
+						Trip Not Available
 					</h5>
 					<p className="text-muted small mb-4">{error}</p>
 					<button
@@ -524,12 +279,12 @@ const TrackingSection = ({ bus, onBack }) => {
 	}
 
 	const isTripCompleted =
+		runsToday &&
 		processedNodes.length > 0 &&
 		activeNodeIndex === processedNodes.length - 1 &&
 		busPositionPercent >= 100;
-	const busName = activeTrip?.bus?.bus_name || bus.bus_name || "Yathra Bus";
-	const busNumber =
-		activeTrip?.bus?.bus_number || bus.bus_number || "KL-XX-0000";
+	const busName = activeTrip?.bus?.bus_name || bus?.bus_name || "Bus";
+	const busNumber = activeTrip?.bus?.bus_number || bus?.bus_number || "";
 	const originName = activeTrip?.route?.origin?.name || "Origin";
 	const destName = activeTrip?.route?.destination?.name || "Destination";
 
@@ -549,7 +304,7 @@ const TrackingSection = ({ bus, onBack }) => {
 							<h1 className="tracking-bus-title mb-0 text-truncate">
 								{busName}
 							</h1>
-							<span className="tracking-bus-number">{busNumber}</span>
+							{busNumber && <span className="tracking-bus-number">{busNumber}</span>}
 						</div>
 						<span className="tracking-title-meta text-truncate">
 							{originName} <i className="bi bi-arrow-right mx-1"></i> {destName}
@@ -563,22 +318,16 @@ const TrackingSection = ({ bus, onBack }) => {
 				<div className="card segment-progress-banner border-0 p-3 mb-1">
 					<div className="d-flex justify-content-between align-items-center mb-1">
 						<span className="segment-title">
-							{DEMO_MODE ? "Estimated Location" : "Current Location"}
-						</span>
-						{DEMO_MODE ? null : currentSpeed > 0 ? (
-							<span className="tracking-moving-badge">
-								MOVING
+							Estimated Location
 							</span>
-						) : isTripCompleted ? (
-							<span className="tracking-complete-badge">Completed</span>
-						) : null}
+							{isTripCompleted && <span className="tracking-complete-badge">Completed</span>}
 					</div>
 					<div className="segment-stations mb-1">
 						{isTripCompleted
 							? processedNodes[activeNodeIndex].station.name
 							: currentSegmentMessage}
 					</div>
-					{currentSpeed > 0 && (
+					{isMoving && (
 						<div className="segment-progress-bar-container">
 							<div
 								className="segment-progress-bar-fill"
@@ -596,11 +345,7 @@ const TrackingSection = ({ bus, onBack }) => {
 								className="fw-bold text-dark"
 								style={{ fontSize: "0.88rem" }}
 							>
-								{isTripCompleted
-									? "Trip Timeline"
-									: DEMO_MODE
-										? "Estimated Timeline"
-										: "Live Route Timeline"}
+								{isTripCompleted || !runsToday ? "Trip Timeline" : "Estimated Timeline"}
 							</span>
 							<span
 								className="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 rounded-pill px-2 py-0.5"
@@ -643,15 +388,9 @@ const TrackingSection = ({ bus, onBack }) => {
 										<span className="fw-bold d-block text-dark time-text">
 											{node.planArrivalStr}
 										</span>
-										{node.delayMins > 0 ? (
-											<span className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-1.5 py-0.5 rounded-pill delay-badge">
-												+{node.delayMins}m
-											</span>
-										) : (
-											<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
-												{DEMO_MODE ? "Scheduled" : "On Time"}
-											</span>
-										)}
+										<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
+											Scheduled
+										</span>
 									</div>
 
 									{/* 2. Center Creative Timeline Track & Node */}
@@ -715,7 +454,7 @@ const TrackingSection = ({ bus, onBack }) => {
 												</span>
 												{isActiveStop && (
 													<span className="badge bg-primary text-white rounded-pill px-2 py-0.5 pulse-badge">
-														{DEMO_MODE ? "ESTIMATED" : "ARRIVING"}
+														ESTIMATED
 													</span>
 												)}
 												{isFirst && !isActiveStop && (
@@ -768,21 +507,17 @@ const TrackingSection = ({ bus, onBack }) => {
 				<div>
 					<div className="footer-status-text">
 						{isTripCompleted
-							? DEMO_MODE
-								? "Scheduled trip time is over"
-								: "Trip completed"
+							? "Scheduled trip time is over"
 							: bottomStatusMessage}
 					</div>
 					<div className="footer-update-text">
-						{DEMO_MODE
-							? "Estimated from schedule, not live GPS"
-							: `Updated ${lastUpdatedTime}`}
+						Estimated from schedule, not live GPS · {lastUpdatedTime}
 					</div>
 				</div>
 				<button
 					className="btn-refresh-circle shadow-sm"
 					onClick={handleRefresh}
-					title={DEMO_MODE ? "Refresh" : "Refresh Live Location"}
+					title="Refresh"
 				>
 					<i className="bi bi-arrow-clockwise"></i>
 				</button>

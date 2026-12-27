@@ -110,7 +110,7 @@ const Dashboard = ({ navigateTo }) => {
 	};
 
 	// Full-screen pages with their own top bar: no bottom/desktop nav.
-	const fullScreen = ["search-results", "find-bus", "find-stop"].includes(activeSection);
+	const fullScreen = ["search-results", "find-bus", "find-stop", "bus-trips", "stop-timings"].includes(activeSection);
 	const hideNav = activeSection === "tracking" || fullScreen;
 
 	if (isSectionHidden(activeSection)) {
@@ -145,7 +145,7 @@ const Dashboard = ({ navigateTo }) => {
 					onBusClick={(bus) =>
 						DEMO_MODE
 							? handleTrackBus(bus, "find/bus")
-							: navigate(`/buses/${bus.id}/trips`, { state: { bus } })
+							: navigate(`/buses/${bus.id}/trips`, { state: { bus, from: "/find/bus" } })
 					}
 				/>
 			)}
@@ -153,7 +153,7 @@ const Dashboard = ({ navigateTo }) => {
 				<FindSection
 					type="stop"
 					onBack={() => navigate("/")}
-					onStopClick={(stop) => navigate(`/stops/${stop.id}/timings`, { state: { stop } })}
+					onStopClick={(stop) => navigate(`/stops/${stop.id}/timings`, { state: { stop, from: "/find/stop" } })}
 				/>
 			)}
 			{activeSection === "buses" && (
@@ -161,14 +161,14 @@ const Dashboard = ({ navigateTo }) => {
 					onBusClick={(bus) =>
 						DEMO_MODE
 							? handleTrackBus(bus, "buses")
-							: navigate(`/buses/${bus.id}/trips`, { state: { bus } })
+							: navigate(`/buses/${bus.id}/trips`, { state: { bus, from: "/buses" } })
 					}
 				/>
 			)}
 			{activeSection === "bus-trips" && (
 				<BusTripsSection
 					bus={location.state?.bus || { id: busId }}
-					onBack={() => navigate("/buses")}
+					onBack={() => navigate(location.state?.from || "/find/bus")}
 					onTrackBus={(busObj, tripObj) => {
 						handleTrackBus({ ...busObj, trip_id: tripObj.id }, `buses/${busObj.id}/trips`);
 					}}
@@ -176,13 +176,13 @@ const Dashboard = ({ navigateTo }) => {
 			)}
 			{activeSection === "stops" && (
 				<StopsSection onStopClick={(stop) => {
-					navigate(`/stops/${stop.id}/timings`, { state: { stop } });
+					navigate(`/stops/${stop.id}/timings`, { state: { stop, from: "/stops" } });
 				}} />
 			)}
 			{activeSection === "stop-timings" && (
 				<StopTimingsSection
 					stop={location.state?.stop || { id: stopId }}
-					onBack={() => navigate("/stops")}
+					onBack={() => navigate(location.state?.from || "/find/stop")}
 					onBusClick={(bus) => handleTrackBus(bus, `stops/${stopId}/timings`)}
 				/>
 			)}

@@ -16,32 +16,23 @@ const BottomNav = ({ activeSection, setActiveSection }) => {
 			inactiveIcon: "bi-house-door",
 		},
 		{
-			id: "buses",
-			label: "Buses",
-			activeIcon: "bi-bus-front-fill",
-			inactiveIcon: "bi-bus-front",
-		},
-		{
-			id: "stops",
-			label: "Stops",
-			activeIcon: "bi-geo-alt-fill",
-			inactiveIcon: "bi-geo-alt",
-		},
-		{
 			id: "tickets",
 			label: "Tickets",
 			activeIcon: "bi-ticket-perforated-fill",
 			inactiveIcon: "bi-ticket-perforated",
+		},
+		{
+			id: "contribute",
+			label: "Contribute",
+			activeIcon: "bi-plus-circle-fill",
+			inactiveIcon: "bi-plus-circle",
 		},
 	];
 
 	return (
 		<nav className="bottom-nav-dashboard d-md-none">
 			{navItems.filter((item) => !isSectionHidden(item.id)).map((item) => {
-				const isActive =
-					activeSection === item.id ||
-					(item.id === "buses" && activeSection === "bus-trips") ||
-					(item.id === "stops" && activeSection === "stop-timings");
+				const isActive = activeSection === item.id;
 				return (
 					<a
 						key={item.id}

@@ -474,3 +474,51 @@
         padding: 16px 16px 16px 20px;
     }
 }
+
+/* Trip rows (bus trips page): "From → To" in place of the bus name */
+.trip-row-route {
+    align-items: center;
+    gap: 6px;
+}
+
+.trip-row-route .bi {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 0.8rem;
+}
+
+/* Colour chip next to the bus name in the sticky bar */
+.sr-route-names .bus-row-color {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+}
+
+/* Stop timings rows: time at the stop + "Starts/Ends here", then bus, then route */
+.stop-row-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stop-row-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #eef2f7;
+    color: #475569;
+    font-size: 0.6875rem;
+    font-weight: 600;
+}
+
+.stop-row-route {
+    display: flex;
+    min-width: 0;
+    color: #64748b;
+    font-size: 0.8125rem;
+}
+
+.stop-row-route span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
