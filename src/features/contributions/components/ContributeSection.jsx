@@ -16,14 +16,14 @@ const ContributeSection = () => {
 	const [type, setType] = useState(null);
 	const [popup, setPopup] = useState(null);
 
-	const { stations } = useStations();
-	const { buses, getAllBuses } = useBuses();
+	useStations();
+	const { getAllBuses } = useBuses();
 
 	useEffect(() => {
 		if (type === "stop" || type === "trip") {
 			getAllBuses();
 		}
-	}, [type]);
+	}, [type, getAllBuses]);
 
 	const switchContribution = (selectedType) => {
 		setType(selectedType);
@@ -202,19 +202,19 @@ const ContributeSection = () => {
 	const renderForm = () => {
 		switch (type) {
 			case "bus":
-				return <BusContribution goBack={goBackToMenu} onSuccess={onSuccess} />;
+				return <BusContribution onSuccess={onSuccess} />;
 			case "station":
 				return (
-					<StationContribution goBack={goBackToMenu} onSuccess={onSuccess} />
+					<StationContribution onSuccess={onSuccess} />
 				);
 			case "route":
 				return (
-					<RouteContribution goBack={goBackToMenu} onSuccess={onSuccess} />
+					<RouteContribution onSuccess={onSuccess} />
 				);
 			case "stop":
-				return <StopContribution goBack={goBackToMenu} onSuccess={onSuccess} />;
+				return <StopContribution onSuccess={onSuccess} />;
 			case "trip":
-				return <TripContribution goBack={goBackToMenu} onSuccess={onSuccess} />;
+				return <TripContribution onSuccess={onSuccess} />;
 			default:
 				return null;
 		}

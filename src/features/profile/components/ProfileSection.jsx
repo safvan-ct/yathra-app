@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAuth } from "../../../shared/context/AuthContext";
+import { useAuth } from "../../../shared/context/useAuth";
 import useAds from "../../../shared/context/useAds";
 import { useProfile } from "../hooks/useProfile";
 import "../styles/Profile.css";
@@ -11,7 +11,7 @@ const ProfileSection = ({ navigateTo }) => {
 
 	useEffect(() => {
 		fetchProfile();
-	}, []);
+	}, [fetchProfile]);
 
 	const handleLogout = () => {
 		logout();

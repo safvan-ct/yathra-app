@@ -31,7 +31,7 @@ Env (`.env`, see `.env.example`):
 ### Routing: one Dashboard, many sections
 - `src/App.jsx`: `AuthProvider` > `Router` > `AdsProvider`. Every main route (`/`, `/home`, `/buses`, `/buses/:busId/trips`, `/stops`, `/stops/:stopId/timings`, `/tickets`, `/tracking`, `/contribute`, `/history`, `/profile`) renders `<Dashboard>`. Auth routes (`/login`, `/register`, `/forgot-pin`, `/reset-pin`) redirect to `/` when a token exists. Unknown paths redirect to `/`.
 - `src/pages/Dashboard.jsx`: `getActiveSection()` maps the pathname to a section key and renders exactly one section component. It also:
-  - gates sections behind login with a **public-section allowlist** that appears in **two places**: the redirect `useEffect` and `handleSectionChange`.
+  - gates sections behind login with one allowlist, `PUBLIC_SECTIONS` (top of the file), used by both the redirect `useEffect` and `handleSectionChange`.
   - keeps the tracked bus (`trackedBus`) and the section to return to (`previousSection`) for `TrackingSection`.
   - does **not** restore the last section: `/` always opens Home (decided 2026-12-27).
 - Navigation is passed down as callbacks (`navigateTo(screen)`, `setActiveSection`, `onBusClick`, `onBack`). Detail pages get their object through `navigate(path, { state: { bus } })` and fall back to `{ id }` from the URL params.
@@ -50,7 +50,7 @@ src/
     api/api.js                axios instance (the only one)
     api/authService.js, userService.js
     components/               AppHeader, DesktopNav, BottomNav
-    context/                  AuthContext, AdsContext/AdsProvider/useAds
+    context/                  AuthContextObject/AuthContext(AuthProvider)/useAuth, AdsContext/AdsProvider/useAds
     styles/                   theme.css, Navigation.css, AppHeader.css
 ```
 The features are auth, buses (search, trips, tracking), contributions, home, profile (history), stops and tickets.
@@ -67,10 +67,10 @@ The features are auth, buses (search, trips, tracking), contributions, home, pro
 export const xService = { list: async (params = {}) => await api.get("/x", { params }) };
 // features/x/hooks/useX.js: useState for data/loading/error, useCallback fetchers, try/catch/finally
 ```
-See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation.
+See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as the reference implementation. Components never import `shared/api/api` directly. Existing services: `busService`, `tripService`, `routeService` (buses); `contributionService`, `stationService`, `locationService` (states/districts/cities) (contributions). Search calls accept an abort `signal` (`stationService.getStations` and `routeService.*` take `{ params, signal }`; `busService.getAllBuses(params, signal)`) so searchable selects can cancel requests.
 
 ### Auth
-`AuthContext` (`useAuth()`): `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset by support: `ForgotPin.jsx` links to WhatsApp. The OTP reset (`ResetPin.jsx`, `sendOtp`, `verifyOtp`, `resetPin`) is kept but unused until the backend can send SMS (its API returns 503). The profile comes from `GET /user/me`.
+`AuthProvider` in `AuthContext.jsx`; import the hook from `shared/context/useAuth` (`useAuth()`). Context files export only components (Vite fast refresh), so the context object and hooks live in their own files. Values: `token`, `user`, `loading`, `login(phone, pin)`, `register`, `sendOtp`, `verifyOtp`, `resetPin`, `logout`, `refreshUser`, `otpData`. Login uses a phone number and PIN. A forgotten PIN is reset by support: `ForgotPin.jsx` links to WhatsApp. The OTP reset (`ResetPin.jsx`, `sendOtp`, `verifyOtp`, `resetPin`) is kept but unused until the backend can send SMS (its API returns 503). The profile comes from `GET /user/me`.
 
 ### Storage keys
 - localStorage: `token`, `yathra_tracked_bus`, `yathra_previous_section`, `yathra_recent_stops`, `yathra_ads_enabled`
@@ -91,13 +91,14 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 1. Add the `<Route path="/x" element={<Dashboard navigateTo={navigateTo} />} />` in `App.jsx`.
 2. Add a branch to `getActiveSection()` in `Dashboard.jsx`. Put specific paths (`/x/:id/...`) before the generic `startsWith("/x")`.
 3. Render it: `{activeSection === "x" && <XSection ... />}`.
-4. If it is public, add it to **both** allowlists in Dashboard (the redirect effect and `handleSectionChange`).
+4. If it is public, add it to `PUBLIC_SECTIONS` in Dashboard.
 5. Add a nav entry in `BottomNav.jsx` and/or `DesktopNav.jsx` if needed.
 6. Create `features/x/{api,hooks,components,styles}`.
 
 ## Deploy and PWA
 - Run `npm run build` locally, then upload `dist/` to the host (shared hosting, `public_html` or a subfolder). `public/.htaccess` does the SPA rewrite to `index.html`. `vercel.json`, `_redirects` and `_headers` cover other hosts.
-- `public/sw.js` is registered in production as `/sw.js?v=<package.json version>`. **Bump `version` in package.json** on release so clients pick up the new app shell.
+- `public/sw.js` is registered in production as `/sw.js?v=<package.json version>`. `vite.config.js` reads the version and injects only it as `import.meta.env.VITE_APP_VERSION`; do not import `package.json` in app code (it would ship the whole file). **Bump `version` in package.json** on release so clients pick up the new app shell.
+- Bundle splitting: `vite.config.js` puts libraries in `vendor-react` and `vendor` chunks (keeps every chunk under 500 kB). `sw.js` precaches only the JS/CSS that `index.html` links, so do not lazy-load sections (`React.lazy`/`import()`) without also precaching those chunks, or unvisited screens break offline.
 - Never commit `.env`. `.env.production` holds the production API URL.
 
 ## Demo mode
@@ -107,9 +108,7 @@ See `features/buses/api/busService.js` and `features/buses/hooks/useBuses.js` as
 - Sample data is hidden, never deleted. New screens with sample data must be added to the hidden list.
 
 ## Known gotchas (recorded, not yet fixed)
-- Some components call `api` directly instead of through a service: `TrackingSection.jsx`, `StationContribution.jsx`, `StopContribution.jsx`, `TripContribution.jsx`. New code should use a service.
-- `Dashboard.jsx` still has debug `console.log` calls.
-- The two public-section allowlists in Dashboard differ: `handleSectionChange` lacks `stop-timings`.
+- None currently.
 
 ## Project memory
 This file is the project's shared memory for Claude. When a convention, endpoint, storage key or architectural decision changes, or a gotcha is fixed, update the matching section here in the same change.

@@ -1,10 +1,8 @@
-import { createContext, useContext, useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { authService } from "../api/authService";
 import { userService } from "../api/userService";
 
-const AuthContext = createContext(null);
-
-export const useAuth = () => useContext(AuthContext);
+import AuthContextObject from "./AuthContextObject";
 
 export const AuthProvider = ({ children }) => {
 	const [user, setUser] = useState(null);
@@ -114,5 +112,5 @@ export const AuthProvider = ({ children }) => {
 		setOtpData,
 	};
 
-	return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+	return <AuthContextObject.Provider value={value}>{children}</AuthContextObject.Provider>;
 };

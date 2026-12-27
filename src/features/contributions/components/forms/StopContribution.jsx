@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import { useContributions } from "../../hooks/useContributions";
-import api from "../../../../shared/api/api";
+import { routeService } from "../../../buses/api/routeService";
+import { stationService } from "../../api/stationService";
 import "../../styles/Forms.css";
 
 const useChoicesSearch = (
@@ -13,9 +14,15 @@ const useChoicesSearch = (
 	const debounceRef = useRef(null);
 	const abortRef = useRef(null);
 	const isUpdatingRef = useRef(false);
+	// Choices is created once on mount; its listeners read the latest options here.
+	const latestRef = useRef({ fetchFn, formatOption, placeholder, onSelect });
+	useEffect(() => {
+		latestRef.current = { fetchFn, formatOption, placeholder, onSelect };
+	});
 
 	useEffect(() => {
 		if (!ref.current || instanceRef.current) return;
+		const { placeholder } = latestRef.current;
 
 		const instance = new Choices(ref.current, {
 			searchEnabled: true,
@@ -36,6 +43,7 @@ const useChoicesSearch = (
 				const controller = new AbortController();
 				abortRef.current = controller;
 				try {
+					const { fetchFn, formatOption } = latestRef.current;
 					const res = await fetchFn(query, controller.signal);
 					const items = Array.isArray(res) ? res : res?.data || [];
 					const options = items.map(formatOption);
@@ -70,7 +78,7 @@ const useChoicesSearch = (
 
 		instance.passedElement.element.addEventListener("change", (e) => {
 			if (isUpdatingRef.current) return;
-			onSelect(e.target.value);
+			latestRef.current.onSelect(e.target.value);
 		});
 
 		instanceRef.current = instance;
@@ -80,10 +88,10 @@ const useChoicesSearch = (
 			if (abortRef.current) abortRef.current.abort();
 			try {
 				instanceRef.current?.destroy();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 			instanceRef.current = null;
 		};
-	}, []);
+	}, [ref]);
 
 	const loadInitial = useCallback(async () => {
 		const instance = instanceRef.current;
@@ -113,7 +121,7 @@ const useChoicesSearch = (
 	return { loadInitial, setItems };
 };
 
-const StopContribution = ({ goBack, onSuccess }) => {
+const StopContribution = ({ onSuccess }) => {
 	const [form, setForm] = useState({
 		route_id: "",
 		before_node_id: "",
@@ -136,7 +144,7 @@ const StopContribution = ({ goBack, onSuccess }) => {
 	const isDisabled = loading || success;
 
 	const fetchRoutes = useCallback(async (query, signal) => {
-		return await api.get("/routes", {
+		return await routeService.getRoutes({
 			params: { search: query, per_page: 20 },
 			...(signal ? { signal } : {}),
 		});
@@ -144,14 +152,14 @@ const StopContribution = ({ goBack, onSuccess }) => {
 
 	const fetchNodes = useCallback(async (routeId, query, signal) => {
 		if (!routeId) return [];
-		return await api.get(`/routes/${routeId}/nodes`, {
+		return await routeService.getRouteNodes(routeId, {
 			params: { search: query, per_page: 50 },
 			...(signal ? { signal } : {}),
 		});
 	}, []);
 
 	const fetchStations = useCallback(async (query, signal) => {
-		return await api.get("/stations", {
+		return await stationService.getStations({
 			params: { search: query, per_page: 20 },
 			...(signal ? { signal } : {}),
 		});
@@ -220,7 +228,7 @@ const StopContribution = ({ goBack, onSuccess }) => {
 		return () => {
 			try {
 				beforeInstanceRef.current?.destroy();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 			beforeInstanceRef.current = null;
 		};
 	}, []);

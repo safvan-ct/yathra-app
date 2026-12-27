@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useContributions } from "../../hooks/useContributions";
-import api from "../../../../shared/api/api";
+import { locationService } from "../../api/locationService";
 import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import "../../styles/Forms.css";
@@ -20,9 +20,15 @@ const ChoicesField = ({
 	const selectRef = useRef(null);
 	const instanceRef = useRef(null);
 	const isUpdatingRef = useRef(false);
+	// Choices is created once on mount; its listener reads the latest props here.
+	const latestRef = useRef({ name, onChange, placeholder });
+	useEffect(() => {
+		latestRef.current = { name, onChange, placeholder };
+	});
 
 	useEffect(() => {
 		if (!selectRef.current || instanceRef.current) return;
+		const { placeholder } = latestRef.current;
 
 		const instance = new Choices(selectRef.current, {
 			searchEnabled: true,
@@ -34,6 +40,7 @@ const ChoicesField = ({
 
 		instance.passedElement.element.addEventListener("change", (e) => {
 			if (isUpdatingRef.current) return;
+			const { name, onChange } = latestRef.current;
 			onChange({ target: { name, value: e.target.value } });
 		});
 
@@ -42,7 +49,7 @@ const ChoicesField = ({
 		return () => {
 			try {
 				instanceRef.current?.destroy();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 			instanceRef.current = null;
 		};
 	}, []);
@@ -103,7 +110,7 @@ const ChoicesField = ({
 	);
 };
 
-const StationContribution = ({ goBack, onSuccess }) => {
+const StationContribution = ({ onSuccess }) => {
 	const [form, setForm] = useState({
 		state_id: "",
 		district_id: "",
@@ -117,8 +124,8 @@ const StationContribution = ({ goBack, onSuccess }) => {
 	const [districts, setDistricts] = useState([]);
 	const [cities, setCities] = useState([]);
 
-	// Per-field loading flags
-	const [statesLoading, setStatesLoading] = useState(false);
+	// Per-field loading flags (states load on mount, so that one starts true)
+	const [statesLoading, setStatesLoading] = useState(true);
 	const [districtsLoading, setDistrictsLoading] = useState(false);
 	const [citiesLoading, setCitiesLoading] = useState(false);
 
@@ -131,49 +138,62 @@ const StationContribution = ({ goBack, onSuccess }) => {
 
 	/* ── Load states on mount ── */
 	useEffect(() => {
-		setStatesLoading(true);
-		api
-			.get("/states")
-			.then((res) => setStates(res.data ?? res))
-			.catch(() => setStates([]))
-			.finally(() => setStatesLoading(false));
+		let ignore = false;
+		locationService
+			.getStates()
+			.then((res) => !ignore && setStates(res.data ?? res))
+			.catch(() => !ignore && setStates([]))
+			.finally(() => !ignore && setStatesLoading(false));
+		return () => {
+			ignore = true;
+		};
 	}, []);
 
-	/* ── Load districts when state changes ── */
+	/* ── Load districts when state changes ──
+	   Clearing the lists and setting the loading flag happens in handleChange
+	   (the event that changes state_id), so this effect only fetches. */
 	useEffect(() => {
-		if (!form.state_id) {
-			setDistricts([]);
-			setCities([]);
-			return;
-		}
-		setDistrictsLoading(true);
-		setDistricts([]);
-		setCities([]);
-		api
-			.get(`/districts?state_id=${form.state_id}`)
-			.then((res) => setDistricts(res.data ?? res))
-			.catch(() => setDistricts([]))
-			.finally(() => setDistrictsLoading(false));
+		if (!form.state_id) return;
+		let ignore = false;
+		locationService
+			.getDistricts(form.state_id)
+			.then((res) => !ignore && setDistricts(res.data ?? res))
+			.catch(() => !ignore && setDistricts([]))
+			.finally(() => !ignore && setDistrictsLoading(false));
+		return () => {
+			ignore = true;
+		};
 	}, [form.state_id]);
 
 	/* ── Load cities when district changes ── */
 	useEffect(() => {
-		if (!form.district_id) {
-			setCities([]);
-			return;
-		}
-		setCitiesLoading(true);
-		setCities([]);
-		api
-			.get(`/cities?district_id=${form.district_id}`)
-			.then((res) => setCities(res.data ?? res))
-			.catch(() => setCities([]))
-			.finally(() => setCitiesLoading(false));
+		if (!form.district_id) return;
+		let ignore = false;
+		locationService
+			.getCities(form.district_id)
+			.then((res) => !ignore && setCities(res.data ?? res))
+			.catch(() => !ignore && setCities([]))
+			.finally(() => !ignore && setCitiesLoading(false));
+		return () => {
+			ignore = true;
+		};
 	}, [form.district_id]);
 
 	/* ── Generic change handler ── */
 	const handleChange = (e) => {
 		const { name, value } = e.target;
+
+		// Picking a different state/district invalidates the lists below it.
+		if (name === "state_id" && value !== form.state_id) {
+			setDistricts([]);
+			setCities([]);
+			setDistrictsLoading(Boolean(value));
+			setCitiesLoading(false);
+		}
+		if (name === "district_id" && value !== form.district_id) {
+			setCities([]);
+			setCitiesLoading(Boolean(value));
+		}
 
 		setForm((prev) => {
 			const next = { ...prev, [name]: value };
@@ -194,6 +214,8 @@ const StationContribution = ({ goBack, onSuccess }) => {
 		e.preventDefault();
 		const saved = await submitContribution("station", form);
 		if (saved) {
+			setDistricts([]);
+			setCities([]);
 			setForm({
 				state_id: "",
 				district_id: "",

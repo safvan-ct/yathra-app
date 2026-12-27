@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "./shared/context/AuthContext";
+import { AuthProvider } from "./shared/context/AuthContext";
+import { useAuth } from "./shared/context/useAuth";
 import AdsProvider from "./shared/context/AdsProvider";
 import Login from "./features/auth/pages/Login";
 import Register from "./features/auth/pages/Register";

@@ -18,13 +18,13 @@ const loadSessionCache = () => {
 const saveSessionCache = (data) => {
 	try {
 		sessionStorage.setItem(SESSION_BUS_CACHE_KEY, JSON.stringify(data));
-	} catch (_) {}
+	} catch { /* best-effort: ignore failure */ }
 };
 
 const clearSessionCache = () => {
 	try {
 		sessionStorage.removeItem(SESSION_BUS_CACHE_KEY);
-	} catch (_) {}
+	} catch { /* best-effort: ignore failure */ }
 };
 
 export const useBuses = () => {

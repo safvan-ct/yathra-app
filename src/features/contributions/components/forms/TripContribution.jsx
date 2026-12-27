@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import Choices from "choices.js";
 import "choices.js/public/assets/styles/choices.min.css";
 import { useContributions } from "../../hooks/useContributions";
-import api from "../../../../shared/api/api";
+import { busService } from "../../../buses/api/busService";
+import { routeService } from "../../../buses/api/routeService";
 import "../../styles/Forms.css";
 
 const useChoicesSearch = (
@@ -13,9 +14,15 @@ const useChoicesSearch = (
 	const debounceRef = useRef(null);
 	const abortRef = useRef(null);
 	const isUpdatingRef = useRef(false);
+	// Choices is created once on mount; its listeners read the latest options here.
+	const latestRef = useRef({ fetchFn, formatOption, placeholder, onSelect });
+	useEffect(() => {
+		latestRef.current = { fetchFn, formatOption, placeholder, onSelect };
+	});
 
 	useEffect(() => {
 		if (!ref.current || instanceRef.current) return;
+		const { placeholder } = latestRef.current;
 
 		const instance = new Choices(ref.current, {
 			searchEnabled: true,
@@ -39,6 +46,7 @@ const useChoicesSearch = (
 				abortRef.current = controller;
 
 				try {
+					const { fetchFn, formatOption } = latestRef.current;
 					const res = await fetchFn(query, controller.signal);
 					const items = Array.isArray(res) ? res : res?.data || [];
 					const options = items.map(formatOption);
@@ -73,7 +81,7 @@ const useChoicesSearch = (
 
 		instance.passedElement.element.addEventListener("change", (e) => {
 			if (isUpdatingRef.current) return;
-			onSelect(e.target.value);
+			latestRef.current.onSelect(e.target.value);
 		});
 
 		instanceRef.current = instance;
@@ -83,10 +91,10 @@ const useChoicesSearch = (
 			if (abortRef.current) abortRef.current.abort();
 			try {
 				instanceRef.current?.destroy();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 			instanceRef.current = null;
 		};
-	}, []);
+	}, [ref]);
 
 	const loadInitial = useCallback(async () => {
 		const instance = instanceRef.current;
@@ -107,7 +115,7 @@ const useChoicesSearch = (
 	return { loadInitial };
 };
 
-const TripContribution = ({ goBack, onSuccess }) => {
+const TripContribution = ({ onSuccess }) => {
 	const [form, setForm] = useState({
 		bus_id: "",
 		route_id: "",
@@ -127,14 +135,11 @@ const TripContribution = ({ goBack, onSuccess }) => {
 	const routeRef = useRef(null);
 
 	const fetchBuses = useCallback(async (query, signal) => {
-		return await api.get("/buses", {
-			params: { search: query, per_page: 20 },
-			...(signal ? { signal } : {}),
-		});
+		return await busService.getAllBuses({ search: query, per_page: 20 }, signal);
 	}, []);
 
 	const fetchRoutes = useCallback(async (query, signal) => {
-		return await api.get("/routes", {
+		return await routeService.getRoutes({
 			params: { search: query, per_page: 20 },
 			...(signal ? { signal } : {}),
 		});

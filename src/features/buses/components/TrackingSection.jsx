@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import api from "../../../shared/api/api";
+import { tripService } from "../api/tripService";
+import { routeService } from "../api/routeService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import { DEMO_MODE } from "../../../shared/config/demoMode";
 import "../styles/Tracking.css";
@@ -297,10 +298,10 @@ const TrackingSection = ({ bus, onBack }) => {
 			try {
 				let trip = null;
 				if (bus.trip_id) {
-					const res = await api.get(`/trips/${bus.trip_id}`);
+					const res = await tripService.getTrip(bus.trip_id);
 					trip = res.data || res;
 				} else if (bus.id) {
-					const res = await api.get(`/trips`, { params: { bus_id: bus.id } });
+					const res = await tripService.getTripsByBus(bus.id);
 					const tripsList = res.data || res || [];
 					if (tripsList.length > 0) {
 						const now = new Date();
@@ -320,7 +321,7 @@ const TrackingSection = ({ bus, onBack }) => {
 
 				setActiveTrip(trip);
 
-				const nodesRes = await api.get(`/routes/${trip.route_id}/nodes`);
+				const nodesRes = await routeService.getRouteNodes(trip.route_id);
 				const rawNodes = nodesRes.data || nodesRes || [];
 				const sortedNodes = rawNodes.sort(
 					(a, b) => a.stop_sequence - b.stop_sequence,
@@ -336,7 +337,7 @@ const TrackingSection = ({ bus, onBack }) => {
 						setActiveTrip(mockResult.trip);
 						setNodes(mockResult.nodes);
 						return;
-					} catch (_) {}
+					} catch { /* best-effort: ignore failure */ }
 				}
 				setError(
 					DEMO_MODE
@@ -360,7 +361,6 @@ const TrackingSection = ({ bus, onBack }) => {
 		minute: "2-digit",
 	});
 	let bottomStatusMessage = "Bus is at origin station";
-	let delayStatus = "On Time";
 	let isDelayed = false;
 	let currentSpeed = 0;
 	let distanceCovered = 0;
@@ -388,7 +388,6 @@ const TrackingSection = ({ bus, onBack }) => {
 		// Delay calculation
 		const mockDelayMin = 12; // Standard delay mock
 		isDelayed = !DEMO_MODE && currentMinutes > depMin + 15; // Assume delayed if trip has progressed
-		delayStatus = isDelayed ? `${mockDelayMin}m Late` : "On Time";
 
 		processedNodes = nodes.map((node, i) => {
 			const ratio = (node.distance_from_origin || 0) / totalDistance;
@@ -531,10 +530,6 @@ const TrackingSection = ({ bus, onBack }) => {
 	const busName = activeTrip?.bus?.bus_name || bus.bus_name || "Yathra Bus";
 	const busNumber =
 		activeTrip?.bus?.bus_number || bus.bus_number || "KL-XX-0000";
-	const busCategory = activeTrip?.bus?.category || bus.category || "Ordinary";
-	const busColor = activeTrip?.bus?.bus_color || bus.bus_color || "Blue";
-	const operatorName =
-		activeTrip?.bus?.operator?.name || bus.operator?.name || "KSRTC";
 	const originName = activeTrip?.route?.origin?.name || "Origin";
 	const destName = activeTrip?.route?.destination?.name || "Destination";
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "../../styles/Forms.css";
 
 const TYPE_META = {
@@ -52,8 +52,18 @@ const SuccessPopup = ({ type, onClose }) => {
 		setTimeout(onClose, 350);
 	};
 
+	// Auto-close after 10s. The timer starts once on mount; it reads the latest
+	// onClose through a ref so a new parent callback does not restart it.
+	const onCloseRef = useRef(onClose);
 	useEffect(() => {
-		const timer = setTimeout(handleClose, 10000);
+		onCloseRef.current = onClose;
+	}, [onClose]);
+
+	useEffect(() => {
+		const timer = setTimeout(() => {
+			setVisible(false);
+			setTimeout(() => onCloseRef.current(), 350);
+		}, 10000);
 		return () => clearTimeout(timer);
 	}, []);
 

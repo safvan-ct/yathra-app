@@ -117,7 +117,7 @@ const StopsSection = ({ onStopClick }) => {
 									try {
 										localStorage.removeItem("yathra_recent_stops");
 										setRecentStops([]);
-									} catch (_) {}
+									} catch { /* best-effort: ignore failure */ }
 								}}
 							>
 								Clear All

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
-import { useAuth } from "../shared/context/AuthContext";
+import { useAuth } from "../shared/context/useAuth";
 import { DEMO_MODE, isSectionHidden } from "../shared/config/demoMode";
 import "./Dashboard.css";
 
@@ -19,6 +19,18 @@ import TrackingSection from "../features/buses/components/TrackingSection";
 import BusTripsSection from "../features/buses/components/BusTripsSection";
 import StopTimingsSection from "../features/stops/components/StopTimingsSection";
 
+// Sections open without login. Everything else needs a token.
+// Used by both the redirect effect and handleSectionChange.
+const PUBLIC_SECTIONS = new Set([
+	"home",
+	"stops",
+	"buses",
+	"tracking",
+	"bus-trips",
+	"stop-timings",
+	"tickets",
+]);
+
 const Dashboard = ({ navigateTo }) => {
 	const { token } = useAuth();
 	const location = useLocation();
@@ -28,21 +40,17 @@ const Dashboard = ({ navigateTo }) => {
 	// Determine active section from location.pathname
 	const getActiveSection = () => {
 		const path = location.pathname;
-		const active = (() => {
-			if (path === "/" || path === "/home") return "home";
-			if (path.startsWith("/buses/") && path.endsWith("/trips")) return "bus-trips";
-			if (path.startsWith("/buses")) return "buses";
-			if (path.startsWith("/stops/") && path.endsWith("/timings")) return "stop-timings";
-			if (path.startsWith("/stops")) return "stops";
-			if (path.startsWith("/tickets")) return "tickets";
-			if (path.startsWith("/tracking")) return "tracking";
-			if (path.startsWith("/contribute")) return "contribute";
-			if (path.startsWith("/history")) return "history";
-			if (path.startsWith("/profile")) return "profile";
-			return "home";
-		})();
-		console.log("getActiveSection path:", path, "activeSection:", active);
-		return active;
+		if (path === "/" || path === "/home") return "home";
+		if (path.startsWith("/buses/") && path.endsWith("/trips")) return "bus-trips";
+		if (path.startsWith("/buses")) return "buses";
+		if (path.startsWith("/stops/") && path.endsWith("/timings")) return "stop-timings";
+		if (path.startsWith("/stops")) return "stops";
+		if (path.startsWith("/tickets")) return "tickets";
+		if (path.startsWith("/tracking")) return "tracking";
+		if (path.startsWith("/contribute")) return "contribute";
+		if (path.startsWith("/history")) return "history";
+		if (path.startsWith("/profile")) return "profile";
+		return "home";
 	};
 
 	const activeSection = getActiveSection();
@@ -51,7 +59,7 @@ const Dashboard = ({ navigateTo }) => {
 		const savedBus = localStorage.getItem("yathra_tracked_bus");
 		try {
 			return savedBus ? JSON.parse(savedBus) : null;
-		} catch (e) {
+		} catch {
 			return null;
 		}
 	});
@@ -74,16 +82,7 @@ const Dashboard = ({ navigateTo }) => {
 
 	// Protected routes redirect
 	useEffect(() => {
-		if (
-			activeSection !== "home" &&
-			activeSection !== "stops" &&
-			activeSection !== "buses" &&
-			activeSection !== "tracking" &&
-			activeSection !== "bus-trips" &&
-			activeSection !== "stop-timings" &&
-			activeSection !== "tickets" &&
-			!token
-		) {
+		if (!PUBLIC_SECTIONS.has(activeSection) && !token) {
 			navigate("/");
 		}
 	}, [activeSection, token, navigate]);
@@ -95,15 +94,7 @@ const Dashboard = ({ navigateTo }) => {
 	};
 
 	const handleSectionChange = (section) => {
-		if (
-			section !== "home" &&
-			section !== "stops" &&
-			section !== "buses" &&
-			section !== "tracking" &&
-			section !== "bus-trips" &&
-			section !== "tickets" &&
-			!token
-		) {
+		if (!PUBLIC_SECTIONS.has(section) && !token) {
 			navigateTo("login");
 			return;
 		}
@@ -149,7 +140,6 @@ const Dashboard = ({ navigateTo }) => {
 			)}
 			{activeSection === "stops" && (
 				<StopsSection onStopClick={(stop) => {
-					console.log("onStopClick callback invoked in Dashboard for stop:", stop);
 					navigate(`/stops/${stop.id}/timings`, { state: { stop } });
 				}} />
 			)}

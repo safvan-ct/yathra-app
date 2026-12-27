@@ -6,7 +6,6 @@ const TrackingBurgerPosterCard = ({
 	brandName = "Mr. Burger",
 	headline = "Chicken Burger",
 	subHeadline = "Yummy!!!",
-	discountText = "Save upto\n50% on your\nfirst order",
 	offerTerms = "*Offer applicable only from Friday - Sunday",
 	phone = "+971 123567789",
 	website = "www.mrburgercountry.com",

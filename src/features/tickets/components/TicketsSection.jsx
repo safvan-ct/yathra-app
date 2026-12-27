@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../../../shared/context/AuthContext";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import "../styles/TicketsSection.css";
 
@@ -113,7 +112,6 @@ const initialTickets = [
 
 const TicketsSection = ({ onTrackBus }) => {
 	const navigate = useNavigate();
-	const { token } = useAuth();
 	const [activeTab, setActiveTab] = useState("active");
 	const [selectedTicketForModal, setSelectedTicketForModal] = useState(null);
 	const [toastMessage, setToastMessage] = useState("");

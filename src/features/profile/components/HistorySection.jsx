@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useCallback } from "react";
 import useAds from "../../../shared/context/useAds";
 import { useContributions } from "../../contributions/hooks/useContributions";
 import "/src/features/profile/styles/HistorySection.css";
@@ -585,7 +585,7 @@ const HistorySection = ({ setActiveSection }) => {
 
 				<div className="history-list px-3">
 					<div className="bg-white rounded-3 border shadow-sm">
-						{history.map((item, idx) => (
+						{history.map((item) => (
 							<React.Fragment key={item.id}>
 								<HistoryItem
 									item={item}

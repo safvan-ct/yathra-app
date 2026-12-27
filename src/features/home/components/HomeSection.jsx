@@ -35,7 +35,6 @@ const HomeSection = ({ onBusClick }) => {
 		const today = new Date();
 		return today.toISOString().split("T")[0];
 	});
-	const [notificationMessage, setNotificationMessage] = useState("");
 
 	const {
 		buses,
@@ -197,7 +196,7 @@ const HomeSection = ({ onBusClick }) => {
 			Object.values(choicesInstances.current).forEach((inst) => {
 				try {
 					inst?.destroy();
-				} catch (err) {}
+				} catch { /* best-effort: ignore failure */ }
 			});
 			choicesInstances.current = {};
 		};
@@ -359,7 +358,7 @@ const HomeSection = ({ onBusClick }) => {
 					to: toChoice ? { value: to, label: toChoice.label } : null,
 				}),
 			);
-		} catch (_) {}
+		} catch { /* best-effort: ignore failure */ }
 
 		await searchBuses(from, to);
 	};
@@ -369,37 +368,37 @@ const HomeSection = ({ onBusClick }) => {
 			["from-desktop", "from-mobile"].forEach((id) => {
 				try {
 					choicesInstances.current[id]?.removeActiveItems();
-				} catch (_) {}
+				} catch { /* best-effort: ignore failure */ }
 			});
 			try {
 				const saved =
 					JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
 				saved.from = null;
 				sessionStorage.setItem(SESSION_STATIONS_KEY, JSON.stringify(saved));
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 		} else if (role === "to") {
 			["to-desktop", "to-mobile"].forEach((id) => {
 				try {
 					choicesInstances.current[id]?.removeActiveItems();
-				} catch (_) {}
+				} catch { /* best-effort: ignore failure */ }
 			});
 			try {
 				const saved =
 					JSON.parse(sessionStorage.getItem(SESSION_STATIONS_KEY)) || {};
 				saved.to = null;
 				sessionStorage.setItem(SESSION_STATIONS_KEY, JSON.stringify(saved));
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 		} else {
 			["from-desktop", "to-desktop", "from-mobile", "to-mobile"].forEach(
 				(id) => {
 					try {
 						choicesInstances.current[id]?.removeActiveItems();
-					} catch (_) {}
+					} catch { /* best-effort: ignore failure */ }
 				},
 			);
 			try {
 				sessionStorage.removeItem(SESSION_STATIONS_KEY);
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 		}
 
 		setHasSelectedRoute(false);
@@ -425,7 +424,7 @@ const HomeSection = ({ onBusClick }) => {
 		[fInstDesktop, tInstDesktop, fInstMobile, tInstMobile].forEach((inst) => {
 			try {
 				inst?.removeActiveItems();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 		});
 
 		// Swap To into From
@@ -445,7 +444,7 @@ const HomeSection = ({ onBusClick }) => {
 							"label",
 							true,
 						);
-					} catch (_) {}
+					} catch { /* best-effort: ignore failure */ }
 				}
 			});
 		}
@@ -467,7 +466,7 @@ const HomeSection = ({ onBusClick }) => {
 							"label",
 							true,
 						);
-					} catch (_) {}
+					} catch { /* best-effort: ignore failure */ }
 				}
 			});
 		}
@@ -483,7 +482,7 @@ const HomeSection = ({ onBusClick }) => {
 					to: fChoice ? { value: newTo, label: fChoice.label } : null,
 				}),
 			);
-		} catch (_) {}
+		} catch { /* best-effort: ignore failure */ }
 
 		if (newFrom && newTo) {
 			setHasSelectedRoute(true);

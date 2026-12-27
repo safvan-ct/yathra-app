@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import AuthLayout from "../components/AuthLayout";
 import OTPInput from "../components/OTPInput";
-import { useAuth } from "../../../shared/context/AuthContext";
+import { useAuth } from "../../../shared/context/useAuth";
 import "../styles/Auth.css";
 
 const ResetPin = ({ navigateTo }) => {

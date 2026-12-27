@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useContributions } from "../../hooks/useContributions";
 import "../../styles/Forms.css";
 
-const BusContribution = ({ goBack, onSuccess }) => {
+const BusContribution = ({ onSuccess }) => {
 	const [form, setForm] = useState({
 		bus_color: "Blue",
 		bus_category: "Ordinary",

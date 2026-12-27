@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import AuthLayout from "../components/AuthLayout";
-import { useAuth } from "../../../shared/context/AuthContext";
+import { useAuth } from "../../../shared/context/useAuth";
 
 const Register = ({ navigateTo }) => {
 	const { register } = useAuth();

@@ -226,31 +226,23 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 		stationResults,
 		isSearching: stationsLoading,
 	} = useStationSearch();
-	const [stopName, setStopName] = useState(stop?.name || "");
-	const [stopDisplayName, setStopDisplayName] = useState(
-		stop?.display_name || "",
-	);
-	const [searchQuery, setSearchQuery] = useState("");
-	const [activeTimeFilter, setActiveTimeFilter] = useState("all");
+	// Direct URL load (no stop object in router state): look the stop up in the
+	// station search results. Derived during render, so no state sync is needed.
+	const foundStop =
+		!stop?.name && stop?.id
+			? stationResults.find((s) => String(s.id) === String(stop.id))
+			: null;
+	const stopName = stop?.name || foundStop?.name || "";
+	const stopDisplayName = stop?.display_name || foundStop?.display_name || "";
+	// Search/time filter UI is not shown yet; values stay at their defaults.
+	const [searchQuery] = useState("");
+	const [activeTimeFilter] = useState("all");
 
-	// Direct URL load fallback logic
 	useEffect(() => {
 		if (!stopName && stop?.id) {
 			searchStations("");
 		}
 	}, [stop, stopName, searchStations]);
-
-	useEffect(() => {
-		if (!stopName && stationResults.length > 0 && stop?.id) {
-			const found = stationResults.find(
-				(s) => String(s.id) === String(stop.id),
-			);
-			if (found) {
-				setStopName(found.name);
-				setStopDisplayName(found.display_name || "");
-			}
-		}
-	}, [stationResults, stopName, stop]);
 
 	// Retrieve buses for the stop
 	const allBuses = generateBusesForStop(

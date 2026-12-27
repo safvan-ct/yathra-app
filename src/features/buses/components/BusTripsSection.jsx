@@ -1,11 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import "../styles/BusTrips.css";
 
 const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
-	const [searchQuery, setSearchQuery] = useState("");
-	const [activeTimeFilter, setActiveTimeFilter] = useState("all");
-	const [expandedTripId, setExpandedTripId] = useState(null);
+	// Search/time filter UI is not shown yet; values stay at their defaults.
+	const [searchQuery] = useState("");
+	const [activeTimeFilter] = useState("all");
 
 	// Seat Booking Modal State
 	const [bookingTrip, setBookingTrip] = useState(null);
@@ -291,7 +291,6 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 					</h6>
 
 					{filteredTrips.map((trip, idx) => {
-						const isExpanded = expandedTripId === trip.id;
 						const isSoldOut = trip.available_seats === 0;
 						const originStop = trip.stops?.[0]?.name || "Origin";
 						const destStop =

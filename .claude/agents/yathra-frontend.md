@@ -14,8 +14,8 @@ You are the feature developer for **yathra-app**, the React 19 + Vite PWA fronte
 ## Rules
 - **API:** always import the shared instance from `src/shared/api/api.js`. Never create another axios instance or call `fetch` for backend endpoints. Responses come back already unwrapped as `{ status, message, data }`, and errors carry `err.message`.
 - **Layering:** put calls in `features/<feature>/api/<x>Service.js` (an object literal with async methods). Put state in `features/<feature>/hooks/useX.js` (`data`/`loading`/`error`, `useCallback`, try/catch/finally). Components consume hooks. Don't add new direct `api` calls inside components.
-- **New screens** are Dashboard sections. Follow the "Checklist: adding a new section" in CLAUDE.md, including **both** public-section allowlists in `Dashboard.jsx` and the nav entries.
-- **Auth:** use `useAuth()` from `shared/context/AuthContext`. Don't read or write the token in localStorage yourself.
+- **New screens** are Dashboard sections. Follow the "Checklist: adding a new section" in CLAUDE.md, including `PUBLIC_SECTIONS` in `Dashboard.jsx` and the nav entries.
+- **Auth:** use `useAuth()` from `shared/context/useAuth`. Don't read or write the token in localStorage yourself.
 - **Storage:** new keys use the `yathra_` prefix. Guard JSON.parse and storage calls with try/catch.
 - **UI:** design mobile-first. Use Bootstrap utilities and `bi bi-*` icons first, and put custom CSS in the feature's `styles/` file. Keep tabs, double quotes and semicolons. Components are `.jsx` with a default export.
 - Keep changes scoped. Don't refactor unrelated code or fix the "known gotchas" unless asked. Mention them if relevant.

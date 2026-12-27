@@ -43,7 +43,7 @@ const useChoicesStation = (
 		return () => {
 			try {
 				instanceRef.current?.destroy();
-			} catch (_) {}
+			} catch { /* best-effort: ignore failure */ }
 			instanceRef.current = null;
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -75,7 +75,7 @@ const useChoicesStation = (
 		if (!instance) return;
 		try {
 			disabled ? instance.disable() : instance.enable();
-		} catch (_) {}
+		} catch { /* best-effort: ignore failure */ }
 	}, []);
 
 	return { setDisabled };
@@ -84,7 +84,7 @@ const useChoicesStation = (
 /* ─────────────────────────────────────────────────────────────
    Main Component
  ───────────────────────────────────────────────────────────── */
-const RouteContribution = ({ goBack, onSuccess }) => {
+const RouteContribution = ({ onSuccess }) => {
 	const [form, setForm] = useState({
 		origin_id: "",
 		destination_id: "",
@@ -124,7 +124,7 @@ const RouteContribution = ({ goBack, onSuccess }) => {
 	useEffect(() => {
 		searchOrigin("");
 		searchDest("");
-	}, []);
+	}, [searchOrigin, searchDest]);
 
 	const handleChange = (e) => {
 		const { name, value } = e.target;
