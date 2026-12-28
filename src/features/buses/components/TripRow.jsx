@@ -47,6 +47,7 @@ const TripRow = ({ trip, isNext, onClick }) => {
 					<span className="bus-row-name">{trip.to}</span>
 				</div>
 				{trip.replacement && <div className="bus-row-note">Today by another bus: {trip.replacement.bus_number}</div>}
+				{trip.plan.length > 0 && <div className="bus-row-plan">{trip.plan.join(" · ")}</div>}
 
 				<div className="bus-row-meta">
 					<span className={`bus-row-status tone-${status.tone}`}>

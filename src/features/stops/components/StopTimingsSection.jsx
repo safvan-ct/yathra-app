@@ -5,15 +5,14 @@ import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import StopTimeRow from "./StopTimeRow";
 import { isPastTime, parseTimeToMinutes } from "../../home/utils/busTime";
 import { dayChange, nextComing } from "../../home/utils/dayChange";
-import { parseRunningDays } from "../../home/utils/format";
+import { planDays, planNote, runsToday as tripRunsToday, serviceType } from "../../home/utils/tripPlan";
 import "../../home/styles/SearchResults.css";
 
 const AD_EVERY = 4; // with ads on, an ad after every 4 buses
 
 // API trip -> what StopTimeRow shows.
-const toViewModel = (t, nowMin, today) => {
-	const days = parseRunningDays(t.days_of_week);
-	const runsToday = days ? days[today] : t.is_running_today != 0;
+const toViewModel = (t, nowMin) => {
+	const runsToday = tripRunsToday(t);
 	const timeMin = parseTimeToMinutes(t.time_at_stop);
 	const change = dayChange(t);
 	const bus = change.replacement || t; // the bus that really comes today
@@ -31,7 +30,8 @@ const toViewModel = (t, nowMin, today) => {
 		to: t.destination_name,
 		startsHere: t.starts_here == 1,
 		endsHere: t.ends_here == 1,
-		days,
+		days: planDays(t),
+		plan: [serviceType(t), planNote(t)].filter(Boolean),
 		runsToday,
 		departed,
 		minutesTo: runsToday && !departed && timeMin !== 9999 ? Math.max(timeMin + change.delay - nowMin, 0) : null,
@@ -82,9 +82,8 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 	const sections = useMemo(() => {
 		const now = new Date();
 		const nowMin = now.getHours() * 60 + now.getMinutes();
-		const today = now.getDay();
 		const all = result.trips
-			.map((t) => toViewModel(t, nowMin, today))
+			.map((t) => toViewModel(t, nowMin))
 			.sort((a, b) => a.timeMin - b.timeMin);
 		return {
 			upcoming: all.filter((t) => t.runsToday && !t.departed),

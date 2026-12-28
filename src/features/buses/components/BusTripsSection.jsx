@@ -6,7 +6,8 @@ import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import TripRow from "./TripRow";
 import { isPastTime, parseTimeToMinutes } from "../../home/utils/busTime";
 import { dayChange, nextComing } from "../../home/utils/dayChange";
-import { formatBusName, formatClock, parseRunningDays } from "../../home/utils/format";
+import { formatBusName, formatClock } from "../../home/utils/format";
+import { planDays, planNote, runsToday as tripRunsToday, serviceType } from "../../home/utils/tripPlan";
 import "../../home/styles/SearchResults.css";
 
 const AD_EVERY = 4; // with ads on, an ad after every 4 trips
@@ -19,14 +20,13 @@ const toList = (res) => {
 };
 
 // API trip -> what TripRow shows.
-const toViewModel = (trip, nowMin, today) => {
+const toViewModel = (trip, nowMin) => {
 	const departure = formatClock(trip.departure_time);
 	const arrival = formatClock(trip.arrival_time);
 	const depMin = parseTimeToMinutes(departure);
 	const arrMin = parseTimeToMinutes(arrival);
 	const hasTimes = depMin !== 9999 && arrMin !== 9999;
-	const days = parseRunningDays(trip.days_of_week);
-	const runsToday = trip.status !== "Cancelled" && (days ? days[today] : true); // Cancelled = stopped every day
+	const runsToday = trip.status !== "Cancelled" && tripRunsToday(trip); // Cancelled = stopped every day
 	const change = dayChange(trip);
 	const departed = runsToday && isPastTime(departure, change.delay);
 	return {
@@ -40,7 +40,8 @@ const toViewModel = (trip, nowMin, today) => {
 		from: trip.route?.origin?.name || "Origin",
 		to: trip.route?.destination?.name || "Destination",
 		distance: trip.route?.distance,
-		days,
+		days: planDays(trip),
+		plan: [serviceType(trip), planNote(trip)].filter(Boolean),
 		runsToday,
 		departed,
 		minutesTo: runsToday && !departed && depMin !== 9999 ? Math.max(depMin + change.delay - nowMin, 0) : null,
@@ -83,9 +84,8 @@ const BusTripsSection = ({ bus, onBack, onTrackBus }) => {
 	const sections = useMemo(() => {
 		const now = new Date();
 		const nowMin = now.getHours() * 60 + now.getMinutes();
-		const today = now.getDay();
 		const all = result.trips
-			.map((t) => toViewModel(t, nowMin, today))
+			.map((t) => toViewModel(t, nowMin))
 			.sort((a, b) => a.depMin - b.depMin);
 		return {
 			upcoming: all.filter((t) => t.runsToday && !t.departed),

@@ -2,7 +2,8 @@ import { DEMO_MODE } from "../../../shared/config/demoMode";
 import BusColor from "./BusColor";
 import { Time, RunningDays } from "./RowParts";
 import { changeStatus, dayChange } from "../utils/dayChange";
-import { formatBusName, formatDistance, formatIn, parseRunningDays } from "../utils/format";
+import { formatBusName, formatDistance, formatIn } from "../utils/format";
+import { planDays, planNote, runsToday, serviceType } from "../utils/tripPlan";
 
 const formatDuration = (timeStr, durationMinutes) => {
 	if (
@@ -73,9 +74,9 @@ const getFareString = (val) => {
  *   ● In 25 min                  Daily · 17 km · ₹ 25
  */
 const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) => {
-	const isRunningToday =
-		bus.is_running_today == 1 || bus.is_running_today === undefined;
-	const days = parseRunningDays(bus.days_of_week);
+	const isRunningToday = runsToday(bus);
+	const days = planDays(bus);
+	const plan = [serviceType(bus), planNote(bus)].filter(Boolean);
 
 	const durationStr = formatDuration(bus.time_taken, bus.duration_minutes);
 	const distanceStr = formatDistance(bus.trip_distance_km);
@@ -127,6 +128,7 @@ const BusResultRow = ({ bus, isDeparted, isNext, minutesToDeparture, onClick }) 
 					{shown.bus_number && <span className="bus-row-reg">{shown.bus_number}</span>}
 				</div>
 				{change.replacement && <div className="bus-row-note">Replacement bus today</div>}
+				{plan.length > 0 && <div className="bus-row-plan">{plan.join(" · ")}</div>}
 
 				<div className="bus-row-meta">
 					<span className={`bus-row-status tone-${status.tone}`}>

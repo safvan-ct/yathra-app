@@ -45,6 +45,7 @@ const StopTimeRow = ({ item, isNext, onClick }) => {
 					{item.busNumber && <span className="bus-row-reg">{item.busNumber}</span>}
 				</div>
 				{item.replacement && <div className="bus-row-note">Replacement bus today</div>}
+				{item.plan.length > 0 && <div className="bus-row-plan">{item.plan.join(" · ")}</div>}
 
 				<div className="trip-row-route stop-row-route">
 					<span>{item.from}</span>

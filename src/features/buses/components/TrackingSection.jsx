@@ -4,7 +4,8 @@ import { routeService } from "../api/routeService";
 import SponsoredAdCard from "../../home/components/SponsoredAdCard";
 import BusColor from "../../home/components/BusColor";
 import { dayChange } from "../../home/utils/dayChange";
-import { formatBusName, parseRunningDays } from "../../home/utils/format";
+import { formatBusName } from "../../home/utils/format";
+import { planNote, runsToday as tripRunsToday, serviceType } from "../../home/utils/tripPlan";
 import "../../home/styles/SearchResults.css";
 import "../styles/Tracking.css";
 
@@ -43,11 +44,7 @@ const pickTrip = (trips) => {
 	if (trips.length === 0) return null;
 	const now = new Date();
 	const nowMin = now.getHours() * 60 + now.getMinutes();
-	const today = now.getDay();
-	const runsToday = (t) => {
-		const days = parseRunningDays(t.days_of_week);
-		return t.status !== "Cancelled" && !dayChange(t).cancelled && (days ? days[today] : true);
-	};
+	const runsToday = (t) => t.status !== "Cancelled" && !dayChange(t).cancelled && tripRunsToday(t);
 	const sorted = [...trips].sort(
 		(a, b) => parseTimeToMinutes(a.departure_time) - parseTimeToMinutes(b.departure_time),
 	);
@@ -129,12 +126,11 @@ const TrackingSection = ({ bus, onBack }) => {
 	let currentSegmentProgress = 0;
 	let currentSegmentMessage = "";
 
-	const tripDays = parseRunningDays(activeTrip?.days_of_week);
 	const { cancelled, delay, replacement } = dayChange(activeTrip);
 	const runsToday =
 		!cancelled &&
 		activeTrip?.status !== "Cancelled" &&
-		(tripDays ? tripDays[currentTime.getDay()] : true);
+		tripRunsToday(activeTrip);
 
 	if (activeTrip && nodes.length > 0) {
 		// A late trip moves as a whole by its delay.
@@ -295,6 +291,7 @@ const TrackingSection = ({ bus, onBack }) => {
 	const busNumber = replacement?.bus_number || activeTrip?.bus?.bus_number || bus?.bus_number || "";
 	const busColor = replacement?.bus_color || activeTrip?.bus?.bus_color || bus?.bus_color || "";
 	const operatorName = activeTrip?.bus?.operator?.name || bus?.operator?.name || "";
+	const subtitle = [busNumber, operatorName, serviceType(activeTrip), planNote(activeTrip)].filter(Boolean).join(" · ");
 	const originName = activeTrip?.route?.origin?.name || "Origin";
 	const destName = activeTrip?.route?.destination?.name || "Destination";
 
@@ -314,11 +311,7 @@ const TrackingSection = ({ bus, onBack }) => {
 						<i className="bi bi-arrow-right" aria-label="to"></i>
 						<span>{destName}</span>
 					</div>
-					{(busNumber || operatorName) && (
-						<div className="sr-route-count">
-							{[busNumber, operatorName].filter(Boolean).join(" · ")}
-						</div>
-					)}
+					{subtitle && <div className="sr-route-count">{subtitle}</div>}
 				</div>
 			</header>
 

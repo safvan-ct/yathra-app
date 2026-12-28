@@ -5,6 +5,7 @@ import useAds from "../../../shared/context/useAds";
 import BusResultRow from "./BusResultRow";
 import SponsoredAdCard from "./SponsoredAdCard";
 import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
+import { runsToday } from "../utils/tripPlan";
 import { dayChange, nextComing } from "../utils/dayChange";
 import { splitStationLabel } from "../utils/recentSearches";
 import "../styles/SearchResults.css";
@@ -37,8 +38,6 @@ const StationName = ({ station, fallback }) => (
 	</span>
 );
 
-const isRunningToday = (bus) =>
-	bus.is_running_today == 1 || bus.is_running_today === undefined;
 
 const busKey = (bus) => String(bus.id ?? bus.trip_id ?? bus.bus_number ?? "");
 
@@ -91,7 +90,7 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 		const notRunning = [];
 		for (const bus of sortedBuses) {
 			const { delay } = dayChange(bus);
-			if (!isRunningToday(bus)) {
+			if (!runsToday(bus)) {
 				notRunning.push(bus);
 				info.set(bus, { departed: false, minutesTo: null });
 			} else if (isPastTime(bus.departure_time, delay)) {

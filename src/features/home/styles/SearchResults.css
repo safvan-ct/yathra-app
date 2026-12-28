@@ -373,6 +373,13 @@
     font-weight: 600;
 }
 
+/* Service type, season or picked dates */
+.bus-row-plan {
+    color: #475569;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
 /* Line 3: status · days · km · fare */
 .bus-row-meta {
     display: flex;
