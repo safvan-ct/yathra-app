@@ -11,11 +11,9 @@ import BottomNav from "../shared/components/BottomNav";
 import HomeSection from "../features/home/components/HomeSection";
 import SearchResultsSection from "../features/home/components/SearchResultsSection";
 import FindSection from "../features/home/components/FindSection";
-import BusesSection from "../features/buses/components/BusesSection";
 import ContributeSection from "../features/contributions/components/ContributeSection";
 import HistorySection from "../features/profile/components/HistorySection";
 import ProfileSection from "../features/profile/components/ProfileSection";
-import StopsSection from "../features/stops/components/StopsSection";
 import TicketsSection from "../features/tickets/components/TicketsSection";
 import TrackingSection from "../features/buses/components/TrackingSection";
 import BusTripsSection from "../features/buses/components/BusTripsSection";
@@ -28,8 +26,6 @@ const PUBLIC_SECTIONS = new Set([
 	"search-results",
 	"find-bus",
 	"find-stop",
-	"stops",
-	"buses",
 	"tracking",
 	"bus-trips",
 	"stop-timings",
@@ -50,9 +46,7 @@ const Dashboard = ({ navigateTo }) => {
 		if (path === "/find/bus") return "find-bus";
 		if (path === "/find/stop") return "find-stop";
 		if (path.startsWith("/buses/") && path.endsWith("/trips")) return "bus-trips";
-		if (path.startsWith("/buses")) return "buses";
 		if (path.startsWith("/stops/") && path.endsWith("/timings")) return "stop-timings";
-		if (path.startsWith("/stops")) return "stops";
 		if (path.startsWith("/tickets")) return "tickets";
 		if (path.startsWith("/tracking")) return "tracking";
 		if (path.startsWith("/contribute")) return "contribute";
@@ -155,15 +149,6 @@ const Dashboard = ({ navigateTo }) => {
 					onStopClick={(stop) => navigate(`/stops/${stop.id}/timings`, { state: { stop, from: "/find/stop" } })}
 				/>
 			)}
-			{activeSection === "buses" && (
-				<BusesSection
-					onBusClick={(bus) =>
-						DEMO_MODE
-							? handleTrackBus(bus, "buses")
-							: navigate(`/buses/${bus.id}/trips`, { state: { bus, from: "/buses" } })
-					}
-				/>
-			)}
 			{activeSection === "bus-trips" && (
 				<BusTripsSection
 					bus={location.state?.bus || { id: busId }}
@@ -172,11 +157,6 @@ const Dashboard = ({ navigateTo }) => {
 						handleTrackBus({ ...busObj, trip_id: tripObj.id }, `buses/${busObj.id}/trips`);
 					}}
 				/>
-			)}
-			{activeSection === "stops" && (
-				<StopsSection onStopClick={(stop) => {
-					navigate(`/stops/${stop.id}/timings`, { state: { stop, from: "/stops" } });
-				}} />
 			)}
 			{activeSection === "stop-timings" && (
 				<StopTimingsSection

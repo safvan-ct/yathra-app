@@ -1,5 +1,5 @@
 // Recently opened buses / stops for the find pages (newest first, no duplicates).
-// Keys: yathra_recent_buses (new) and yathra_recent_stops (shared with StopsSection).
+// Keys: yathra_recent_buses and yathra_recent_stops.
 
 export const RECENT_BUSES_KEY = "yathra_recent_buses";
 export const RECENT_STOPS_KEY = "yathra_recent_stops";
@@ -8,7 +8,7 @@ const MAX_RECENT = 5;
 export const loadRecent = (key) => {
 	try {
 		const parsed = JSON.parse(localStorage.getItem(key));
-		// slice: lists saved before the limit was 5 (or by StopsSection) may be longer
+		// slice: lists saved before the limit was 5 may be longer
 		return Array.isArray(parsed)
 			? parsed.filter((item) => item?.id != null).slice(0, MAX_RECENT)
 			: [];

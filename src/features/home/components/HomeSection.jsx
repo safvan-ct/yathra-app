@@ -28,7 +28,7 @@ const HomeSection = () => {
 	const choicesInstances = useRef({});
 	const [validationError, setValidationError] = useState("");
 	const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
-	const showStopSearch = !isSectionHidden("stops");
+	const showStopSearch = !isSectionHidden("find-stop");
 
 	const {
 		searchStations,

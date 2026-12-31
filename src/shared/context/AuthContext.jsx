@@ -18,10 +18,8 @@ export const AuthProvider = ({ children }) => {
 			const data = await userService.getProfile();
 			setUser({ isAuthenticated: true, ...data });
 		} catch (error) {
+			// Stay signed in: a weak signal or a busy server is no reason to log out. api.js handles an expired login (401).
 			console.error("Failed to refresh user:", error);
-			setUser(null);
-			setToken(null);
-			localStorage.removeItem("token");
 		}
 	};
 

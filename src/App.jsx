@@ -56,9 +56,9 @@ const AppContent = () => {
 			<Route path="/search" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/find/bus" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/find/stop" element={<Dashboard navigateTo={navigateTo} />} />
-			<Route path="/buses" element={<Dashboard navigateTo={navigateTo} />} />
+			<Route path="/buses" element={<Navigate to="/find/bus" replace />} />
 			<Route path="/buses/:busId/trips" element={<Dashboard navigateTo={navigateTo} />} />
-			<Route path="/stops" element={<Dashboard navigateTo={navigateTo} />} />
+			<Route path="/stops" element={<Navigate to="/find/stop" replace />} />
 			<Route path="/stops/:stopId/timings" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/tickets" element={<Dashboard navigateTo={navigateTo} />} />
 			<Route path="/tracking" element={<Dashboard navigateTo={navigateTo} />} />
