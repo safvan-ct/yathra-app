@@ -5,6 +5,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "./style.css";
 import "./index.css";
 import App from "./App.jsx";
+import "./shared/utils/installPrompt"; // catch the one-time install prompt before any component mounts
 
 createRoot(document.getElementById("root")).render(
 	<StrictMode>

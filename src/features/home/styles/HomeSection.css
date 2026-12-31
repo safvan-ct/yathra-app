@@ -698,7 +698,7 @@ button.home-quick-search:active {
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    color: #94a3b8;
+    color: #64748b; /* 4.8:1 on white: it is the box's only label */
     font-size: 1rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -791,6 +791,26 @@ button.home-quick-search:active {
         color: #64748b;
         font-size: 1rem;
     }
+
+    /* Bus / stop boxes are links to the find pages: hover, and a light search
+       square so Find buses stays the only solid blue action. */
+    button.home-quick-search {
+        cursor: pointer;
+    }
+
+    button.home-quick-search:hover {
+        border-color: #93b8ff;
+        background: #f8fafc;
+    }
+
+    .home-quick-btn {
+        background: #eef4ff;
+        color: #1d4ed8;
+    }
+
+    button.home-quick-search:hover .home-quick-btn {
+        background: #dbe7ff;
+    }
 }
 
 @media (min-width: 1024px) {
@@ -798,8 +818,13 @@ button.home-quick-search:active {
         display: grid;
         grid-template-columns: minmax(0, 1fr) var(--aside-w);
         align-items: start;
-        gap: 32px;
+        gap: 16px 32px;
         max-width: calc(var(--page-max) + 48px);
+    }
+
+    /* heading spans both columns, so the side column starts level with the route card */
+    .home-hero {
+        grid-column: 1 / -1;
     }
 
     .home-main,
@@ -813,7 +838,6 @@ button.home-quick-search:active {
     .home-aside {
         position: sticky;
         top: calc(var(--nav-h) + 24px);
-        padding-top: 4px;
     }
 
     /* history first, the sponsored card below it */
@@ -834,5 +858,21 @@ button.home-quick-search:active {
 
     .home-aside .home-empty-prompt i {
         font-size: 1.5rem;
+    }
+
+    /* Narrow side column: neither name takes more than half, the area goes on a second line */
+    .home-aside .home-history-route > span {
+        max-width: calc(50% - 12px);
+    }
+
+    .home-aside .home-history-area {
+        display: block;
+        margin-left: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .home-aside .sponsored-ad-description {
+        font-size: 0.8125rem;
     }
 }

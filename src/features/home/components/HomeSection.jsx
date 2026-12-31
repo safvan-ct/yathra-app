@@ -414,11 +414,12 @@ const HomeSection = () => {
 			<div className="dashboard-container home-content">
 				{/* home-main / home-aside are layout-neutral on phones (display: contents)
 				    and become two columns from 1024px. */}
+				<header className="home-hero d-none d-md-block">
+					<h1>Find your bus</h1>
+					<p>Bus timings between any two stops in Kerala</p>
+				</header>
+
 				<div className="home-main">
-					<header className="home-hero d-none d-md-block">
-						<h1>Find your bus</h1>
-						<p>Bus timings between any two stops in Kerala</p>
-					</header>
 
 					{/* Route card: From / swap / To / Find buses */}
 					<section className="home-card route-card" aria-label="Find buses between two stops">
@@ -489,7 +490,10 @@ const HomeSection = () => {
 					{/* Bus / stop search: tap opens a full-screen search page */}
 					<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/bus")}>
 						<i className="bi bi-bus-front home-quick-icon" aria-hidden="true"></i>
-						<span className="home-quick-placeholder">Bus name or number</span>
+						<span className="home-quick-placeholder">
+							<span className="d-md-none">Bus name or number</span>
+							<span className="d-none d-md-inline">Search by bus name or number</span>
+						</span>
 						<span className="home-quick-btn" aria-hidden="true">
 							<i className="bi bi-search"></i>
 						</span>
@@ -498,7 +502,10 @@ const HomeSection = () => {
 					{showStopSearch && (
 						<button type="button" className="home-card home-quick-search" onClick={() => navigate("/find/stop")}>
 							<i className="bi bi-geo-alt home-quick-icon" aria-hidden="true"></i>
-							<span className="home-quick-placeholder">Stop name</span>
+							<span className="home-quick-placeholder">
+								<span className="d-md-none">Stop name</span>
+								<span className="d-none d-md-inline">Search by stop name</span>
+							</span>
 							<span className="home-quick-btn" aria-hidden="true">
 								<i className="bi bi-search"></i>
 							</span>
@@ -519,7 +526,12 @@ const HomeSection = () => {
 							<ul>
 								{recentSearches.map((entry) => (
 									<li key={`${entry.from.value}-${entry.to.value}`}>
-										<button type="button" className="list-card-row" onClick={() => handleRecentClick(entry)}>
+										<button
+											type="button"
+											className="list-card-row"
+											title={`${entry.from.name} → ${entry.to.name}`}
+											onClick={() => handleRecentClick(entry)}
+										>
 											<span className="home-history-route">
 												<span>
 													{entry.from.name}
@@ -540,7 +552,7 @@ const HomeSection = () => {
 					) : (
 						<div className="home-empty-prompt">
 							<i className="bi bi-bus-front" aria-hidden="true"></i>
-							<span>Choose stops to find buses</span>
+							<span>Your recent searches will show here</span>
 						</div>
 					)}
 				</div>
