@@ -10,6 +10,9 @@ import "../../home/styles/SearchResults.css";
 
 const AD_EVERY = 4; // with ads on, an ad after every 4 buses
 
+// Buses in a list of rows: a trip has one row per stop it passes here.
+const countTrips = (list) => new Set(list.map((t) => t.raw.trip_id)).size;
+
 // API trip -> what StopTimeRow shows.
 const toViewModel = (t, nowMin) => {
 	const runsToday = tripRunsToday(t);
@@ -91,7 +94,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 			upcoming: all.filter((t) => t.runsToday && !t.departed),
 			departed: all.filter((t) => t.departed),
 			notRunning: all.filter((t) => !t.runsToday),
-			total: new Set(all.map((t) => t.raw.trip_id)).size, // a trip can have several rows
+			total: countTrips(all),
 			// a parent stop also lists its child stops: then each row says which stop its time is for
 			manyStops: new Set(all.map((t) => t.stopId)).size > 1,
 		};
@@ -212,7 +215,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 									aria-controls="stop-departed-list"
 									onClick={() => setShowDeparted(!departedOpen)}
 								>
-									Departed earlier today <span>{sections.departed.length}</span>
+									Departed earlier today <span>{countTrips(sections.departed)}</span>
 									<i className="bi bi-chevron-down" aria-hidden="true"></i>
 								</button>
 							</h2>
@@ -225,7 +228,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 
 						{sections.notRunning.length > 0 && (
 							<h2 className="sr-section-label">
-								Not running today <span>{sections.notRunning.length}</span>
+								Not running today <span>{countTrips(sections.notRunning)}</span>
 							</h2>
 						)}
 						{renderList(
