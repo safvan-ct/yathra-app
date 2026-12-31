@@ -6,7 +6,7 @@
 import { escapeHtml } from "./format";
 
 const RECENT_SEARCHES_KEY = "yathra_recent_searches";
-const MAX_RECENT = 8;
+const MAX_RECENT = 5;
 
 // Parse label HTML into an inert document (DOMParser): unlike innerHTML on a div,
 // nothing in it runs or loads (no <img onerror>), so stored labels can't execute script.
@@ -54,7 +54,8 @@ export const loadRecentSearches = () => {
 		if (!Array.isArray(parsed)) return [];
 		return parsed
 			.filter((s) => s?.from?.value && s?.to?.value)
-			.map((s) => ({ from: toStation(s.from), to: toStation(s.to) }));
+			.map((s) => ({ from: toStation(s.from), to: toStation(s.to) }))
+			.slice(0, MAX_RECENT); // lists saved before the limit dropped to 5 can hold 8
 	} catch {
 		return [];
 	}

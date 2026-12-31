@@ -813,55 +813,103 @@ button.home-quick-search:active {
     }
 }
 
+/* history rows a little tighter than other lists (user asked), with a hint under the list */
+.home-page .list-card-row {
+    min-height: 46px;
+}
+
+.home-history-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 16px 14px;
+    color: #94a3b8;
+    font-size: 0.8125rem;
+}
+
 @media (min-width: 1024px) {
+    /* Two rows that line up across the page: route card | history, then bus box | stop box | promo.
+       The wrappers dissolve (display: contents) so their cards share one grid; phones keep the DOM order. */
     .home-page .home-content {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) var(--aside-w);
-        align-items: start;
-        gap: 16px 32px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--aside-w);
+        align-items: stretch;
+        gap: 24px;
         max-width: calc(var(--page-max) + 48px);
     }
 
-    /* heading spans both columns, so the side column starts level with the route card */
     .home-hero {
         grid-column: 1 / -1;
     }
 
     .home-main,
     .home-aside {
-        display: flex;
-        flex-direction: column;
-        gap: var(--home-section-gap, 16px);
-        min-width: 0;
+        display: contents;
     }
 
-    .home-aside {
-        position: sticky;
-        top: calc(var(--nav-h) + 24px);
-    }
-
-    /* the two find boxes sit side by side; one box alone (demo hides the stop box) spans the row */
-    .home-main {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .home-main > * {
-        grid-column: 1 / -1;
+    .home-main > .route-card {
+        grid-column: 1 / 3;
+        grid-row: 2;
     }
 
     .home-main > .home-quick-search {
-        grid-column: auto;
+        grid-row: 3;
+        min-width: 0;
     }
 
+    /* one box alone (demo hides the stop box) spans both columns */
     .home-main > .home-quick-search:only-of-type {
-        grid-column: 1 / -1;
+        grid-column: 1 / 3;
     }
 
-    /* history first, the sponsored card below it */
+    /* history fills the whole side, level with route card + find boxes + promo.
+       contain: size keeps it from stretching the rows */
     .home-aside .list-card,
     .home-aside .home-empty-prompt {
-        order: -1;
+        grid-column: 3;
+        grid-row: 2 / 5;
+        contain: size;
+    }
+
+    /* rows share the card's height (each up to 56px, shrinking if space is short), so it never scrolls */
+    .home-aside .list-card {
+        overflow: hidden;
+    }
+
+    .home-aside .list-card ul {
+        display: flex;
+        flex: 0 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .home-aside .list-card li {
+        display: flex;
+        flex: 1 1 56px;
+        min-height: 0;
+        max-height: 56px;
+    }
+
+    .home-aside .list-card-row {
+        min-height: 0;
+    }
+
+    /* the promo sits under the find boxes, across both of them */
+    .home-aside .sponsored-ad-banner {
+        grid-column: 1 / 3;
+        grid-row: 4;
+    }
+
+    .home-aside .list-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .home-aside .home-history-hint {
+        margin-top: auto; /* sits at the bottom of the spare space */
+        padding: 14px 16px 16px;
     }
 
     .home-aside .home-empty-prompt {
@@ -878,13 +926,19 @@ button.home-quick-search:active {
         font-size: 1.5rem;
     }
 
-    /* Narrow side column: neither name takes more than half, the area goes on a second line */
+    /* Side column: the area sits next to its name when it fits and wraps under it when it does not
+       (each name is a wrapping flex row, so a name only gives up width by moving its area down) */
     .home-aside .home-history-route > span {
-        max-width: calc(50% - 12px);
+        display: flex;
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 4px;
+        min-width: auto; /* never cut a stop name; only its area wraps */
+        overflow: visible; /* hidden would turn min-width: auto into 0 */
     }
 
     .home-aside .home-history-area {
-        display: block;
         margin-left: 0;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -904,5 +958,23 @@ button.home-quick-search:active {
 
     .sponsored-ad-banner {
         border-left: 1px solid #e8edf5;
+    }
+}
+
+/* Wide desktop: a 400px side column keeps the route card from stretching (too wide below 1280) */
+@media (min-width: 1280px) {
+    .home-page .home-content {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 400px;
+    }
+}
+
+/* Small desktop: three columns leave the find boxes narrow, so use the short labels (Bootstrap's d-* need !important) */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+    .home-quick-placeholder > .d-md-none {
+        display: inline !important;
+    }
+
+    .home-quick-placeholder > .d-md-inline {
+        display: none !important;
     }
 }

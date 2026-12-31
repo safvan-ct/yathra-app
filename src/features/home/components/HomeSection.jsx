@@ -548,6 +548,11 @@ const HomeSection = () => {
 									</li>
 								))}
 							</ul>
+							{/* under the list; on desktop it sits at the bottom of the card */}
+							<p className="home-history-hint">
+								<i className="bi bi-clock-history" aria-hidden="true"></i>
+								Your last 5 routes stay here
+							</p>
 						</section>
 					) : (
 						<div className="home-empty-prompt">
