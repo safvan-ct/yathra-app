@@ -104,7 +104,7 @@ const BusesSection = ({ onBusClick }) => {
 		if (!highlight.trim() || !text) return text;
 		const parts = text
 			.toString()
-			.split(new RegExp(`(${highlight.trim()})`, "gi"));
+			.split(new RegExp(`(${highlight.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"));
 		return parts.map((part, i) =>
 			part.toLowerCase() === highlight.toLowerCase().trim() ? (
 				<span
