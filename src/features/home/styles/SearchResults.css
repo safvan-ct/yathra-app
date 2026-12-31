@@ -568,6 +568,18 @@
     .sr-body {
         padding-bottom: calc(88px + env(safe-area-inset-bottom));
     }
+
+    /* long names go to a second line instead of being cut */
+    .sr-route-names {
+        flex-wrap: wrap;
+        row-gap: 0;
+    }
+
+    .sr-route-name {
+        overflow: visible;
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
 }
 
 /* ── Tablet and desktop: header under DesktopNav, lined up with the column ──
