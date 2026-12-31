@@ -588,12 +588,20 @@
         min-height: calc(100dvh - var(--nav-h));
     }
 
+    /* Under DesktopNav the bar is the page title, not a second white header:
+       page background (still covers rows scrolling under it) and no rule. */
     .sr-topbar {
         top: var(--nav-h);
         z-index: 1050;
         min-height: 72px;
         padding: 0 var(--hdr-pad);
         gap: 8px;
+        border-bottom-color: transparent;
+        background: #f2f4f8;
+    }
+
+    .tracking-container .sr-topbar {
+        background: #f5f7fb;
     }
 
     .sr-route-names {

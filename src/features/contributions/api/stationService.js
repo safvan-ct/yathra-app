@@ -5,4 +5,6 @@ export const stationService = {
 		// options can contain { params, signal }
 		return await api.get("/stations", options);
 	},
+	// One stop (public): { name, display_name: " (Area)" }
+	getStation: async (id, signal) => await api.get(`/stations/${id}`, { signal }),
 };

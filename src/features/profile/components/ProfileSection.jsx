@@ -51,6 +51,11 @@ const ProfileSection = ({ navigateTo, onOpenHistory }) => {
 	return (
 		<div id="section-profile" className="app-section active">
 			<div className="profile-page">
+				{/* page heading like the other main tabs (Home, Contribute, Tickets); phones have none */}
+				<header className="profile-head d-none d-md-block">
+					<h2>Account</h2>
+					<p>Your contributions, points and settings</p>
+				</header>
 				{/* profile-main / profile-aside: display: contents on phones; from 768px the
 				    main block is one card (profile + numbers) above the settings list */}
 				<div className="profile-main">
@@ -88,7 +93,7 @@ const ProfileSection = ({ navigateTo, onOpenHistory }) => {
 				<div className="profile-aside">
 					<section className="list-card" aria-labelledby="profile-settings-title">
 						<div className="list-card-head d-none d-md-flex">
-							<h2 id="profile-settings-title">Settings</h2>
+							<h2 id="profile-settings-title">Your account</h2>
 						</div>
 						<ul>
 							<li>

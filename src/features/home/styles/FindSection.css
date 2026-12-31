@@ -143,6 +143,11 @@
     }
 
     .find-topbar {
+        border-bottom-color: transparent;
+        background: #f2f4f8; /* page background: the page title, not a second header */
+    }
+
+    .find-topbar {
         top: var(--nav-h);
         z-index: 1050;
         min-height: 72px;

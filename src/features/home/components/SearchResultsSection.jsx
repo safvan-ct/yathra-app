@@ -8,6 +8,7 @@ import { isPastTime, parseTimeToMinutes, sortBuses } from "../utils/busTime";
 import { runsToday } from "../utils/tripPlan";
 import { dayChange, nextComing } from "../utils/dayChange";
 import { splitStationLabel } from "../utils/recentSearches";
+import { stationService } from "../../contributions/api/stationService";
 import "../styles/SearchResults.css";
 
 // Written by HomeSection when the user searches; holds { from, to } with { value, label }.
@@ -62,7 +63,29 @@ const SearchResultsSection = ({ onBack, onBusClick }) => {
 	});
 	const { buses, loading, error, searchBuses } = useBuses();
 
-	const names = useMemo(() => readStationNames(from, to), [from, to]);
+	const saved = useMemo(() => readStationNames(from, to), [from, to]);
+	// Opened from a link, a refresh or a new tab: Home saved no names, so ask the API.
+	const [fetched, setFetched] = useState({ key: null, from: null, to: null });
+	useEffect(() => {
+		if (!from || !to || (saved.from.name && saved.to.name)) return;
+		const controller = new AbortController();
+		const load = (id) =>
+			stationService
+				.getStation(id, controller.signal)
+				.then((res) => ({ name: res.data?.name || "", area: (res.data?.display_name || "").trim() }))
+				.catch(() => null);
+		Promise.all([load(from), load(to)]).then(([f, t]) => {
+			if (!controller.signal.aborted) setFetched({ key: `${from}-${to}`, from: f, to: t });
+		});
+		return () => controller.abort();
+	}, [from, to, saved]);
+	const names = useMemo(() => {
+		const got = fetched.key === `${from}-${to}` ? fetched : {};
+		return {
+			from: saved.from.name ? saved.from : got.from || saved.from,
+			to: saved.to.name ? saved.to : got.to || saved.to,
+		};
+	}, [saved, fetched, from, to]);
 
 	const runSearch = () => {
 		searchBuses(from, to).then(() => setLoadedKey(routeKey));

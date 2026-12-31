@@ -396,9 +396,15 @@ const TrackingSection = ({ bus, onBack }) => {
 										<span className="fw-bold d-block text-dark time-text">
 											{node.planArrivalStr}
 										</span>
-										<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
-											{delay > 0 ? "Expected" : "Scheduled"}
-										</span>
+										{isPassed ? (
+											<span className="badge bg-secondary bg-opacity-10 text-secondary border px-1.5 py-0.5 rounded-pill on-time-badge">
+												<i className="bi bi-check2 me-1" aria-hidden="true"></i>Passed
+											</span>
+										) : (
+											<span className="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-1.5 py-0.5 rounded-pill on-time-badge">
+												{delay > 0 ? "Expected" : "Scheduled"}
+											</span>
+										)}
 									</div>
 
 									{/* 2. Center Creative Timeline Track & Node */}
@@ -475,7 +481,7 @@ const TrackingSection = ({ bus, onBack }) => {
 												)}
 												{isLast && !isActiveStop && (
 													<span
-														className="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-1.5 py-0.5"
+														className="badge bg-secondary bg-opacity-10 text-secondary border rounded-pill px-1.5 py-0.5"
 														style={{ fontSize: "0.6rem" }}
 													>
 														Destination
@@ -494,7 +500,7 @@ const TrackingSection = ({ bus, onBack }) => {
 												<span className="opacity-50">|</span>
 												<span>
 													<i className="bi bi-clock me-1 opacity-75"></i>
-													Dep: {node.planDepartureStr}
+													{isLast ? `Arr: ${node.planArrivalStr}` : `Dep: ${node.planDepartureStr}`}
 												</span>
 											</div>
 										</div>

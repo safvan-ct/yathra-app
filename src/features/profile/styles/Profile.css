@@ -170,6 +170,20 @@
 		padding-top: 32px;
 	}
 
+	.profile-head h2 {
+		margin: 0 0 4px;
+		color: #0f172a;
+		font-size: 1.75rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+
+	.profile-head p {
+		margin: 0;
+		color: #64748b;
+		font-size: 1rem;
+	}
+
 	.profile-main {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
