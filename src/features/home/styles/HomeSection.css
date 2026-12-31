@@ -840,6 +840,24 @@ button.home-quick-search:active {
         top: calc(var(--nav-h) + 24px);
     }
 
+    /* the two find boxes sit side by side; one box alone (demo hides the stop box) spans the row */
+    .home-main {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .home-main > * {
+        grid-column: 1 / -1;
+    }
+
+    .home-main > .home-quick-search {
+        grid-column: auto;
+    }
+
+    .home-main > .home-quick-search:only-of-type {
+        grid-column: 1 / -1;
+    }
+
     /* history first, the sponsored card below it */
     .home-aside .list-card,
     .home-aside .home-empty-prompt {
@@ -874,5 +892,17 @@ button.home-quick-search:active {
 
     .home-aside .sponsored-ad-description {
         font-size: 0.8125rem;
+    }
+}
+
+/* Promo card from 768px: the button already names the action, and a plain edge
+   (a thick left border bends around the rounded corner) */
+@media (min-width: 768px) {
+    .sponsored-ad-title span {
+        display: none;
+    }
+
+    .sponsored-ad-banner {
+        border-left: 1px solid #e8edf5;
     }
 }

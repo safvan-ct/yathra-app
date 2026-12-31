@@ -161,8 +161,9 @@
 	color: #0f172a;
 }
 
-.dnav-item.is-active {
-	background: #eef4ff;
+.dnav-item.is-active,
+.dnav-item.is-active:hover {
+	background: transparent; /* blue text + filled icon mark the page */
 	color: #1d4ed8;
 }
 
