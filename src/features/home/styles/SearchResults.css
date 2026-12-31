@@ -523,6 +523,24 @@
     font-weight: 600;
 }
 
+/* Which stop the time is for (pages that cover child stops too) */
+.stop-row-stop {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    color: #334155;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.stop-row-stop span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .stop-row-route {
     display: flex;
     min-width: 0;

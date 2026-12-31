@@ -6,13 +6,14 @@ import { formatBusName, formatIn } from "../../home/utils/format";
 /**
  * One bus at a stop:
  *   06:35 AM  Ends here                              ›
+ *   (pin) Ambalappara                       (showStop only)
  *   KSRTC ● Blue  NF 15 1001
  *   Thiruvizhamkunnu → Mannarkkad
  *   ● In 20 min                                  Daily
  *
  * item: a view model from StopTimingsSection.
  */
-const StopTimeRow = ({ item, isNext, onClick }) => {
+const StopTimeRow = ({ item, isNext, showStop, onClick }) => {
 	let status = item.runsToday ? changeStatus(item, item.departed) : null;
 	if (status) {
 		// changed by the owner for today
@@ -38,6 +39,12 @@ const StopTimeRow = ({ item, isNext, onClick }) => {
 					<Time value={item.time} />
 					{tag && <span className="stop-row-tag">{tag}</span>}
 				</div>
+				{showStop && item.stopName && (
+					<div className="stop-row-stop">
+						<i className="bi bi-geo-alt" aria-hidden="true"></i>
+						<span>{item.stopName}</span>
+					</div>
+				)}
 
 				<div className="bus-row-title">
 					<span className="bus-row-name">{formatBusName(item.busName)}</span>

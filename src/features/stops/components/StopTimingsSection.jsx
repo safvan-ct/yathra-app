@@ -19,8 +19,10 @@ const toViewModel = (t, nowMin) => {
 	const departed = runsToday && isPastTime(t.time_at_stop, change.delay);
 	return {
 		...change,
-		id: t.trip_id,
+		id: `${t.trip_id}-${t.stop_id}`, // a trip has one row per stop it passes here
 		raw: t,
+		stopId: t.stop_id,
+		stopName: t.stop_name,
 		time: t.time_at_stop,
 		timeMin,
 		busName: bus.bus_name,
@@ -89,7 +91,9 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 			upcoming: all.filter((t) => t.runsToday && !t.departed),
 			departed: all.filter((t) => t.departed),
 			notRunning: all.filter((t) => !t.runsToday),
-			total: all.length,
+			total: new Set(all.map((t) => t.raw.trip_id)).size, // a trip can have several rows
+			// a parent stop also lists its child stops: then each row says which stop its time is for
+			manyStops: new Set(all.map((t) => t.stopId)).size > 1,
 		};
 	}, [result.trips]);
 	// Open by default when nothing is upcoming (else the page is just the collapsed row);
@@ -118,6 +122,7 @@ const StopTimingsSection = ({ stop, onBack, onBusClick }) => {
 					key={item.id}
 					item={item}
 					isNext={item === nextItem}
+					showStop={sections.manyStops}
 					onClick={() => handleClick(item)}
 				/>,
 			);
