@@ -196,9 +196,10 @@
 	background: #f1f5f9;
 }
 
-/* search select: open */
+/* search select: open. The search box takes the select's place at the same
+   height and the results float below it, so the form never changes height. */
 .cf-picker {
-	overflow: hidden;
+	position: relative;
 	border: 1px solid #1d72fe;
 	border-radius: 12px;
 	background: #fff;
@@ -210,14 +211,13 @@
 	align-items: center;
 	gap: 8px;
 	padding-left: 14px;
-	border-bottom: 1px solid #eef1f6;
 	color: #64748b;
 }
 
 .cf-picker-input {
 	flex: 1;
 	min-width: 0;
-	min-height: 48px;
+	min-height: 46px; /* + the picker's 2px border = the closed select's 48px */
 	border: 0;
 	background: transparent;
 	color: #0f172a;
@@ -244,8 +244,19 @@
 }
 
 .cf-picker-list {
+	position: absolute;
+	top: calc(100% + 4px);
+	right: 0;
+	left: 0;
+	z-index: 20; /* above the sticky submit bar (5), below the nav bars */
+	max-height: 280px;
 	margin: 0;
 	padding: 0;
+	overflow-y: auto;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
 	list-style: none;
 }
 
